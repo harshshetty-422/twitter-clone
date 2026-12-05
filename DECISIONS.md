@@ -101,6 +101,10 @@ Exact RLS policies, deletion rules and profile creation behavior must be finaliz
 
 The design system will customize shadcn/ui components instead of using their default appearance. Implementation in application components and Storybook, along with accessibility and implementation-level verification, remains pending.
 
+**Implementation status:** shadcn/ui is initialized inside `apps/web` using the Radix Nova preset, TypeScript, CSS variables and the existing `@/*` aliases. Geist typography remains preserved. The classic Twitter-inspired light and dark semantic tokens, spacing, radius, shadow, hover, focus, destructive, success and warning values are centralized in `apps/web/app/globals.css`.
+
+Theme switching, Storybook configuration, reusable components, visual verification and component-level accessibility testing remain pending.
+
 ## 9. Input Validation and Database Security
 
 **Chosen:** Zod for API input validation, Supabase Auth for identity, Express token verification, RLS and user-scoped database access.
@@ -144,7 +148,8 @@ The following implementation decisions remain pending:
 - Deletion rules and cascade behavior.
 - Profile creation behavior.
 - Supabase token verification details.
-- Theme and design-token implementation.
+- Theme switching and reusable component implementation.
+- Storybook configuration and visual verification.
 - Implementation-level verification of responsive layouts, accessibility and deployed behavior.
 
 No stack change is approved unless explicitly requested and approved.

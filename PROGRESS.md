@@ -42,9 +42,18 @@
 - [x] Add the shared package workspace
 - [x] Create the Supabase migrations directory
 - [x] Add the basic API health endpoint
+- [x] Initialize shadcn/ui with the Radix Nova preset and CSS variables
+- [x] Configure shadcn/ui component and utility aliases
+- [x] Generate components.json and lib/utils.ts
+- [x] Implement centralized classic Twitter-inspired light and dark design tokens
+- [x] Preserve Geist typography and define semantic, spacing, radius and shadow tokens
+- [x] Pass workspace typecheck, lint, build and git diff checks
 - [ ] Perform deployment testing for free-tier limits and runtime compatibility
-- [ ] Implement theme, design tokens and base Storybook components
+- [ ] Configure Storybook
+- [ ] Implement reusable components and component states
 - [x] Approve classic Twitter-inspired theme
+- [ ] Implement theme switching
+- [ ] Perform visual verification and component-level accessibility testing
 - [ ] Prepare deployment and live-test-account plan
 - [ ] Finalize exact RLS policies
 - [ ] Finalize deletion rules
@@ -102,6 +111,11 @@
 - Workspace typecheck: Passed
 - Workspace lint: Passed
 - Workspace build: Passed
+- shadcn/ui: Initialized with Radix Nova and CSS variables
+- Geist typography: Preserved
+- Twitter-inspired design tokens: Implemented for light and dark modes
+- Semantic colors, spacing, radius and shadows: Defined
+- Git diff check: Passed
 - Application feature tests: Not applicable yet
 - Documentation update: Verified after edit
 
@@ -112,8 +126,10 @@
 - Supabase and Render deployment behavior remains unverified.
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
 - Cloudinary quotas remain subject to deployment testing.
-- Theme implementation, design tokens and Storybook component coverage remain pending.
-- Implementation-level theme, responsive layout and accessibility verification remain pending.
+- Theme switching remains unimplemented.
+- Storybook and reusable component coverage remain pending.
+- Visual verification and component-level accessibility testing remain pending.
+- Responsive and keyboard behavior require implementation-level verification.
 - Public Storybook and live app deliverables are not started.
 - AI tools are subject to free usage limits.
 - Google Antigravity configuration is blocked by the current quota.
@@ -121,11 +137,11 @@
 
 ## 6. Current Task
 
-Build the Design System and Storybook first, before application screens.
+Configure Storybook, then build reusable components and document them before application screens.
 
 ## 7. Next Action
 
-Complete the approved classic Twitter-inspired theme, centralized design tokens and base Storybook component coverage.
+Configure Storybook and begin reusable component implementation with the centralized design tokens.
 
 ## 8. AI Handover Instructions
 

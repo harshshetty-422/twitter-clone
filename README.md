@@ -6,6 +6,8 @@ A full-stack Twitter-inspired social media application built using TypeScript an
 
 The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Express TypeScript API, shared package and Supabase migration directory are scaffolded.
 
+shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
+
 Current milestone: Design System and Storybook. Authentication and application feature implementation have not started.
 
 ## Technology Stack

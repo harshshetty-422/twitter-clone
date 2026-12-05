@@ -169,7 +169,9 @@ Build reusable buttons, inputs, avatars, dialogs, post cards and notification it
 Document variants, sizes and applicable default, hover, focus, disabled, loading, empty and error states in Storybook.
 Include colors and typography documentation and enforce readable contrast, keyboard operation and visible focus indicators.
 
-Theme implementation, Storybook documentation and implementation-level accessibility verification remain pending.
+shadcn/ui is initialized with the Radix Nova preset and CSS variables. Geist typography is preserved, and centralized light/dark semantic tokens define the brand, supporting surfaces, destructive, success, warning, spacing, radius, shadow and focus states.
+
+Storybook configuration, reusable component implementation, theme switching and component-level visual and accessibility verification remain pending.
 
 ## 13. Delivery and Verification
 
