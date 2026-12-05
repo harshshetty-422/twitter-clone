@@ -4,7 +4,9 @@ A full-stack Twitter-inspired social media application built using TypeScript an
 
 ## Project Status
 
-Initial planning and documentation. Application implementation has not started.
+The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Express TypeScript API, shared package and Supabase migration directory are scaffolded.
+
+Current milestone: Design System and Storybook. Authentication and application feature implementation have not started.
 
 ## Technology Stack
 
@@ -87,7 +89,58 @@ PostgreSQL -> Express -> Socket.io -> Frontend: live notifications
 
 ## Local Development
 
-Setup instructions, environment variables and development commands will be documented after project initialization.
+### Prerequisites
+
+- Node.js 24 LTS
+- npm 11
+
+Use the repository root for all npm workspace commands.
+
+### Install
+
+```text
+npm install
+```
+
+### Environment
+
+Copy `.env.example` to `.env` when local environment configuration is needed:
+
+```text
+Copy-Item .env.example .env
+```
+
+Do not commit `.env` or secrets. The current placeholders are:
+
+- `PORT=3001` for the Express API
+- `NEXT_PUBLIC_API_URL=http://localhost:3001` for the frontend API base URL
+
+### Development
+
+Start the frontend and API together:
+
+```text
+npm run dev
+```
+
+- Web: `http://localhost:3000`
+- API: `http://localhost:3001`
+- API health check: `http://localhost:3001/health`
+
+Start one workspace only when needed:
+
+```text
+npm run dev --workspace apps/web
+npm run dev --workspace apps/api
+```
+
+### Verification
+
+```text
+npm run typecheck
+npm run lint
+npm run build
+```
 
 ## Development Methodology
 

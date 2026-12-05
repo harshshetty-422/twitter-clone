@@ -2,7 +2,7 @@
 
 ## 1. Current Status
 
-- Current phase: Project planning and documentation
+- Current phase: Design System and Storybook
 - Implementation status: Monorepo and base application scaffolding complete; feature implementation not started
 - Deployment status: Not started
 - Development approach: Guided AI development
@@ -22,7 +22,7 @@
 - [x] Create ARCHITECTURE.md
 - [x] Create PROGRESS.md
 - [x] Create README.md
-- [x] Create PROJECT_BRIEF.md
+- [x] Preserve the existing locally available PROJECT_BRIEF.md
 - [x] Create DECISIONS.md
 - [x] Define proposed system architecture
 - [x] Configure GitHub Copilot
@@ -43,7 +43,8 @@
 - [x] Create the Supabase migrations directory
 - [x] Add the basic API health endpoint
 - [ ] Perform deployment testing for free-tier limits and runtime compatibility
-- [ ] Define theme, design tokens and base Storybook components
+- [ ] Implement theme, design tokens and base Storybook components
+- [x] Approve classic Twitter-inspired theme
 - [ ] Prepare deployment and live-test-account plan
 - [ ] Finalize exact RLS policies
 - [ ] Finalize deletion rules
@@ -58,7 +59,7 @@
 - Initialize and verify the monorepo, frontend, API and shared packages.
 - Finalize RLS policies, deletion rules, profile creation and token verification.
 - Configure Supabase and environment variables.
-- Select the theme and define centralized design tokens.
+- Implement the approved classic Twitter-inspired theme and centralized design tokens.
 - Build base shadcn/ui components and document them in public Storybook before application screens.
 - Implement Supabase Auth and Express token verification.
 - Implement Zod validation and protected REST endpoints.
@@ -111,20 +112,20 @@
 - Supabase and Render deployment behavior remains unverified.
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
 - Cloudinary quotas remain subject to deployment testing.
-- Theme and design tokens remain pending.
-- Implementation-level theme and accessibility verification remain pending.
+- Theme implementation, design tokens and Storybook component coverage remain pending.
+- Implementation-level theme, responsive layout and accessibility verification remain pending.
 - Public Storybook and live app deliverables are not started.
 - AI tools are subject to free usage limits.
 - Google Antigravity configuration is blocked by the current quota.
-- No application code has been implemented.
+- No application feature code has been implemented.
 
 ## 6. Current Task
 
-Maintain the documentation handover and begin implementation only after database security decisions are finalized.
+Build the Design System and Storybook first, before application screens.
 
 ## 7. Next Action
 
-Finalize exact RLS policies, deletion rules, profile creation and Supabase token verification, then initialize the implementation monorepo.
+Complete the approved classic Twitter-inspired theme, centralized design tokens and base Storybook component coverage.
 
 ## 8. AI Handover Instructions
 

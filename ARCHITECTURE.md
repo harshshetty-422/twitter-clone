@@ -160,13 +160,16 @@ Supabase and Cloudinary free-tier quotas are considered suitable for MVP plannin
 
 ## 12. Design System Architecture
 
-Create centralized brand, neutral and semantic design tokens for light and dark modes.
+Use a classic Twitter-inspired visual theme.
+Use `#1D9BF0` as the brand color, `#FFFFFF` for the light background and `#15202B` for the dark background.
+Use Geist typography and rounded buttons.
+Create centralized brand, neutral and semantic design tokens for responsive light and dark layouts.
 Use Tailwind/CSS variables for colors, typography, spacing, radii and shadows.
 Build reusable buttons, inputs, avatars, dialogs, post cards and notification items.
 Document variants, sizes and applicable default, hover, focus, disabled, loading, empty and error states in Storybook.
 Include colors and typography documentation and enforce readable contrast, keyboard operation and visible focus indicators.
 
-Theme selection and implementation-level visual verification remain pending.
+Theme implementation, Storybook documentation and implementation-level accessibility verification remain pending.
 
 ## 13. Delivery and Verification
 

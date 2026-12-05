@@ -89,9 +89,17 @@ Exact RLS policies, deletion rules and profile creation behavior must be finaliz
 
 ## 8. Design System
 
-Pending theme selection and design token definition.
+**Chosen:** Classic Twitter-inspired theme.
 
-Theme selection and implementation-level visual verification remain pending. The design system will use centralized Tailwind/CSS tokens and customized shadcn/ui components in light and dark modes.
+- Brand color: `#1D9BF0`.
+- Light mode background: `#FFFFFF`.
+- Dark mode background: `#15202B`.
+- Use Geist typography.
+- Use rounded buttons consistent with the social media interface.
+- Use a responsive layout for mobile and desktop.
+- Support both light and dark modes with centralized Tailwind/CSS tokens.
+
+The design system will customize shadcn/ui components instead of using their default appearance. Implementation in application components and Storybook, along with accessibility and implementation-level verification, remains pending.
 
 ## 9. Input Validation and Database Security
 
@@ -136,7 +144,7 @@ The following implementation decisions remain pending:
 - Deletion rules and cascade behavior.
 - Profile creation behavior.
 - Supabase token verification details.
-- Theme selection and design-token definition.
+- Theme and design-token implementation.
 - Implementation-level verification of responsive layouts, accessibility and deployed behavior.
 
 No stack change is approved unless explicitly requested and approved.
