@@ -3,7 +3,7 @@
 ## 1. Current Status
 
 - Current phase: Project planning and documentation
-- Implementation status: Not started
+- Implementation status: Monorepo and base application scaffolding complete; feature implementation not started
 - Deployment status: Not started
 - Development approach: Guided AI development
 
@@ -36,6 +36,12 @@
 - [x] Document the Supabase and Cloudinary MVP quota assumptions
 - [x] Document database tables and schema constraints
 - [x] Finalize the development roadmap
+- [x] Initialize the npm-workspaces monorepo
+- [x] Scaffold Next.js App Router with TypeScript and Tailwind
+- [x] Scaffold the Express TypeScript API workspace
+- [x] Add the shared package workspace
+- [x] Create the Supabase migrations directory
+- [x] Add the basic API health endpoint
 - [ ] Perform deployment testing for free-tier limits and runtime compatibility
 - [ ] Define theme, design tokens and base Storybook components
 - [ ] Prepare deployment and live-test-account plan
@@ -47,36 +53,32 @@
 
 ## 3. Development Roadmap
 
-### Phase 1 — Foundation and Authentication
+### Week 1 — Foundation, Design System and Authentication
 
+- Initialize and verify the monorepo, frontend, API and shared packages.
 - Finalize RLS policies, deletion rules, profile creation and token verification.
-- Initialize the monorepo and approved npm workspaces.
-- Configure Supabase, environment variables and database migrations.
+- Configure Supabase and environment variables.
+- Select the theme and define centralized design tokens.
+- Build base shadcn/ui components and document them in public Storybook before application screens.
 - Implement Supabase Auth and Express token verification.
 - Implement Zod validation and protected REST endpoints.
-- Deploy the frontend and backend and verify the connection.
-- Add base project structure and initial Storybook setup.
+- Deploy the frontend, backend and Storybook, and verify authentication in week one.
 
-### Phase 2 — Profiles and Content
+### Week 2 — Profiles and Content
 
 - Implement profiles, avatars and authorized Cloudinary image uploads.
 - Implement text and image posts, display and deletion.
 - Implement follow and unfollow relationships.
 - Implement the dynamically generated, reverse-chronological infinite-scrolling feed.
 
-### Phase 3 — Social Interactions
+### Week 3 — Social Interactions and Delivery
 
 - Implement like and unlike behavior with immediate interface updates.
 - Implement the separate replies flow and post-with-replies view.
 - Implement persistent notifications for follows, likes and replies.
 - Add Socket.io delivery, reconnection handling and cold-start resilience.
-
-### Phase 4 — Design, Verification and Delivery
-
-- Select the theme and define centralized design tokens.
-- Build and document reusable components in Storybook.
-- Verify responsive behavior, keyboard access and visible focus states.
-- Verify loading, empty and error states.
+- Complete deployment, responsive and accessibility verification.
+- Verify loading, empty and error states for every data-fetching screen.
 - Complete deployment testing and prepare two live test accounts.
 - Deploy public Storybook and the live application.
 - Complete README setup, architecture and demo materials.
@@ -92,7 +94,14 @@
 - GitHub Copilot: Configured and project context verification passed
 - ChatGPT Project: Configured with project instructions
 - Google Antigravity: Deferred until quota resets
-- Application tests: Not applicable yet
+- npm-workspaces monorepo: Initialized
+- Next.js App Router, TypeScript and Tailwind: Scaffolded and built
+- Express TypeScript API: Scaffolded
+- API health endpoint: Verified with `GET /health`
+- Workspace typecheck: Passed
+- Workspace lint: Passed
+- Workspace build: Passed
+- Application feature tests: Not applicable yet
 - Documentation update: Verified after edit
 
 ## 5. Known Issues and Limitations
