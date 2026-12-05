@@ -10,9 +10,13 @@
 ## 2. Completed Tasks
 
 - [x] Select technology stack
-- [x] Verify Node.js, npm and Git availability
+- [x] Install Node.js 24 LTS
+- [x] Verify Node.js 24.23.0 and npm 11.21.3
+- [x] Verify Git availability
 - [x] Verify Git configuration
 - [x] Initialize Git repository
+- [x] Create and verify initial commit
+- [x] Configure GitHub repository integration and origin remote
 - [x] Create AGENTS.md
 - [x] Create PROJECT.md
 - [x] Create ARCHITECTURE.md
@@ -26,49 +30,92 @@
 - [x] Configure ChatGPT Project and project instructions
 - [ ] Configure Google Antigravity; deferred until quota resets
 - [x] Synchronize documentation with PROJECT_BRIEF.md
-- [ ] Finalize the eight MVP feature requirements
-- [ ] Finalize development roadmap
-- [ ] Model profiles, posts, likes, follows, replies and notifications
-- [ ] Verify database, backend, authentication, real-time and image decisions
-- [ ] Verify free-tier limits and runtime compatibility
+- [x] Finalize the eight MVP feature requirements
+- [x] Record approved database, backend, authentication, real-time and image decisions
+- [x] Document the Node.js 24 LTS runtime selection
+- [x] Document the Supabase and Cloudinary MVP quota assumptions
+- [x] Document database tables and schema constraints
+- [x] Finalize the development roadmap
+- [ ] Perform deployment testing for free-tier limits and runtime compatibility
 - [ ] Define theme, design tokens and base Storybook components
 - [ ] Prepare deployment and live-test-account plan
-- [ ] Commit initial documentation
+- [ ] Finalize exact RLS policies
+- [ ] Finalize deletion rules
+- [ ] Finalize profile creation behavior
+- [ ] Finalize Supabase token verification behavior
+- [ ] Implement and verify application features
 
 ## 3. Development Roadmap
 
-Pending finalization before implementation.
+### Phase 1 — Foundation and Authentication
+
+- Finalize RLS policies, deletion rules, profile creation and token verification.
+- Initialize the monorepo and approved npm workspaces.
+- Configure Supabase, environment variables and database migrations.
+- Implement Supabase Auth and Express token verification.
+- Implement Zod validation and protected REST endpoints.
+- Deploy the frontend and backend and verify the connection.
+- Add base project structure and initial Storybook setup.
+
+### Phase 2 — Profiles and Content
+
+- Implement profiles, avatars and authorized Cloudinary image uploads.
+- Implement text and image posts, display and deletion.
+- Implement follow and unfollow relationships.
+- Implement the dynamically generated, reverse-chronological infinite-scrolling feed.
+
+### Phase 3 — Social Interactions
+
+- Implement like and unlike behavior with immediate interface updates.
+- Implement the separate replies flow and post-with-replies view.
+- Implement persistent notifications for follows, likes and replies.
+- Add Socket.io delivery, reconnection handling and cold-start resilience.
+
+### Phase 4 — Design, Verification and Delivery
+
+- Select the theme and define centralized design tokens.
+- Build and document reusable components in Storybook.
+- Verify responsive behavior, keyboard access and visible focus states.
+- Verify loading, empty and error states.
+- Complete deployment testing and prepare two live test accounts.
+- Deploy public Storybook and the live application.
+- Complete README setup, architecture and demo materials.
 
 ## 4. Latest Verification Results
 
-- Node.js: Available
-- npm: Available
+- Node.js: 24.23.0 installed and confirmed
+- npm: 11.21.3 confirmed
 - Git: Available
 - Git configuration: Verified
+- Initial commit: c83657c
+- GitHub remote: configured
 - GitHub Copilot: Configured and project context verification passed
 - ChatGPT Project: Configured with project instructions
 - Google Antigravity: Deferred until quota resets
 - Application tests: Not applicable yet
+- Documentation update: Verified after edit
 
 ## 5. Known Issues and Limitations
 
 - MVP requirements are documented in PROJECT_BRIEF.md and PROJECT.md.
-- Database schema is not finalized.
-- Node.js LTS compatibility must be verified.
-- Free-tier limits and deployment feasibility remain unverified.
+- Exact RLS policies, deletion rules, profile creation and token verification remain pending.
+- Supabase and Render deployment behavior remains unverified.
+- Render cold starts and live Socket.io reconnection behavior remain to be tested.
+- Cloudinary quotas remain subject to deployment testing.
 - Theme and design tokens remain pending.
-- Live app, public repository, public Storybook and demo deliverables are not started.
+- Implementation-level theme and accessibility verification remain pending.
+- Public Storybook and live app deliverables are not started.
 - AI tools are subject to free usage limits.
 - Google Antigravity configuration is blocked by the current quota.
 - No application code has been implemented.
 
 ## 6. Current Task
 
-Synchronize project documentation and prepare the approved implementation roadmap.
+Maintain the documentation handover and begin implementation only after database security decisions are finalized.
 
 ## 7. Next Action
 
-Finalize MVP requirements, verify outstanding technical choices and approve the development roadmap before application implementation.
+Finalize exact RLS policies, deletion rules, profile creation and Supabase token verification, then initialize the implementation monorepo.
 
 ## 8. AI Handover Instructions
 
@@ -88,6 +135,8 @@ Before continuing development:
 ### Initial Planning
 
 - Technology stack selected.
+- Node.js 24.23.0 and npm 11.21.3 confirmed.
+- Initial documentation commit created and GitHub origin configured.
 - Monorepo architecture proposed.
 - AI development workflow established.
 - Initial project documentation created.

@@ -8,7 +8,22 @@
 
 **Reason:** The application contains interconnected entities such as users, posts, likes, follows and notifications. PostgreSQL provides foreign keys, joins and integrity constraints that suit this relational data model. Supabase was preferred over Neon because its integrated authentication aligns with the project brief and reduces integration complexity.
 
-**Trade-off:** Free-tier resource limits and inactivity-based project suspension.
+**Trade-off:** Free-tier resource limits and inactivity-based project suspension. These limits are considered suitable for the MVP, subject to deployment testing.
+
+**Data model:** Use `profiles`, `posts`, `likes`, `follows`, `replies` and `notifications`.
+
+- Use UUID primary keys.
+- Define foreign keys between related entities.
+- Enforce unique usernames.
+- Use composite keys for `likes` and `follows`.
+- Limit posts to 280 characters.
+- Prevent users from following themselves.
+- Add appropriate indexes for feed, profile, follow, like and notification queries.
+- Keep replies in a separate table.
+- Generate feeds dynamically from followed users rather than storing a separate denormalized feed.
+- Store notifications persistently and deliver live copies through Socket.io.
+
+Exact RLS policies, deletion rules and profile creation behavior must be finalized before relevant implementation.
 
 ## 2. Backend — Node.js, Express and Render
 
@@ -18,7 +33,9 @@
 
 **Reason:** Express provides a dedicated backend for REST APIs, middleware, authentication, validation and business logic. A persistent server architecture also supports Socket.io connections more naturally than short-lived serverless functions. Render is selected to target zero hosting expenditure.
 
-**Trade-off:** Render's free service can sleep during inactivity, causing cold starts and interrupted real-time connections.
+**Trade-off:** Render's free service can sleep during inactivity, causing cold starts and interrupted real-time connections. The implementation must account for slower wake-up responses and Socket.io reconnection behavior.
+
+**Runtime:** Node.js 24 LTS is selected. The confirmed local runtime is Node.js 24.23.0 with npm 11.21.3.
 
 ## 3. Authentication — Supabase Auth
 
@@ -30,6 +47,8 @@
 
 **Trade-off:** Dependency on Supabase's authentication ecosystem.
 
+**Backend verification:** Express must verify Supabase-issued access tokens rather than trusting a user ID supplied by the frontend. Final token verification middleware, claims handling and user-scoped database access must be completed and reviewed before protected API implementation.
+
 ## 4. Real-Time Notifications — Socket.io
 
 **Chosen:** Socket.io.
@@ -40,6 +59,8 @@
 
 **Trade-off:** Requires connection management, reconnection handling and authenticated socket connections.
 
+**Connection handling:** The frontend must handle initial connection failures, disconnects and automatic reconnection. The UI must remain usable after transient or cold-start interruptions.
+
 ## 5. Image Hosting — Cloudinary
 
 **Chosen:** Cloudinary.
@@ -48,7 +69,7 @@
 
 **Reason:** Cloudinary provides image uploads, storage, transformations, optimization and CDN delivery. Its free-tier offering is suitable in principle for a small MVP containing avatars and post images.
 
-**Trade-off:** Usage quotas and dependency on an external image hosting provider.
+**Trade-off:** Usage quotas and dependency on an external image hosting provider. The Cloudinary free-tier quota is considered suitable for the MVP, subject to deployment testing.
 
 ## 6. Repository Architecture — Monorepo
 
@@ -70,6 +91,23 @@
 
 Pending theme selection and design token definition.
 
+Theme selection and implementation-level visual verification remain pending. The design system will use centralized Tailwind/CSS tokens and customized shadcn/ui components in light and dark modes.
+
+## 9. Input Validation and Database Security
+
+**Chosen:** Zod for API input validation, Supabase Auth for identity, Express token verification, RLS and user-scoped database access.
+
+**Reason:** Zod provides schema-based validation for API payloads, while Supabase Auth and RLS provide identity and database authorization primitives. Express verifies the access token so protected backend operations use the authenticated identity.
+
+**Trade-off:** RLS policies and backend authorization must be designed and tested consistently to avoid authorization gaps. User-scoped access must be enforced at both the API and database layers where applicable.
+
+**Pending before relevant implementation:**
+
+- Finalize exact RLS policies for every table.
+- Finalize deletion rules, including post, profile and dependent-record behavior.
+- Finalize profile creation on registration or first authenticated access.
+- Finalize Supabase access-token verification, claims and middleware behavior.
+
 ## Research References
 
 - https://supabase.com/docs
@@ -84,13 +122,21 @@ Pending theme selection and design token definition.
 
 ## Decision Status
 
-The stack is retained for planning, but the following items remain pending verification and final approval:
+The approved stack and zero-cost constraint are retained.
+
+The following infrastructure assumptions require deployment testing:
 
 - Supabase PostgreSQL free-tier limits and inactivity behavior.
 - Render free-tier limits and cold-start impact on Socket.io.
-- Socket.io compatibility with the selected backend hosting.
-- Cloudinary upload and free-quota feasibility.
-- Node.js LTS compatibility and runtime versions.
+- Cloudinary upload and delivery quotas.
+
+The following implementation decisions remain pending:
+
+- Exact RLS policies.
+- Deletion rules and cascade behavior.
+- Profile creation behavior.
+- Supabase token verification details.
 - Theme selection and design-token definition.
+- Implementation-level verification of responsive layouts, accessibility and deployed behavior.
 
 No stack change is approved unless explicitly requested and approved.

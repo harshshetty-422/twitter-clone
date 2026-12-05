@@ -65,17 +65,29 @@ twitter-clone/
 
 Use Supabase PostgreSQL as the primary database.
 
-Core tables and relationships:
-- profiles
-- posts
-- likes
-- follows
-- replies
-- notifications
+Core tables:
+- `profiles`
+- `posts`
+- `likes`
+- `follows`
+- `replies`
+- `notifications`
+
+Schema rules:
+- Use UUID primary keys.
+- Use foreign keys for entity relationships.
+- Enforce unique usernames in `profiles`.
+- Use composite keys for the `likes` and `follows` relationships.
+- Limit text posts to 280 characters.
+- Prevent a user from following itself.
+- Add indexes appropriate to feed, profile, follow, like and notification queries.
+- Store replies in a separate `replies` table.
+- Generate the home feed dynamically from followed users.
+- Store notifications persistently; use Socket.io only for live delivery.
 
 Maintain database changes through version-controlled SQL migrations.
 
-The final schema, constraints, indexes and access policies will be designed before database implementation.
+Before relevant implementation, finalize exact RLS policies, deletion rules and profile creation behavior. Apply user-scoped database access and enforce ownership and authorization in both API and database layers where applicable.
 
 ## 6. Authentication Flow
 
@@ -83,10 +95,12 @@ The final schema, constraints, indexes and access policies will be designed befo
 2. Supabase Auth authenticates the user.
 3. Supabase issues an access token.
 4. Frontend includes the access token in protected API requests.
-5. Express verifies the token.
+5. Express verifies the token and its relevant claims.
 6. Backend checks authorization before executing the requested operation.
 
 Never trust an unverified user ID supplied by the frontend.
+
+Exact token verification middleware and claim handling must be finalized and reviewed before protected API implementation.
 
 ## 7. API Architecture
 
@@ -95,7 +109,8 @@ Never trust an unverified user ID supplied by the frontend.
 - Use appropriate HTTP methods and status codes.
 - Maintain consistent response and error formats.
 - Separate routes, controllers, services and middleware where appropriate.
-- Validate incoming request data.
+- Validate incoming request data with Zod.
+- Use authenticated, user-scoped operations for protected resources.
 
 ## 8. Real-Time Architecture
 
@@ -104,6 +119,7 @@ Never trust an unverified user ID supplied by the frontend.
 - Backend emits notifications to authorized recipients.
 - PostgreSQL stores persistent notifications.
 - Socket.io delivers live updates.
+- Frontend reconnects automatically after transient disconnects and accounts for Render cold-start delays.
 
 ## 9. Security Architecture
 
@@ -124,6 +140,8 @@ Never trust an unverified user ID supplied by the frontend.
 - Source control: GitHub
 
 Use free-tier services only.
+Node.js 24.23.0 and npm 11.21.3 are the confirmed local runtime versions.
+Supabase and Cloudinary free-tier quotas are considered suitable for MVP planning, subject to deployment testing.
 
 ## 11. Architecture Decisions
 
@@ -140,7 +158,7 @@ Use free-tier services only.
 | Cloudinary | Dedicated image storage and delivery |
 | Storybook | Isolated UI component development |
 
-## 13. Design System Architecture
+## 12. Design System Architecture
 
 Create centralized brand, neutral and semantic design tokens for light and dark modes.
 Use Tailwind/CSS variables for colors, typography, spacing, radii and shadows.
@@ -148,15 +166,19 @@ Build reusable buttons, inputs, avatars, dialogs, post cards and notification it
 Document variants, sizes and applicable default, hover, focus, disabled, loading, empty and error states in Storybook.
 Include colors and typography documentation and enforce readable contrast, keyboard operation and visible focus indicators.
 
-## 14. Delivery and Verification
+Theme selection and implementation-level visual verification remain pending.
+
+## 13. Delivery and Verification
 
 - Deploy the frontend to Vercel and backend to Render.
 - Deploy public Storybook separately.
 - Prepare two live test accounts for follow and notification demonstrations.
 - Verify free-tier limits and runtime compatibility before implementation.
+- Test Render cold starts and Socket.io reconnection behavior.
+- Test responsive mobile and desktop layouts, keyboard operation and visible focus states.
 - Maintain a public repository and 20–30 minute demo covering the app, Storybook, architecture and decisions.
 
-## 12. Architecture Change Policy
+## 14. Architecture Change Policy
 
 Do not change approved architectural decisions without explicit approval.
 
