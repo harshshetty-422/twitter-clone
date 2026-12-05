@@ -1,0 +1,165 @@
+# System Architecture
+
+## 1. Architecture Overview
+
+The application follows a client-server architecture with a separate frontend, backend and database.
+
+- Frontend: Next.js
+- Backend: Node.js and Express.js
+- Database: Supabase PostgreSQL
+- Authentication: Supabase Auth
+- Real-time communication: Socket.io
+- Image storage: Cloudinary
+
+The frontend communicates with the backend through REST APIs and Socket.io connections. The Next.js frontend uses the App Router.
+
+## 2. Repository Structure
+
+Use a monorepo managed through npm workspaces.
+
+```
+twitter-clone/
+├── apps/
+│   ├── web/
+│   └── api/
+├── packages/
+│   └── shared/
+├── supabase/
+│   └── migrations/
+├── AGENTS.md
+├── PROJECT_BRIEF.md
+├── PROJECT.md
+├── ARCHITECTURE.md
+├── PROGRESS.md
+├── DECISIONS.md
+├── README.md
+├── package.json
+└── .gitignore
+```
+
+## 3. Frontend Responsibilities
+
+- Render application pages using Next.js App Router.
+- Use Tailwind CSS for styling.
+- Use shadcn/ui for reusable UI components.
+- Use Storybook for component development and documentation.
+- Use TanStack Query for server-state management.
+- Handle authentication sessions through Supabase Auth.
+- Receive real-time notifications through Socket.io.
+- Implement 280-character text posts and at most one optional image.
+- Provide loading, empty and error states for data-fetching screens.
+- Use centralized design tokens and reusable shadcn/ui components.
+
+## 4. Backend Responsibilities
+
+- Expose REST API endpoints.
+- Validate incoming requests.
+- Verify authentication tokens.
+- Enforce authorization.
+- Execute business logic.
+- Communicate with PostgreSQL.
+- Manage authorized Cloudinary image uploads.
+- Deliver real-time notifications through Socket.io.
+
+## 5. Database Architecture
+
+Use Supabase PostgreSQL as the primary database.
+
+Core tables and relationships:
+- profiles
+- posts
+- likes
+- follows
+- replies
+- notifications
+
+Maintain database changes through version-controlled SQL migrations.
+
+The final schema, constraints, indexes and access policies will be designed before database implementation.
+
+## 6. Authentication Flow
+
+1. User submits credentials through the frontend.
+2. Supabase Auth authenticates the user.
+3. Supabase issues an access token.
+4. Frontend includes the access token in protected API requests.
+5. Express verifies the token.
+6. Backend checks authorization before executing the requested operation.
+
+Never trust an unverified user ID supplied by the frontend.
+
+## 7. API Architecture
+
+- Use RESTful endpoints.
+- Prefix application endpoints with /api.
+- Use appropriate HTTP methods and status codes.
+- Maintain consistent response and error formats.
+- Separate routes, controllers, services and middleware where appropriate.
+- Validate incoming request data.
+
+## 8. Real-Time Architecture
+
+- Express hosts the Socket.io server.
+- Frontend establishes an authenticated Socket.io connection.
+- Backend emits notifications to authorized recipients.
+- PostgreSQL stores persistent notifications.
+- Socket.io delivers live updates.
+
+## 9. Security Architecture
+
+- Store secrets in environment variables.
+- Provide .env.example files with placeholder values.
+- Configure appropriate CORS policies.
+- Validate inputs on the backend.
+- Enforce resource ownership and authorization.
+- Configure appropriate database access policies.
+- Never expose privileged credentials to the frontend.
+
+## 10. Deployment Architecture
+
+- Frontend: Vercel
+- Backend: Render
+- Database and authentication: Supabase
+- Image storage: Cloudinary
+- Source control: GitHub
+
+Use free-tier services only.
+
+## 11. Architecture Decisions
+
+| Decision | Reason |
+|---|---|
+| Monorepo | Unified project context and coordinated development |
+| npm workspaces | Simple dependency management |
+| Separate Express backend | Clear separation of responsibilities |
+| REST API | Predictable client-server communication |
+| PostgreSQL | Relational data and integrity constraints |
+| Supabase Auth | Managed authentication |
+| TanStack Query | Server-state and cache management |
+| Socket.io | Real-time notification delivery |
+| Cloudinary | Dedicated image storage and delivery |
+| Storybook | Isolated UI component development |
+
+## 13. Design System Architecture
+
+Create centralized brand, neutral and semantic design tokens for light and dark modes.
+Use Tailwind/CSS variables for colors, typography, spacing, radii and shadows.
+Build reusable buttons, inputs, avatars, dialogs, post cards and notification items.
+Document variants, sizes and applicable default, hover, focus, disabled, loading, empty and error states in Storybook.
+Include colors and typography documentation and enforce readable contrast, keyboard operation and visible focus indicators.
+
+## 14. Delivery and Verification
+
+- Deploy the frontend to Vercel and backend to Render.
+- Deploy public Storybook separately.
+- Prepare two live test accounts for follow and notification demonstrations.
+- Verify free-tier limits and runtime compatibility before implementation.
+- Maintain a public repository and 20–30 minute demo covering the app, Storybook, architecture and decisions.
+
+## 12. Architecture Change Policy
+
+Do not change approved architectural decisions without explicit approval.
+
+Document significant technical decisions and their reasoning.
+
+Implementation details that have not been finalized must be proposed and reviewed before implementation.
