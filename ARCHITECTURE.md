@@ -177,7 +177,7 @@ Story discovery includes stories under both `apps/web/stories/` and `apps/web/co
 
 Design System Component Batch 1 is complete: Button, Input, Textarea and Label are implemented with native HTML, semantic design tokens and the shared `cn` utility. Their Storybook coverage includes 16 component stories alongside the Design Tokens story. All 17 stories received accessibility scans in both light and dark themes (34 story/theme scans); settled results reported zero violations. Component Batch 2 remains pending, so the overall Design System milestone is still in progress.
 
-Application-level theme switching, further visual and component-level accessibility verification, public Storybook deployment and review of non-fatal Storybook warnings remain pending.
+Application-level theme switching, further visual and component-level accessibility verification, public Storybook deployment and loading-performance evaluation of the accepted large chunks remain pending. The Storybook warnings remain present; their handling is recorded in DECISIONS.md.
 
 ## 13. Delivery and Verification
 

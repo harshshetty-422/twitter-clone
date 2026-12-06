@@ -107,7 +107,9 @@ Storybook 11.0.2 is configured using the official Next.js Vite framework, with d
 
 **Batch 1 component implementation:** Button, Input, Textarea and Label use native HTML elements, centralized semantic tokens and the shared `cn` utility from `@/lib/utils`. Native elements provide the required standard control behavior and accessibility semantics for these simple components. The generated shadcn templates would have added `radix-ui` and `class-variance-authority`; neither was necessary for this scope, so avoiding them keeps the dependency set smaller without losing needed behavior.
 
-Batch 1 is complete with 16 component stories and one Design Tokens story. All 17 stories received accessibility scans in both light and dark themes (34 story/theme scans); settled results reported zero violations. Component Batch 2 remains pending, and the overall Design System milestone is not complete. Application-level theme switching, further component-level verification, public Storybook deployment and review of non-fatal build warnings also remain pending.
+Batch 1 is complete with 16 component stories and one Design Tokens story. All 17 stories received accessibility scans in both light and dark themes (34 story/theme scans); settled results reported zero violations. Component Batch 2 remains pending, and the overall Design System milestone is not complete. Application-level theme switching, further component-level verification, public Storybook deployment and large-chunk performance evaluation remain pending.
+
+**Storybook warning decisions:** Large JavaScript chunks are accepted temporarily; evaluate loading performance before public deployment. Next.js module-level `"use client"` warnings are accepted as dependency-related and will be monitored during upgrades. The runtime instance registry `EPERM` warning is deferred because ordinary development and static deployment are unaffected; do not modify Windows permissions. The production build and local startup verification passed. Warning investigation is complete, but the warnings have not been eliminated.
 
 ## 9. Input Validation and Database Security
 
@@ -154,7 +156,7 @@ The following implementation decisions remain pending:
 - Supabase token verification details.
 - Application-level theme switching and Design System Component Batch 2.
 - Further visual and component-level accessibility verification beyond Batch 1.
-- Public Storybook deployment and review of non-fatal Storybook build warnings.
+- Public Storybook deployment and loading-performance evaluation for the accepted large chunks.
 - Implementation-level verification of responsive layouts, accessibility and deployed behavior.
 
 No stack change is approved unless explicitly requested and approved.

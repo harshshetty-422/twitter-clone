@@ -61,12 +61,15 @@
 - [x] Add 16 component stories and one Design Tokens story
 - [x] Scan all 17 stories in light and dark themes (34 accessibility scans; zero final reported violations)
 - [ ] Implement Design System Component Batch 2
+- [x] Investigate Storybook production-build and runtime warnings
+- [x] Verify Storybook production build and local startup behavior
+- [ ] Evaluate Storybook loading performance before public deployment
 - [ ] Perform deployment testing for free-tier limits and runtime compatibility
 - [x] Approve classic Twitter-inspired theme
 - [ ] Implement application-level theme switching
 - [x] Verify Batch 1 stories with the Storybook accessibility addon
 - [ ] Complete remaining design-system visual and accessibility verification
-- [ ] Deploy public Storybook and review non-fatal Storybook build warnings
+- [ ] Deploy public Storybook
 - [ ] Prepare deployment and live-test-account plan
 - [ ] Finalize exact RLS policies
 - [ ] Finalize deletion rules
@@ -140,6 +143,9 @@
 - Batch 1 stories: 16 component stories and one Design Tokens story
 - Batch 1 accessibility coverage: all 17 stories scanned in light and dark themes (34 accessibility scans); zero final reported violations. An initial dark Button Variants contrast alert did not recur on settled reruns.
 - Batch 1 verification: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run build-storybook` and `git diff --check` passed
+- Storybook production build: Passed with non-fatal Vite chunk-size and Next.js `"use client"` warnings.
+- Storybook local startup: Passed and returned HTTP 200; the runtime registry `EPERM` warning did not prevent readiness.
+- Storybook warning investigation: Complete; warnings remain and have not been eliminated.
 - Git diff check: Passed
 - Application feature tests: Not applicable yet
 - Documentation update: Verified after edit
@@ -155,7 +161,10 @@
 - Design System Component Batch 2 remains pending; the overall Design System milestone is not complete.
 - Additional visual and component-level accessibility verification remains pending beyond Batch 1.
 - Public Storybook deployment remains pending.
-- Storybook builds emit non-fatal large-chunk and Next.js module-level `"use client"` directive warnings; review remains pending. Storybook startup also reported a non-fatal runtime instance registry write warning.
+- Large Storybook chunks are accepted temporarily; evaluate loading performance before public deployment.
+- Next.js module-level `"use client"` warnings are accepted as dependency-related; monitor compatibility during upgrades.
+- The runtime instance registry `EPERM` warning is deferred because ordinary development and static deployment are unaffected. Do not modify Windows permissions.
+- Storybook warnings remain uneliminated; their investigation is complete.
 - Responsive and keyboard behavior require implementation-level verification.
 - Public Storybook deployment and live application delivery have not started.
 - AI tools are subject to free usage limits.
@@ -168,7 +177,7 @@ Continue the Design System and Storybook milestone with Component Batch 2. Batch
 
 ## 7. Next Action
 
-Define and approve the scope for Component Batch 2, then implement and document that batch's reusable components and stories.
+Component Batch 2 is next. Prepare and present its scoped implementation plan before starting work.
 
 ## 8. AI Handover Instructions
 
@@ -192,6 +201,7 @@ Before continuing development:
 - Initial documentation commit created and GitHub origin configured.
 - Storybook 11.0.2 configured with the Next.js Vite framework, shared theme and Geist; the design-token story was verified in light and dark modes.
 - Design System Batch 1 completion documented across the project status, architecture, decisions and README; Batch 2 remains pending.
+- Storybook warning investigation completed; accepted and deferred decisions recorded, with warnings still present.
 - Monorepo architecture proposed.
 - AI development workflow established.
 - Initial project documentation created.
