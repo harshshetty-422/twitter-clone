@@ -8,7 +8,9 @@ The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Exp
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Design System and Storybook. Storybook is configured with the shared design tokens and Geist typography; the next task is to build reusable UI components and their stories. Authentication and application feature implementation have not started.
+Current milestone: Design System and Storybook. Storybook is configured with the shared design tokens and Geist typography. Authentication and application feature implementation have not started.
+
+Design System Component Batch 1 is complete: Button, Input, Textarea and Label, with 16 component stories and one Design Tokens story. All 17 stories received accessibility scans in both light and dark themes (34 story/theme scans); settled results reported zero violations. Batch 2, application-level theme switching and further design-system verification remain pending. The overall Design System milestone is still in progress.
 
 ## Technology Stack
 

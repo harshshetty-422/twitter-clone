@@ -175,7 +175,9 @@ Storybook 11.0.2 is configured in `apps/web` with the official `@storybook/nextj
 
 Story discovery includes stories under both `apps/web/stories/` and `apps/web/components/`. A design-token verification story is in place. Root and web workspace scripts start Storybook locally on port 6006 and build the static Storybook output.
 
-Reusable component implementation and stories, application-level theme switching, component-level accessibility testing, public Storybook deployment and review of non-fatal build warnings remain pending.
+Design System Component Batch 1 is complete: Button, Input, Textarea and Label are implemented with native HTML, semantic design tokens and the shared `cn` utility. Their Storybook coverage includes 16 component stories alongside the Design Tokens story. All 17 stories received accessibility scans in both light and dark themes (34 story/theme scans); settled results reported zero violations. Component Batch 2 remains pending, so the overall Design System milestone is still in progress.
+
+Application-level theme switching, further visual and component-level accessibility verification, public Storybook deployment and review of non-fatal Storybook warnings remain pending.
 
 ## 13. Delivery and Verification
 
