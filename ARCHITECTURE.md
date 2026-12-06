@@ -171,7 +171,11 @@ Include colors and typography documentation and enforce readable contrast, keybo
 
 shadcn/ui is initialized with the Radix Nova preset and CSS variables. Geist typography is preserved, and centralized light/dark semantic tokens define the brand, supporting surfaces, destructive, success, warning, spacing, radius, shadow and focus states.
 
-Storybook configuration, reusable component implementation, theme switching and component-level visual and accessibility verification remain pending.
+Storybook 11.0.2 is configured in `apps/web` with the official `@storybook/nextjs-vite` framework, documentation, accessibility and theme addons. Its preview imports the shared design tokens and Geist typography. The Storybook-only theme selector applies the existing `.dark` class and both light and dark modes have been visually verified; this does not implement application-level theme switching.
+
+Story discovery includes stories under both `apps/web/stories/` and `apps/web/components/`. A design-token verification story is in place. Root and web workspace scripts start Storybook locally on port 6006 and build the static Storybook output.
+
+Reusable component implementation and stories, application-level theme switching, component-level accessibility testing, public Storybook deployment and review of non-fatal build warnings remain pending.
 
 ## 13. Delivery and Verification
 

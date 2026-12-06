@@ -99,11 +99,13 @@ Exact RLS policies, deletion rules and profile creation behavior must be finaliz
 - Use a responsive layout for mobile and desktop.
 - Support both light and dark modes with centralized Tailwind/CSS tokens.
 
-The design system will customize shadcn/ui components instead of using their default appearance. Implementation in application components and Storybook, along with accessibility and implementation-level verification, remains pending.
+The design system customizes shadcn/ui components instead of using their default appearance. Centralized light and dark semantic tokens are implemented in `apps/web/app/globals.css`, preserving Geist typography and defining spacing, radius, shadow, hover, focus, destructive, success and warning values.
 
 **Implementation status:** shadcn/ui is initialized inside `apps/web` using the Radix Nova preset, TypeScript, CSS variables and the existing `@/*` aliases. Geist typography remains preserved. The classic Twitter-inspired light and dark semantic tokens, spacing, radius, shadow, hover, focus, destructive, success and warning values are centralized in `apps/web/app/globals.css`.
 
-Theme switching, Storybook configuration, reusable components, visual verification and component-level accessibility testing remain pending.
+Storybook 11.0.2 is configured using the official Next.js Vite framework, with documentation, accessibility and theme addons. It imports the shared design tokens and Geist typography, and its theme selector switches between light and dark previews using the existing `.dark` class. Both preview themes have been visually verified. Story discovery supports `stories/` and `components/`, and a design-token verification story is implemented. Root and web workspace scripts are configured; local Storybook uses port 6006.
+
+Reusable UI components and their stories, application-level theme switching, component-level accessibility testing, public Storybook deployment and review of non-fatal build warnings remain pending.
 
 ## 9. Input Validation and Database Security
 
@@ -148,8 +150,9 @@ The following implementation decisions remain pending:
 - Deletion rules and cascade behavior.
 - Profile creation behavior.
 - Supabase token verification details.
-- Theme switching and reusable component implementation.
-- Storybook configuration and visual verification.
+- Application-level theme switching and reusable component implementation.
+- Component-level accessibility testing.
+- Public Storybook deployment and review of non-fatal Storybook build warnings.
 - Implementation-level verification of responsive layouts, accessibility and deployed behavior.
 
 No stack change is approved unless explicitly requested and approved.

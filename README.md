@@ -8,7 +8,7 @@ The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Exp
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Design System and Storybook. Authentication and application feature implementation have not started.
+Current milestone: Design System and Storybook. Storybook is configured with the shared design tokens and Geist typography; the next task is to build reusable UI components and their stories. Authentication and application feature implementation have not started.
 
 ## Technology Stack
 
@@ -136,12 +136,29 @@ npm run dev --workspace apps/web
 npm run dev --workspace apps/api
 ```
 
+### Storybook
+
+Start the local Storybook server on port 6006:
+
+```text
+npm run storybook
+```
+
+Build the static Storybook output:
+
+```text
+npm run build-storybook
+```
+
+Storybook uses the frontend's shared design tokens and Geist typography. Its theme selector switches between light and dark previews; this does not enable theme switching in the application.
+
 ### Verification
 
 ```text
 npm run typecheck
 npm run lint
 npm run build
+npm run build-storybook
 ```
 
 ## Development Methodology

@@ -3,7 +3,7 @@
 ## 1. Current Status
 
 - Current phase: Design System and Storybook
-- Implementation status: Monorepo and base application scaffolding complete; feature implementation not started
+- Implementation status: Monorepo, base application scaffolding and Storybook configuration complete; reusable UI components and application feature implementation not started
 - Deployment status: Not started
 - Development approach: Guided AI development
 
@@ -48,12 +48,21 @@
 - [x] Implement centralized classic Twitter-inspired light and dark design tokens
 - [x] Preserve Geist typography and define semantic, spacing, radius and shadow tokens
 - [x] Pass workspace typecheck, lint, build and git diff checks
+- [x] Configure Storybook 11.0.2 with the official Next.js Vite framework
+- [x] Configure Storybook documentation, accessibility and theme addons
+- [x] Integrate shared design tokens and Geist typography into Storybook
+- [x] Add Storybook light/dark theme selection and visually verify both modes
+- [x] Configure story discovery for `stories/` and `components/`
+- [x] Add the design-token verification story
+- [x] Add root and web workspace Storybook scripts
+- [x] Configure local Storybook to run on port 6006
+- [x] Pass typecheck, lint, production builds and Git diff checks for Storybook setup
 - [ ] Perform deployment testing for free-tier limits and runtime compatibility
-- [ ] Configure Storybook
 - [ ] Implement reusable components and component states
 - [x] Approve classic Twitter-inspired theme
-- [ ] Implement theme switching
+- [ ] Implement application-level theme switching
 - [ ] Perform visual verification and component-level accessibility testing
+- [ ] Deploy public Storybook and review non-fatal Storybook build warnings
 - [ ] Prepare deployment and live-test-account plan
 - [ ] Finalize exact RLS policies
 - [ ] Finalize deletion rules
@@ -115,6 +124,14 @@
 - Geist typography: Preserved
 - Twitter-inspired design tokens: Implemented for light and dark modes
 - Semantic colors, spacing, radius and shadows: Defined
+- Storybook 11.0.2: Configured with the official Next.js Vite framework
+- Storybook documentation, accessibility and theme addons: Configured
+- Storybook shared tokens and Geist typography: Integrated
+- Storybook light/dark selector: Visually verified in both modes
+- Story discovery: Configured for `stories/` and `components/`
+- Design-token verification story: Implemented
+- Storybook root/workspace commands and local port 6006: Configured
+- Typecheck, lint, production builds and Git diff checks for Storybook: Passed
 - Git diff check: Passed
 - Application feature tests: Not applicable yet
 - Documentation update: Verified after edit
@@ -126,22 +143,24 @@
 - Supabase and Render deployment behavior remains unverified.
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
 - Cloudinary quotas remain subject to deployment testing.
-- Theme switching remains unimplemented.
-- Storybook and reusable component coverage remain pending.
-- Visual verification and component-level accessibility testing remain pending.
+- Application-level theme switching remains unimplemented; Storybook's preview-only selector is configured.
+- Reusable component implementation and component stories remain pending.
+- Component-level accessibility testing remains pending.
+- Public Storybook deployment remains pending.
+- Non-fatal Storybook build warnings require review.
 - Responsive and keyboard behavior require implementation-level verification.
-- Public Storybook and live app deliverables are not started.
+- Public Storybook deployment and live application delivery have not started.
 - AI tools are subject to free usage limits.
 - Google Antigravity configuration is blocked by the current quota.
 - No application feature code has been implemented.
 
 ## 6. Current Task
 
-Configure Storybook, then build reusable components and document them before application screens.
+Build reusable UI components and their stories before application screens.
 
 ## 7. Next Action
 
-Configure Storybook and begin reusable component implementation with the centralized design tokens.
+Implement the first reusable components using the centralized design tokens, then document their variants and states in Storybook.
 
 ## 8. AI Handover Instructions
 
@@ -163,6 +182,7 @@ Before continuing development:
 - Technology stack selected.
 - Node.js 24.23.0 and npm 11.21.3 confirmed.
 - Initial documentation commit created and GitHub origin configured.
+- Storybook 11.0.2 configured with the Next.js Vite framework, shared theme and Geist; the design-token story was verified in light and dark modes.
 - Monorepo architecture proposed.
 - AI development workflow established.
 - Initial project documentation created.
