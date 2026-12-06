@@ -33,6 +33,7 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-skeleton: var(--skeleton);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -59,10 +60,21 @@
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-card: var(--shadow-card);
+  --animate-skeleton-pulse: skeleton-pulse 1.8s ease-in-out infinite;
   --spacing-page-gutter: var(--page-gutter);
   --spacing-page-gutter-md: var(--page-gutter-md);
   --spacing-page-gutter-lg: var(--page-gutter-lg);
   --spacing-content-column: var(--content-column);
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 :root {
@@ -80,6 +92,7 @@
   --secondary-foreground: #0f1419;
   --muted: #f7f9f9;
   --muted-foreground: #536471;
+  --skeleton: #d3dee6;
   --accent: #e8f5fd;
   --accent-foreground: #0f1419;
   --destructive: #c81e1e;
@@ -132,6 +145,7 @@
   --secondary-foreground: #f7f9f9;
   --muted: #1e2732;
   --muted-foreground: #8b98a5;
+  --skeleton: #324253;
   --accent: #1a3a52;
   --accent-foreground: #f7f9f9;
   --destructive: #ff5a67;

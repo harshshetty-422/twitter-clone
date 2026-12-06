@@ -10,7 +10,7 @@ shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variab
 
 Current milestone: Design System and Storybook. Storybook is configured with the shared design tokens and Geist typography. Authentication and application feature implementation have not started.
 
-Design System Component Batch 1 is complete: Button, Input, Textarea and Label, with 16 component stories and one Design Tokens story. All 17 stories received accessibility scans in both light and dark themes (34 story/theme scans); settled results reported zero violations. Batch 2, application-level theme switching and further design-system verification remain pending. The overall Design System milestone is still in progress.
+Design System Component Batch 1 is complete: Button, Input, Textarea and Label. Batch 2 is also complete: Avatar, Card, Badge, Separator and Skeleton, each with colocated Storybook coverage. Storybook has 30 stories; all were scanned in light and dark themes (60 scans) with zero reported violations. Typecheck, lint, production and Storybook builds, and visual verification passed. Batch 3 is next; application-level theme switching and the overall Design System milestone remain pending.
 
 ## Technology Stack
 

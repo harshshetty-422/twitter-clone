@@ -175,9 +175,13 @@ Storybook 11.0.2 is configured in `apps/web` with the official `@storybook/nextj
 
 Story discovery includes stories under both `apps/web/stories/` and `apps/web/components/`. A design-token verification story is in place. Root and web workspace scripts start Storybook locally on port 6006 and build the static Storybook output.
 
-Design System Component Batch 1 is complete: Button, Input, Textarea and Label are implemented with native HTML, semantic design tokens and the shared `cn` utility. Their Storybook coverage includes 16 component stories alongside the Design Tokens story. All 17 stories received accessibility scans in both light and dark themes (34 story/theme scans); settled results reported zero violations. Component Batch 2 remains pending, so the overall Design System milestone is still in progress.
+Design System Component Batch 1 is complete: Button, Input, Textarea and Label are implemented with native HTML, semantic design tokens and the shared `cn` utility. Their Storybook coverage includes 16 component stories alongside the Design Tokens story. All 17 stories received accessibility scans in both light and dark themes (34 story/theme scans); settled results reported zero violations. Batch 2 completion is documented below; the overall Design System milestone remains in progress.
 
-Application-level theme switching, further visual and component-level accessibility verification, public Storybook deployment and loading-performance evaluation of the accepted large chunks remain pending. The Storybook warnings remain present; their handling is recorded in DECISIONS.md.
+Design System Component Batch 2 is complete: Avatar, Card, Badge, Separator and Skeleton are implemented with colocated Storybook stories. Together with Batch 1 and the Design Tokens story, the Storybook contains 30 stories; all 30 were scanned in light and dark themes (60 scans) with zero reported violations.
+
+Skeleton uses a dedicated semantic `--skeleton` token (`#D3DEE6` in light mode and `#324253` in dark mode), mapped to Tailwind as `--color-skeleton`. Its custom `skeleton-pulse` animation varies opacity from 0.75 to 1 over 1.8 seconds and is applied with `motion-safe:animate-skeleton-pulse`, so reduced-motion preferences disable the animation.
+
+Application-level theme switching, Batch 3 and its component verification, public Storybook deployment and loading-performance evaluation of the accepted large chunks remain pending. The overall Design System milestone is still in progress. Storybook warnings remain present; their handling is recorded in DECISIONS.md.
 
 ## 13. Delivery and Verification
 

@@ -3,7 +3,7 @@
 ## 1. Current Status
 
 - Current phase: Design System and Storybook
-- Implementation status: Monorepo, base application scaffolding, Storybook configuration and Design System Component Batch 1 complete; Batch 2 and application feature implementation pending
+- Implementation status: Monorepo, base application scaffolding, Storybook configuration and Design System Component Batches 1 and 2 complete; Batch 3 and application feature implementation pending
 - Deployment status: Not started
 - Development approach: Guided AI development
 
@@ -60,7 +60,9 @@
 - [x] Complete Design System Component Batch 1: Button, Input, Textarea and Label
 - [x] Add 16 component stories and one Design Tokens story
 - [x] Scan all 17 stories in light and dark themes (34 accessibility scans; zero final reported violations)
-- [ ] Implement Design System Component Batch 2
+- [x] Complete Design System Component Batch 2: Avatar, Card, Badge, Separator and Skeleton
+- [x] Add Batch 2 stories; verify all 30 stories in light and dark themes (60 accessibility scans; zero reported violations)
+- [ ] Implement Design System Component Batch 3
 - [x] Investigate Storybook production-build and runtime warnings
 - [x] Verify Storybook production build and local startup behavior
 - [ ] Evaluate Storybook loading performance before public deployment
@@ -143,12 +145,15 @@
 - Batch 1 stories: 16 component stories and one Design Tokens story
 - Batch 1 accessibility coverage: all 17 stories scanned in light and dark themes (34 accessibility scans); zero final reported violations. An initial dark Button Variants contrast alert did not recur on settled reruns.
 - Batch 1 verification: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run build-storybook` and `git diff --check` passed
+- Design System Component Batch 2: Avatar, Card, Badge, Separator and Skeleton implemented with colocated stories
+- Storybook coverage: 30 stories scanned in both light and dark themes (60 accessibility scans); zero reported violations
+- Batch 2 verification: typecheck, lint, production build, Storybook build and Git diff checks passed; visual verification passed
 - Storybook production build: Passed with non-fatal Vite chunk-size and Next.js `"use client"` warnings.
 - Storybook local startup: Passed and returned HTTP 200; the runtime registry `EPERM` warning did not prevent readiness.
 - Storybook warning investigation: Complete; warnings remain and have not been eliminated.
 - Git diff check: Passed
 - Application feature tests: Not applicable yet
-- Documentation update: Verified after edit
+- Documentation: Batch 2 completion recorded in project docs; `git diff --check` passed
 
 ## 5. Known Issues and Limitations
 
@@ -158,8 +163,8 @@
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
 - Cloudinary quotas remain subject to deployment testing.
 - Application-level theme switching remains unimplemented; Storybook's preview-only selector is configured.
-- Design System Component Batch 2 remains pending; the overall Design System milestone is not complete.
-- Additional visual and component-level accessibility verification remains pending beyond Batch 1.
+- Design System Component Batch 2 is complete; Batch 3 and its verification remain pending. The overall Design System milestone is not complete.
+- Application-level theme switching and application-level visual/accessibility verification remain pending.
 - Public Storybook deployment remains pending.
 - Large Storybook chunks are accepted temporarily; evaluate loading performance before public deployment.
 - Next.js module-level `"use client"` warnings are accepted as dependency-related; monitor compatibility during upgrades.
@@ -173,11 +178,11 @@
 
 ## 6. Current Task
 
-Continue the Design System and Storybook milestone with Component Batch 2. Batch 1 is complete; do not mark the overall milestone complete.
+Continue the Design System and Storybook milestone with Component Batch 3. Batches 1 and 2 are complete; do not mark the overall milestone complete.
 
 ## 7. Next Action
 
-Component Batch 2 is next. Prepare and present its scoped implementation plan before starting work.
+Component Batch 3 is next. Prepare and present its scoped implementation plan before starting work.
 
 ## 8. AI Handover Instructions
 
@@ -200,7 +205,8 @@ Before continuing development:
 - Node.js 24.23.0 and npm 11.21.3 confirmed.
 - Initial documentation commit created and GitHub origin configured.
 - Storybook 11.0.2 configured with the Next.js Vite framework, shared theme and Geist; the design-token story was verified in light and dark modes.
-- Design System Batch 1 completion documented across the project status, architecture, decisions and README; Batch 2 remains pending.
+- Design System Batch 1 completion documented across the project status, architecture, decisions and README.
+- Design System Component Batch 2 completed: Avatar, Card, Badge, Separator and Skeleton; 30 stories received 60 light/dark accessibility scans with zero reported violations.
 - Storybook warning investigation completed; accepted and deferred decisions recorded, with warnings still present.
 - Monorepo architecture proposed.
 - AI development workflow established.

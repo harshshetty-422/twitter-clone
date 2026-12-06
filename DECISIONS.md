@@ -107,7 +107,15 @@ Storybook 11.0.2 is configured using the official Next.js Vite framework, with d
 
 **Batch 1 component implementation:** Button, Input, Textarea and Label use native HTML elements, centralized semantic tokens and the shared `cn` utility from `@/lib/utils`. Native elements provide the required standard control behavior and accessibility semantics for these simple components. The generated shadcn templates would have added `radix-ui` and `class-variance-authority`; neither was necessary for this scope, so avoiding them keeps the dependency set smaller without losing needed behavior.
 
-Batch 1 is complete with 16 component stories and one Design Tokens story. All 17 stories received accessibility scans in both light and dark themes (34 story/theme scans); settled results reported zero violations. Component Batch 2 remains pending, and the overall Design System milestone is not complete. Application-level theme switching, further component-level verification, public Storybook deployment and large-chunk performance evaluation remain pending.
+Batch 1 is complete with 16 component stories and one Design Tokens story. All 17 stories received accessibility scans in both light and dark themes (34 story/theme scans); settled results reported zero violations. Batch 2 completion and verification are recorded below; the overall Design System milestone remains in progress. Application-level theme switching, public Storybook deployment and large-chunk performance evaluation remain pending.
+
+**Batch 2 component implementation:** Avatar, Card, Badge, Separator and Skeleton use native HTML/React elements, semantic design tokens and the shared utility rather than adding component-library dependencies. This keeps these straightforward primitives lightweight while retaining native image, layout and separator behavior.
+
+Avatar intentionally uses a native `<img>` so arbitrary image URLs, direct image-failure fallback and Storybook previews work without Next.js image-domain configuration. This triggers the Next.js ESLint warning; it is accepted for now. Review `next/image` optimization after Cloudinary URL patterns and production image requirements are established.
+
+**Targeted visual refinements:** Card uses a 20% foreground-opacity outer border and a 15% footer separator; these component-scoped values improve boundary visibility without darkening shared border or muted tokens. Skeleton uses its own light/dark semantic token (`#D3DEE6` / `#324253`) and a 1.8-second, 0.75–1 opacity pulse with reduced-motion support. The shared border and muted tokens were not changed for these refinements.
+
+Batch 2 and its visual verification are complete. All 30 stories were scanned in light and dark themes (60 scans) with zero reported violations. Typecheck, lint, production and Storybook builds, Git diff checks and visual verification passed. Batch 3 is next; the overall Design System milestone remains in progress.
 
 **Storybook warning decisions:** Large JavaScript chunks are accepted temporarily; evaluate loading performance before public deployment. Next.js module-level `"use client"` warnings are accepted as dependency-related and will be monitored during upgrades. The runtime instance registry `EPERM` warning is deferred because ordinary development and static deployment are unaffected; do not modify Windows permissions. The production build and local startup verification passed. Warning investigation is complete, but the warnings have not been eliminated.
 
@@ -154,8 +162,8 @@ The following implementation decisions remain pending:
 - Deletion rules and cascade behavior.
 - Profile creation behavior.
 - Supabase token verification details.
-- Application-level theme switching and Design System Component Batch 2.
-- Further visual and component-level accessibility verification beyond Batch 1.
+- Application-level theme switching and Design System Component Batch 3.
+- Batch 3 and application-level visual and accessibility verification.
 - Public Storybook deployment and loading-performance evaluation for the accepted large chunks.
 - Implementation-level verification of responsive layouts, accessibility and deployed behavior.
 
