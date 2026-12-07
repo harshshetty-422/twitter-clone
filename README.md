@@ -2,15 +2,17 @@
 
 A full-stack Twitter-inspired social media application built using TypeScript and guided AI development.
 
+**Public Storybook:** https://twitter-clone-storybook.vercel.app
+
 ## Project Status
 
 The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Express TypeScript API, shared package and Supabase migration directory are scaffolded.
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Design System and Storybook. Storybook is configured with the shared design tokens and Geist typography. Authentication and application feature implementation have not started.
+Current milestone: Design System and Storybook **complete** (including Step 4.11 public Storybook deployment). The main Twitter application, backend deployment, authentication and application feature implementation have not started; database integration and authentication planning are next, subject to approval.
 
-Design System Component Batches 1–3, Step 4.9 application-level theme switching (`next-themes` `0.4.6`) and Step 4.10 final verification are complete. `apps/web/components/theme-provider.tsx` and `apps/web/components/theme-toggle.tsx` provide Light, Dark and System (default) modes with `twitter-clone-theme` persistence, hydration-safe mounting and reuse of `Button`, `Dropdown Menu` and semantic design tokens (`ThemeToggle` is temporarily mounted on `apps/web/app/page.tsx`, which still uses starter-template colors to be replaced during application layout implementation). Clean-clone `npm ci` (`734` packages, `0` vulnerabilities), fresh-clone `typecheck` (`"next typegen && tsc --noEmit"` across all workspaces), production/Storybook builds, local Vite preview loading checks (accepted for MVP; public deployment performance remains unverified) and `39/39` Storybook tests across `14` files (`8.49 s`) passed. Next task: Step 4.11 — Public Storybook Deployment; overall Design System completion and public deployment remain pending.
+Design System Component Batches 1–3 (13 reusable UI components), Step 4.9 application-level theme switching (`next-themes` `0.4.6` with Light, Dark and System default modes and `twitter-clone-theme` persistence; `ThemeToggle` temporarily mounted on `apps/web/app/page.tsx`, which still uses starter-template colors until application layout implementation), Step 4.10 verification (clean-clone `npm ci`, `"next typegen && tsc --noEmit"` fresh-clone typecheck, `39/39` Storybook tests across `14` files in `8.49 s`), and Step 4.11 public Storybook deployment are complete. Storybook is deployed separately from the future Next.js app on Vercel Hobby (free tier) at https://twitter-clone-storybook.vercel.app (`twitter-clone-storybook`, `harshshetty-422/twitter-clone` `main`, commit `04e7118`, `apps/web`, `npm run build-storybook`, `storybook-static`, `27 s` initial build). All five public manual verification checks passed (public access without login, design tokens, Light/Dark themes, all 13 UI components, Dialog and Dropdown Menu), and single-run Firefox cache-disabled production performance (`72` requests, `7.19 MB` resources; unthrottled `2.09 MB` transferred / `150 ms` DOMContentLoaded / `474 ms` load / `1.39 s` finish; Regular 4G/LTE `2.05 MB` / `107 ms` DOMContentLoaded / `1.47 s` load / `4.00 s` finish; `fonts.gstatic.com` request observed) is accepted for MVP without bundle optimization, paid add-ons or warning suppression. Exhaustive accessibility compliance and automatic redeployment on future pushes are not claimed as verified.
 
 ## Technology Stack
 
@@ -34,8 +36,8 @@ Design System Component Batches 1–3, Step 4.9 application-level theme switchin
 - Cloudinary
 
 ### Deployment
-- Vercel — Frontend
-- Render — Backend
+- Vercel — Frontend (public Storybook deployed separately at https://twitter-clone-storybook.vercel.app; main Twitter app not yet deployed)
+- Render — Backend (not yet deployed)
 
 ## Planned Features
 
@@ -139,6 +141,8 @@ npm run dev --workspace apps/api
 ```
 
 ### Storybook
+
+- **Public deployment:** https://twitter-clone-storybook.vercel.app (Vercel Hobby free tier, separate from the future Next.js application; preset `Other`, root `apps/web`, build `npm run build-storybook`, output `storybook-static`).
 
 Start the local Storybook server on port 6006:
 
