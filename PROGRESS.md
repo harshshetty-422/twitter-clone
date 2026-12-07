@@ -3,7 +3,7 @@
 ## 1. Current Status
 
 - Current phase: Design System and Storybook
-- Implementation status: Monorepo, base application scaffolding, Storybook configuration and Design System Component Batches 1 and 2 complete; Batch 3 and application feature implementation pending
+- Implementation status: Monorepo, base application scaffolding, Storybook configuration and Design System Component Batches 1, 2 and 3 complete; application-level theme switching next; application feature implementation pending
 - Deployment status: Not started
 - Development approach: Guided AI development
 
@@ -28,7 +28,7 @@
 - [x] Configure GitHub Copilot
 - [x] Verify Copilot project context
 - [x] Configure ChatGPT Project and project instructions
-- [ ] Configure Google Antigravity; deferred until quota resets
+- [x] Configure Google Antigravity (operational)
 - [x] Synchronize documentation with PROJECT_BRIEF.md
 - [x] Finalize the eight MVP feature requirements
 - [x] Record approved database, backend, authentication, real-time and image decisions
@@ -62,7 +62,7 @@
 - [x] Scan all 17 stories in light and dark themes (34 accessibility scans; zero final reported violations)
 - [x] Complete Design System Component Batch 2: Avatar, Card, Badge, Separator and Skeleton
 - [x] Add Batch 2 stories; verify all 30 stories in light and dark themes (60 accessibility scans; zero reported violations)
-- [ ] Implement Design System Component Batch 3
+- [x] Complete Design System Component Batch 3: Dialog, Dropdown Menu, Tooltip and Tabs (39 Storybook tests passed across 14 files)
 - [x] Investigate Storybook production-build and runtime warnings
 - [x] Verify Storybook production build and local startup behavior
 - [ ] Evaluate Storybook loading performance before public deployment
@@ -121,7 +121,7 @@
 - GitHub remote: configured
 - GitHub Copilot: Configured and project context verification passed
 - ChatGPT Project: Configured with project instructions
-- Google Antigravity: Deferred until quota resets
+- Google Antigravity: Configured and operational
 - npm-workspaces monorepo: Initialized
 - Next.js App Router, TypeScript and Tailwind: Scaffolded and built
 - Express TypeScript API: Scaffolded
@@ -148,12 +148,15 @@
 - Design System Component Batch 2: Avatar, Card, Badge, Separator and Skeleton implemented with colocated stories
 - Storybook coverage: 30 stories scanned in both light and dark themes (60 accessibility scans); zero reported violations
 - Batch 2 verification: typecheck, lint, production build, Storybook build and Git diff checks passed; visual verification passed
-- Storybook production build: Passed with non-fatal Vite chunk-size and Next.js `"use client"` warnings.
-- Storybook local startup: Passed and returned HTTP 200; the runtime registry `EPERM` warning did not prevent readiness.
-- Storybook warning investigation: Complete; warnings remain and have not been eliminated.
-- Git diff check: Passed
+- Storybook local startup and warning investigation: passed with HTTP 200; warnings remain and have not been eliminated
+- Design System Component Batch 3: Dialog, Dropdown Menu, Tooltip and Tabs implemented (`radix-ui` 1.8.3) with colocated stories, interaction tests, Geist portal typography fix, responsive/overflow handling, keyboard/focus management and `motion-safe:` reduced-motion support
+- Batch 3 verification: typecheck passed; ESLint passed with one previously accepted Avatar `<img>` warning; 39 Storybook tests across 14 files passed (`npm run test-storybook`, Vitest 5.1.2 / Playwright 1.65.2 headless Chromium); application and Storybook production builds passed; manual light/dark and mobile visual checks passed
+- Batch 3 accessibility: no persistent violations reported; transient and inconclusive findings remain documented
+- Build/install warnings: existing Storybook warnings preserved (large chunks, `"use client"`, `EPERM`), plus pending `esbuild` installation-script warning documented
+- Detailed learning and code walkthroughs: Deferred for later review
+- Git diff check: Pending for Batch 3 doc update
 - Application feature tests: Not applicable yet
-- Documentation: Batch 2 completion recorded in project docs; `git diff --check` passed
+- Documentation: Batch 3 completion recorded across ARCHITECTURE.md, DECISIONS.md, PROGRESS.md and README.md
 
 ## 5. Known Issues and Limitations
 
@@ -163,26 +166,27 @@
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
 - Cloudinary quotas remain subject to deployment testing.
 - Application-level theme switching remains unimplemented; Storybook's preview-only selector is configured.
-- Design System Component Batch 2 is complete; Batch 3 and its verification remain pending. The overall Design System milestone is not complete.
-- Application-level theme switching and application-level visual/accessibility verification remain pending.
+- Design System Component Batches 1–3 are complete; application-level theme switching (next milestone) and remaining design-system visual/accessibility verification remain pending. The overall Design System milestone is not complete.
 - Public Storybook deployment remains pending.
 - Large Storybook chunks are accepted temporarily; evaluate loading performance before public deployment.
 - Next.js module-level `"use client"` warnings are accepted as dependency-related; monitor compatibility during upgrades.
 - The runtime instance registry `EPERM` warning is deferred because ordinary development and static deployment are unaffected. Do not modify Windows permissions.
+- Pending `esbuild` installation-script warning remains open.
 - Storybook warnings remain uneliminated; their investigation is complete.
+- Transient and inconclusive accessibility findings remain documented with no persistent violations reported.
+- Detailed Batch 3 learning and code walkthroughs are deferred for later review.
 - Responsive and keyboard behavior require implementation-level verification.
 - Public Storybook deployment and live application delivery have not started.
-- AI tools are subject to free usage limits.
-- Google Antigravity configuration is blocked by the current quota.
+- AI tools are subject to free usage limits (Google Antigravity is configured and operational).
 - No application feature code has been implemented.
 
 ## 6. Current Task
 
-Continue the Design System and Storybook milestone with Component Batch 3. Batches 1 and 2 are complete; do not mark the overall milestone complete.
+Continue the Design System and Storybook milestone with application-level theme switching. Batches 1, 2 and 3 are complete; do not mark the overall milestone or public deployment complete.
 
 ## 7. Next Action
 
-Component Batch 3 is next. Prepare and present its scoped implementation plan before starting work.
+Implement application-level theme switching as the next milestone. Prepare and present its scoped implementation plan before starting work.
 
 ## 8. AI Handover Instructions
 
@@ -213,6 +217,7 @@ Before continuing development:
 - Initial project documentation created.
 - GitHub Copilot configured and project context verification passed.
 - ChatGPT Project and project instructions configured.
-- Google Antigravity configuration deferred until quota resets.
+- Design System Component Batch 3 completed: Dialog, Dropdown Menu, Tooltip and Tabs (`radix-ui` 1.8.3), Geist root typography fix for portals, responsive/overflow handling, keyboard/focus management, reduced-motion support, and Vitest/Playwright Storybook test runner (`39` tests across `14` files passing). Detailed learning and code walkthroughs deferred for later review.
+- Google Antigravity configured and operational.
 
 Update this log after every verified development task. Never mark an unverified task as completed.

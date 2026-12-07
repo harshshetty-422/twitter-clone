@@ -14,6 +14,7 @@
     "build": "npm run build --workspaces --if-present",
     "storybook": "npm run storybook --workspace apps/web",
     "build-storybook": "npm run build-storybook --workspace apps/web",
+    "test-storybook": "npm run test-storybook --workspace apps/web",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },

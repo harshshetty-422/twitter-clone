@@ -10,7 +10,7 @@ shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variab
 
 Current milestone: Design System and Storybook. Storybook is configured with the shared design tokens and Geist typography. Authentication and application feature implementation have not started.
 
-Design System Component Batch 1 is complete: Button, Input, Textarea and Label. Batch 2 is also complete: Avatar, Card, Badge, Separator and Skeleton, each with colocated Storybook coverage. Storybook has 30 stories; all were scanned in light and dark themes (60 scans) with zero reported violations. Typecheck, lint, production and Storybook builds, and visual verification passed. Batch 3 is next; application-level theme switching and the overall Design System milestone remain pending.
+Design System Component Batches 1–3 are complete: Batch 1 (Button, Input, Textarea, Label), Batch 2 (Avatar, Card, Badge, Separator, Skeleton) and Batch 3 (Dialog, Dropdown Menu, Tooltip, Tabs using `radix-ui` 1.8.3), each with colocated Storybook stories and interaction tests. Storybook applies Geist font variables on the root HTML element so portaled components inherit Geist across light and dark themes, and all Batch 3 components include responsive/overflow handling, keyboard navigation, focus management and reduced-motion support. All 39 Storybook tests across 14 files passed via Vitest/Playwright headless Chromium, alongside passing typecheck, ESLint (one accepted Avatar `<img>` warning), production/Storybook builds, and manual light/dark and mobile visual checks. Application-level theme switching is the next milestone; the overall Design System milestone and public Storybook deployment remain pending.
 
 ## Technology Stack
 
@@ -152,7 +152,13 @@ Build the static Storybook output:
 npm run build-storybook
 ```
 
-Storybook uses the frontend's shared design tokens and Geist typography. Its theme selector switches between light and dark previews; this does not enable theme switching in the application.
+Run Storybook interaction tests (Vitest `5.1.2`, `@vitest/browser` `5.1.2`, `@vitest/browser-playwright` `5.1.2`, `playwright` `1.65.2`, `@storybook/addon-vitest` `11.0.2`; requires Playwright Chromium installed via `npx playwright install chromium`):
+
+```text
+npm run test-storybook
+```
+
+Storybook uses the frontend's shared design tokens and Geist typography on the root HTML element so portaled components inherit Geist in both light and dark previews; this does not enable theme switching in the application.
 
 ### Verification
 
@@ -161,6 +167,7 @@ npm run typecheck
 npm run lint
 npm run build
 npm run build-storybook
+npm run test-storybook
 ```
 
 ## Development Methodology

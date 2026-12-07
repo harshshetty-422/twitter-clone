@@ -115,9 +115,13 @@ Avatar intentionally uses a native `<img>` so arbitrary image URLs, direct image
 
 **Targeted visual refinements:** Card uses a 20% foreground-opacity outer border and a 15% footer separator; these component-scoped values improve boundary visibility without darkening shared border or muted tokens. Skeleton uses its own light/dark semantic token (`#D3DEE6` / `#324253`) and a 1.8-second, 0.75–1 opacity pulse with reduced-motion support. The shared border and muted tokens were not changed for these refinements.
 
-Batch 2 and its visual verification are complete. All 30 stories were scanned in light and dark themes (60 scans) with zero reported violations. Typecheck, lint, production and Storybook builds, Git diff checks and visual verification passed. Batch 3 is next; the overall Design System milestone remains in progress.
+**Batch 3 component implementation and Storybook testing:** Dialog, Dropdown Menu, Tooltip and Tabs use the approved `radix-ui` (`1.8.3`) package for accessible modal focus trapping, portal positioning, keyboard navigation and menu/tab primitives, while preserving semantic design tokens and `motion-safe:` reduced-motion animations/transitions. Storybook interaction testing is configured with pinned Vitest/Playwright dependencies (`@storybook/addon-vitest` `11.0.2`, `vitest` `5.1.2`, `@vitest/browser` `5.1.2`, `@vitest/browser-playwright` `5.1.2`, `playwright` `1.65.2`) in `apps/web/vitest.config.mts`, executed via `npm run test-storybook` (requires Playwright Chromium installed locally).
 
-**Storybook warning decisions:** Large JavaScript chunks are accepted temporarily; evaluate loading performance before public deployment. Next.js module-level `"use client"` warnings are accepted as dependency-related and will be monitored during upgrades. The runtime instance registry `EPERM` warning is deferred because ordinary development and static deployment are unaffected; do not modify Windows permissions. The production build and local startup verification passed. Warning investigation is complete, but the warnings have not been eliminated.
+**Storybook root typography fix:** `apps/web/.storybook/preview.tsx` applies Geist font variable classes directly to `document.documentElement` with reference-counted cleanup instead of an inner wrapper `<div>`, preserving existing root classes (such as `.dark`) and ensuring portaled Dialog, Dropdown Menu and Tooltip content inherits Geist.
+
+**Batch 3 verification:** Typecheck passed; ESLint passed with the one previously accepted Avatar `<img>` warning; all 39 Storybook tests across 14 files passed; application and Storybook production builds passed; manual light/dark and mobile visual checks passed; and no persistent accessibility violations were reported (transient and inconclusive accessibility findings remain documented). Detailed learning and code walkthroughs for Batch 3 are deferred for later review. Application-level theme switching is the next milestone; the overall Design System milestone remains in progress.
+
+**Build and installation warning decisions:** Large JavaScript chunks are accepted temporarily; evaluate loading performance before public deployment. Next.js module-level `"use client"` warnings are accepted as dependency-related and will be monitored during upgrades. The runtime instance registry `EPERM` warning is deferred because ordinary development and static deployment are unaffected; do not modify Windows permissions. A pending `esbuild` installation-script warning from npm dependency installation is also recorded as open without altering npm script approval settings. Warning investigation is documented, and warnings have not been eliminated.
 
 ## 9. Input Validation and Database Security
 
@@ -162,8 +166,8 @@ The following implementation decisions remain pending:
 - Deletion rules and cascade behavior.
 - Profile creation behavior.
 - Supabase token verification details.
-- Application-level theme switching and Design System Component Batch 3.
-- Batch 3 and application-level visual and accessibility verification.
+- Application-level theme switching (next milestone).
+- Pending `esbuild` installation-script warning and accepted Storybook warning follow-up.
 - Public Storybook deployment and loading-performance evaluation for the accepted large chunks.
 - Implementation-level verification of responsive layouts, accessibility and deployed behavior.
 
