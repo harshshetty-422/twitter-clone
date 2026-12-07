@@ -3,7 +3,7 @@
 ## 1. Current Status
 
 - Current phase: Design System and Storybook
-- Implementation status: Monorepo, base application scaffolding, Storybook configuration and Design System Component Batches 1, 2 and 3 complete; application-level theme switching next; application feature implementation pending
+- Implementation status: Monorepo, base application scaffolding, Storybook configuration, Design System Component Batches 1–3 and application-level theme switching complete; Step 4.10 (final design system verification and performance evaluation) next; application feature implementation pending
 - Deployment status: Not started
 - Development approach: Guided AI development
 
@@ -68,7 +68,7 @@
 - [ ] Evaluate Storybook loading performance before public deployment
 - [ ] Perform deployment testing for free-tier limits and runtime compatibility
 - [x] Approve classic Twitter-inspired theme
-- [ ] Implement application-level theme switching
+- [x] Implement application-level theme switching (`next-themes` 0.4.6, `ThemeProvider`, `ThemeToggle`, Light/Dark/System modes, `twitter-clone-theme` persistence)
 - [x] Verify Batch 1 stories with the Storybook accessibility addon
 - [ ] Complete remaining design-system visual and accessibility verification
 - [ ] Deploy public Storybook
@@ -153,10 +153,12 @@
 - Batch 3 verification: typecheck passed; ESLint passed with one previously accepted Avatar `<img>` warning; 39 Storybook tests across 14 files passed (`npm run test-storybook`, Vitest 5.1.2 / Playwright 1.65.2 headless Chromium); application and Storybook production builds passed; manual light/dark and mobile visual checks passed
 - Batch 3 accessibility: no persistent violations reported; transient and inconclusive findings remain documented
 - Build/install warnings: existing Storybook warnings preserved (large chunks, `"use client"`, `EPERM`), plus pending `esbuild` installation-script warning documented
+- Step 4.9 — Application-level theme switching: `next-themes` (`0.4.6`), `ThemeProvider` (`apps/web/components/theme-provider.tsx`), `ThemeToggle` (`apps/web/components/theme-toggle.tsx`), `apps/web/app/layout.tsx` (`suppressHydrationWarning` on `<html>` only) and temporary placement on `apps/web/app/page.tsx`; Light, Dark and System (default) modes with `twitter-clone-theme` `localStorage` persistence, `useSyncExternalStore` hydration-safe mounting and reuse of `Button`, `Dropdown Menu` and semantic tokens; Storybook's independent theme selector unchanged
+- Step 4.9 verification: all seven manual theme switching checks passed; typecheck passed; ESLint passed with one existing Avatar warning; all 39 Storybook tests across 14 files passed; application and Storybook production builds passed; `git diff --check` passed for tracked changes
+- Browser/runtime observations: browser microtask and unused preload warnings observed with no hydration errors reported; existing Storybook and pending `esbuild` installation-script warnings remain non-blocking
 - Detailed learning and code walkthroughs: Deferred for later review
-- Git diff check: Pending for Batch 3 doc update
 - Application feature tests: Not applicable yet
-- Documentation: Batch 3 completion recorded across ARCHITECTURE.md, DECISIONS.md, PROGRESS.md and README.md
+- Documentation: Step 4.9 completion recorded across ARCHITECTURE.md, DECISIONS.md, PROGRESS.md and README.md
 
 ## 5. Known Issues and Limitations
 
@@ -165,16 +167,18 @@
 - Supabase and Render deployment behavior remains unverified.
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
 - Cloudinary quotas remain subject to deployment testing.
-- Application-level theme switching remains unimplemented; Storybook's preview-only selector is configured.
-- Design System Component Batches 1–3 are complete; application-level theme switching (next milestone) and remaining design-system visual/accessibility verification remain pending. The overall Design System milestone is not complete.
+- Application-level theme switching is complete; Storybook's independent preview-only selector remains unchanged.
+- Temporary homepage (`apps/web/app/page.tsx`) still uses starter-template colors; replace these during application layout implementation.
+- Design System Component Batches 1–3 and application-level theme switching are complete; Step 4.10 (final design system verification and performance evaluation) remains pending. The overall Design System milestone is not complete.
 - Public Storybook deployment remains pending.
 - Large Storybook chunks are accepted temporarily; evaluate loading performance before public deployment.
 - Next.js module-level `"use client"` warnings are accepted as dependency-related; monitor compatibility during upgrades.
 - The runtime instance registry `EPERM` warning is deferred because ordinary development and static deployment are unaffected. Do not modify Windows permissions.
 - Pending `esbuild` installation-script warning remains open.
+- Browser microtask and unused preload warnings were observed during manual verification; no hydration errors reported.
 - Storybook warnings remain uneliminated; their investigation is complete.
 - Transient and inconclusive accessibility findings remain documented with no persistent violations reported.
-- Detailed Batch 3 learning and code walkthroughs are deferred for later review.
+- Detailed learning and code walkthroughs remain deferred for later review.
 - Responsive and keyboard behavior require implementation-level verification.
 - Public Storybook deployment and live application delivery have not started.
 - AI tools are subject to free usage limits (Google Antigravity is configured and operational).
@@ -182,11 +186,11 @@
 
 ## 6. Current Task
 
-Continue the Design System and Storybook milestone with application-level theme switching. Batches 1, 2 and 3 are complete; do not mark the overall milestone or public deployment complete.
+Continue the Design System and Storybook milestone with Step 4.10 — Final design system verification and performance evaluation. Batches 1–3 and application-level theme switching are complete; do not mark the overall milestone or public Storybook deployment complete.
 
 ## 7. Next Action
 
-Implement application-level theme switching as the next milestone. Prepare and present its scoped implementation plan before starting work.
+Prepare and execute Step 4.10 — Final design system verification and performance evaluation. Present its scoped plan before starting work.
 
 ## 8. AI Handover Instructions
 
@@ -218,6 +222,7 @@ Before continuing development:
 - GitHub Copilot configured and project context verification passed.
 - ChatGPT Project and project instructions configured.
 - Design System Component Batch 3 completed: Dialog, Dropdown Menu, Tooltip and Tabs (`radix-ui` 1.8.3), Geist root typography fix for portals, responsive/overflow handling, keyboard/focus management, reduced-motion support, and Vitest/Playwright Storybook test runner (`39` tests across `14` files passing). Detailed learning and code walkthroughs deferred for later review.
+- Step 4.9 — Application-level theme switching completed: `next-themes` (`0.4.6`), `ThemeProvider` (`apps/web/components/theme-provider.tsx`), `ThemeToggle` (`apps/web/components/theme-toggle.tsx`), `apps/web/app/layout.tsx` (`suppressHydrationWarning` on `<html>` only) and temporary verification placement on `apps/web/app/page.tsx`; all seven manual checks, typecheck, ESLint, 39 Storybook tests across 14 files, builds and tracked `git diff --check` passed.
 - Google Antigravity configured and operational.
 
 Update this log after every verified development task. Never mark an unverified task as completed.

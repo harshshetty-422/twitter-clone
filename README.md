@@ -10,7 +10,7 @@ shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variab
 
 Current milestone: Design System and Storybook. Storybook is configured with the shared design tokens and Geist typography. Authentication and application feature implementation have not started.
 
-Design System Component Batches 1–3 are complete: Batch 1 (Button, Input, Textarea, Label), Batch 2 (Avatar, Card, Badge, Separator, Skeleton) and Batch 3 (Dialog, Dropdown Menu, Tooltip, Tabs using `radix-ui` 1.8.3), each with colocated Storybook stories and interaction tests. Storybook applies Geist font variables on the root HTML element so portaled components inherit Geist across light and dark themes, and all Batch 3 components include responsive/overflow handling, keyboard navigation, focus management and reduced-motion support. All 39 Storybook tests across 14 files passed via Vitest/Playwright headless Chromium, alongside passing typecheck, ESLint (one accepted Avatar `<img>` warning), production/Storybook builds, and manual light/dark and mobile visual checks. Application-level theme switching is the next milestone; the overall Design System milestone and public Storybook deployment remain pending.
+Design System Component Batches 1–3 (Button, Input, Textarea, Label, Avatar, Card, Badge, Separator, Skeleton, Dialog, Dropdown Menu, Tooltip, Tabs) and Step 4.9 application-level theme switching (`next-themes` `0.4.6`) are complete. `apps/web/components/theme-provider.tsx` and `apps/web/components/theme-toggle.tsx` provide Light, Dark and System (default) modes with `twitter-clone-theme` persistence, hydration-safe mounting and reuse of `Button`, `Dropdown Menu` and semantic design tokens (`ThemeToggle` is temporarily mounted on `apps/web/app/page.tsx`, which still uses starter-template colors to be replaced during application layout implementation). Verification passed across all seven manual theme checks, typecheck, ESLint (one existing Avatar warning), 39 Storybook tests across 14 files, production/Storybook builds and tracked `git diff --check`. Next task: Step 4.10 — Final design system verification and performance evaluation; the overall Design System milestone and public Storybook deployment remain pending.
 
 ## Technology Stack
 
@@ -158,7 +158,7 @@ Run Storybook interaction tests (Vitest `5.1.2`, `@vitest/browser` `5.1.2`, `@vi
 npm run test-storybook
 ```
 
-Storybook uses the frontend's shared design tokens and Geist typography on the root HTML element so portaled components inherit Geist in both light and dark previews; this does not enable theme switching in the application.
+Storybook uses the frontend's shared design tokens and Geist typography on the root HTML element so portaled components inherit Geist in both light and dark previews; its independent preview theme selector remains separate from application-level theme switching (`ThemeProvider` / `ThemeToggle`).
 
 ### Verification
 
