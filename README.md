@@ -10,7 +10,7 @@ shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variab
 
 Current milestone: Design System and Storybook. Storybook is configured with the shared design tokens and Geist typography. Authentication and application feature implementation have not started.
 
-Design System Component Batches 1–3 (Button, Input, Textarea, Label, Avatar, Card, Badge, Separator, Skeleton, Dialog, Dropdown Menu, Tooltip, Tabs) and Step 4.9 application-level theme switching (`next-themes` `0.4.6`) are complete. `apps/web/components/theme-provider.tsx` and `apps/web/components/theme-toggle.tsx` provide Light, Dark and System (default) modes with `twitter-clone-theme` persistence, hydration-safe mounting and reuse of `Button`, `Dropdown Menu` and semantic design tokens (`ThemeToggle` is temporarily mounted on `apps/web/app/page.tsx`, which still uses starter-template colors to be replaced during application layout implementation). Verification passed across all seven manual theme checks, typecheck, ESLint (one existing Avatar warning), 39 Storybook tests across 14 files, production/Storybook builds and tracked `git diff --check`. Next task: Step 4.10 — Final design system verification and performance evaluation; the overall Design System milestone and public Storybook deployment remain pending.
+Design System Component Batches 1–3, Step 4.9 application-level theme switching (`next-themes` `0.4.6`) and Step 4.10 final verification are complete. `apps/web/components/theme-provider.tsx` and `apps/web/components/theme-toggle.tsx` provide Light, Dark and System (default) modes with `twitter-clone-theme` persistence, hydration-safe mounting and reuse of `Button`, `Dropdown Menu` and semantic design tokens (`ThemeToggle` is temporarily mounted on `apps/web/app/page.tsx`, which still uses starter-template colors to be replaced during application layout implementation). Clean-clone `npm ci` (`734` packages, `0` vulnerabilities), fresh-clone `typecheck` (`"next typegen && tsc --noEmit"` across all workspaces), production/Storybook builds, local Vite preview loading checks (accepted for MVP; public deployment performance remains unverified) and `39/39` Storybook tests across `14` files (`8.49 s`) passed. Next task: Step 4.11 — Public Storybook Deployment; overall Design System completion and public deployment remain pending.
 
 ## Technology Stack
 
@@ -161,6 +161,8 @@ npm run test-storybook
 Storybook uses the frontend's shared design tokens and Geist typography on the root HTML element so portaled components inherit Geist in both light and dark previews; its independent preview theme selector remains separate from application-level theme switching (`ThemeProvider` / `ThemeToggle`).
 
 ### Verification
+
+In `apps/web`, `typecheck` runs `next typegen && tsc --noEmit` so Next.js route/layout types (such as `LayoutProps`) are generated on fresh clones without requiring a prior `next build`.
 
 ```text
 npm run typecheck
