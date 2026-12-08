@@ -24,7 +24,8 @@
 - [x] Step 5.8.3: Email registration and PKCE confirmation implemented; the user reports live registration and confirmation succeeded with email verified and signed in.
 - [x] Email/password login, local logout and profile onboarding implemented; live flow, cookie cleanup and PostgreSQL profile persistence reported successful by the user.
 - [x] Step 5.8.7 Google OAuth complete: user-reported live verification passed; actual Google cancellation callbacks have automated coverage only.
-- [ ] Step 5.8.8 password recovery: next implementation task.
+- [x] Step 5.8.8 password recovery implemented; user-reported live recovery passed, with link reuse and cross-device revocation deferred to final authentication verification.
+- [ ] Step 5.9 session management and protected routes: next implementation milestone.
 - [x] Codex environment setup — complete.
 
 - [x] Select technology stack
@@ -202,7 +203,7 @@
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
 - Cloudinary quotas remain subject to deployment testing.
 - Application-level theme switching is complete; Storybook's independent preview-only selector remains unchanged.
-- Temporary homepage (`apps/web/app/page.tsx`) still uses starter-template colors; replace these during application layout implementation.
+- Temporary homepage (`apps/web/app/page.tsx`) remains accessible after logout; address protected-route behavior in Step 5.9. It also uses starter-template colors to replace during application layout implementation.
 - Design System and Storybook milestone is complete (including Batches 1–3, application-level theme switching, Step 4.10 verification and Step 4.11 public Storybook deployment at `https://twitter-clone-storybook.vercel.app`); Phase 5 direction is approved, with implementation details and task-specific approval pending.
 - Public Storybook is deployed separately on Vercel Hobby free tier; main Twitter application and Express backend deployment have not started.
 - Automatic Storybook redeployment was verified as reported by the user.
@@ -226,7 +227,7 @@ Email registration, confirmation, login, logout and profile onboarding are imple
 
 ## 7. Next Action
 
-Plan Step 5.8.8 password recovery. Production OAuth configuration, media security, cleanup retries, SMTP, live notification delivery, broader authenticated integration and two-account RLS tests remain pending.
+Plan Step 5.9 session management and protected routes; address the temporary homepage remaining accessible after logout. Production OAuth configuration, media security, cleanup retries, SMTP, live notification delivery, broader authenticated integration and two-account RLS tests remain pending.
 
 ## 8. AI Handover Instructions
 
@@ -286,5 +287,11 @@ Before continuing development:
 - Step 5.8.7: Added a same-origin POST Google OAuth start with PKCE verifier cookies, fixed callback and basic identity scopes; reused onboarding and generic callback errors. Google Cloud External Testing, provider configuration and localhost allowlist are user-reported. Frontend authentication tests 16/16, Storybook 56/56, lint (existing Avatar warning), typecheck and production build passed; test/build retries ran outside the sandbox after subprocess EPERM. Live Google sign-in and linking were then unverified; subsequent user-reported results are recorded below. No new dependencies or expenditure.
 
 - Step 5.8.7 live verification (user-reported): existing email account linked with Google; new Google account completed onboarding and created a profile; repeat sign-in skipped onboarding; abandoned sign-in did not grant access; database contained exactly 2 users and 2 profiles. The onboarding `connection()` fix is live-verified. Actual Google cancellation callback is covered by automated tests only, failed OAuth redirects to registration, and production OAuth configuration remains pending. Authentication tests 16/16, Storybook 56/56, lint (existing Avatar warning), typecheck, build and diff checks passed. Explicit query-cache clearing and socket disconnection on logout remain future requirements. Step 5.8.8 password recovery is next.
+
+- Step 5.8.8 investigation: Password recovery remains unimplemented. The SDK's `redirectType` comes from browser-held PKCE verifier storage and alone cannot authorize a password reset. A recovery-only authorization and reliable invalidation after password change still need to be designed and verified, including revocation failure and concurrent requests. Supabase documents that revoked access tokens can remain valid until expiry; `getUser()` may detect ended sessions, but its behavior and atomicity for these cases have not been verified for this project. No credentials or database records were accessed.
+
+- Step 5.8.8: Implemented same-origin recovery request, dedicated PKCE callback, server-verified session password update and global sign-out with distinct revocation-failure reporting and local cookie cleanup. The user approved authenticated-session authorization; recovery-only or strictly one-time update authorization and atomic concurrent submission protection are not claimed. Access tokens can remain valid until expiry. Frontend tests 17/17, Storybook 60/60, lint (existing Avatar warning), typecheck and production build passed; sandbox subprocess EPERM required outside-sandbox retries. Add the trusted origin's `/auth/recovery` to Supabase redirect URLs; live email, expired/reused links, password update and global revocation remain unverified.
+
+- Step 5.8.8 documentation finalization: The user confirms the localhost recovery redirect and reports successful live recovery email, callback, password reset, old-password rejection and new-password login. Recovery-link reuse remains inconclusive and live cross-device session revocation unverified. A subsequent email was not received; a Supabase email rate limit is suspected but not confirmed through logs. Remaining recovery tests are deferred to final authentication verification. Frontend authentication tests 17/17, Storybook 60/60, lint, typecheck and build passed; the existing Avatar warning and approved recovery security limitations remain. The temporary homepage remains accessible after logout; address it in Step 5.9, the next implementation milestone.
 
 Update this log after every verified development task. Never mark an unverified task as completed.

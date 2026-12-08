@@ -5,7 +5,9 @@ import { LoginForm } from "@/components/auth/login-form";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 
 async function LogoutStatus({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
-  const status = (await searchParams).logout;
+  const params = await searchParams;
+  if (params.reset === "done" || params.reset === "revocation-unconfirmed") return <p role="status" className="mb-5 text-sm">{params.reset === "done" ? "Your password was updated. Sign in again." : "Your password was updated, but signing out other sessions could not be confirmed. Please secure your other sessions."}</p>;
+  const status = params.logout;
   if (status !== "done" && status !== "failed") return null;
   return <div className="mb-5 grid gap-2"><p role="status" className="text-sm text-foreground">{status === "done" ? "You are signed out." : "Sign out could not be confirmed. Please try again."}</p>{status === "failed" && <LogoutButton />}</div>;
 }
@@ -17,6 +19,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <p className="mb-6 mt-2 text-sm text-muted-foreground">Sign in with your verified email address.</p>
       <Suspense fallback={null}><LogoutStatus searchParams={searchParams} /></Suspense>
       <LoginForm />
+      <p className="mt-4 text-sm"><Link className="text-primary underline" href="/forgot-password">Forgot password?</Link></p>
       <div className="mt-5"><GoogleSignIn /></div>
       <p className="mt-6 text-sm text-muted-foreground">Need an account? <Link className="text-primary underline" href="/register">Register</Link></p>
     </section>

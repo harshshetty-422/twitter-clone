@@ -1,11 +1,14 @@
 import { z } from "zod";
 
-export const registrationSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address.").max(254),
-  password: z.string()
+export const emailSchema = z.string().trim().email("Enter a valid email address.").max(254);
+export const passwordSchema = z.string()
     .refine((value) => value.isWellFormed(), "Enter a valid password.")
     .refine((value) => Array.from(value).length >= 8, "Use at least 8 characters.")
-    .refine((value) => new TextEncoder().encode(value).length <= 72, "Use at most 72 UTF-8 bytes."),
+    .refine((value) => new TextEncoder().encode(value).length <= 72, "Use at most 72 UTF-8 bytes.");
+
+export const registrationSchema = z.object({
+  email: emailSchema,
+  password: passwordSchema,
   confirmPassword: z.string(),
 }).strict().refine((value) => value.password === value.confirmPassword, {
   path: ["confirmPassword"], message: "Passwords do not match.",

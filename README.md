@@ -10,9 +10,9 @@ The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Exp
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Phase 5 and Step 5.8 are in progress. Email registration, verification, login, logout and profile onboarding are implemented. The user reports successful live tests, cookie cleanup and PostgreSQL profile persistence. Google OAuth is complete; Step 5.8.8 password recovery is the next implementation task. See ARCHITECTURE.md and PROGRESS.md for remaining security and verification limits.
+Current milestone: Phase 5 and Step 5.8 are in progress. Email registration, verification, login, logout and profile onboarding are implemented. The user reports successful live tests, cookie cleanup and PostgreSQL profile persistence. Google OAuth and password recovery are implemented; Step 5.9 session management and protected routes is the next implementation milestone. See ARCHITECTURE.md and PROGRESS.md for remaining security and verification limits.
 
-Design System Component Batches 1–3 (13 reusable UI components), application-level theme switching, clean-clone verification and public Storybook deployment are complete. The latest regression passed 56 Storybook tests across 18 files. Storybook is deployed separately on Vercel Hobby at https://twitter-clone-storybook.vercel.app. Automatic redeployment was subsequently verified as reported by the user; exhaustive accessibility compliance is not claimed. See ARCHITECTURE.md and PROGRESS.md for verification details and remaining warnings.
+Design System Component Batches 1–3 (13 reusable UI components), application-level theme switching, clean-clone verification and public Storybook deployment are complete. The latest regression passed 60 Storybook tests across 19 files. Storybook is deployed separately on Vercel Hobby at https://twitter-clone-storybook.vercel.app. Automatic redeployment was subsequently verified as reported by the user; exhaustive accessibility compliance is not claimed. See ARCHITECTURE.md and PROGRESS.md for verification details and remaining warnings.
 
 ## Technology Stack
 
@@ -144,6 +144,8 @@ Start one workspace only when needed:
 npm run dev --workspace apps/web
 npm run dev --workspace apps/api
 ```
+
+Password recovery uses Supabase PKCE and a server-verified session. The user confirms the localhost `/auth/recovery` redirect and reports successful recovery email, callback, password reset, old-password rejection and new-password login. Link reuse remains inconclusive; cross-device revocation is unverified. A later recovery email was not received; a Supabase rate limit is suspected but unconfirmed by logs. Remaining recovery tests are deferred to final authentication verification. Frontend authentication tests 17/17, Storybook 60/60, lint, typecheck and build passed, with the existing Avatar warning. The temporary homepage remains accessible after logout and will be addressed in Step 5.9. See DECISIONS.md for the approved security limitations.
 
 ### Storybook
 
