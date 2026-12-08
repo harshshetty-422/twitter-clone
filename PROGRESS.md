@@ -3,7 +3,7 @@
 ## 1. Current Status
 
 - Current phase: Phase 5 database and authentication (Design System and Storybook milestone complete)
-- Implementation status: Frontend and Express backend scaffolds, monorepo, design system and theme switching exist. The initial database migration was manually applied as user-reported; integration, authentication and application features remain pending.
+- Implementation status: Frontend and Express backend scaffolds, monorepo, design system and theme switching exist. The initial database migration was manually applied as user-reported; registration, login, logout and profile onboarding are implemented; remaining application features and integration verification are pending.
 - Deployment status: Public Storybook deployed (`https://twitter-clone-storybook.vercel.app`); main application frontend and backend deployment remain pending.
 - Development approach: Guided AI development
 
@@ -20,6 +20,10 @@
 - [x] Step 5.7.3: Backend request-scoped Supabase clients and verified-token middleware implemented; real Auth and RLS integration tests remain pending.
 - [x] Step 5.7.4: Read-only live connectivity and anonymous-access verification completed; authenticated integration remains pending.
 - [x] Step 5.7: Frontend and backend integration complete within its approved scope; deferred authentication and authorization tests remain pending.
+- [x] Step 5.8 authentication foundation: web Zod 4.6.7 and response-aware cookie adapter implemented; Step 5.8 remains in progress.
+- [x] Step 5.8.3: Email registration and PKCE confirmation implemented; the user reports live registration and confirmation succeeded with email verified and signed in.
+- [x] Email/password login, local logout and profile onboarding implemented; live flow, cookie cleanup and PostgreSQL profile persistence reported successful by the user.
+- [ ] Google OAuth: next implementation task; password recovery remains pending.
 - [x] Codex environment setup — complete.
 
 - [x] Select technology stack
@@ -189,8 +193,9 @@
 ## 5. Known Issues and Limitations
 
 - MVP requirements are documented in PROJECT_BRIEF.md and PROJECT.md.
-- Browser connectivity, real session refresh and PKCE, a response-aware cookie-writing adapter, valid-user authentication, two-account RLS testing, onboarding and resource authorization remain pending. Anonymous table denial and invalid-token rejection were verified live; comprehensive security verification is not claimed.
+- The user reports live registration, PKCE email confirmation, login, logout, cookie cleanup and onboarding succeeded, with profile persistence in PostgreSQL. Real session refresh, two-account RLS and resource authorization remain pending. Anonymous table denial and invalid-token rejection were verified live; comprehensive security verification is not claimed.
 - Authorized Supabase account eligibility, free SMTP and session implementation details remain unverified or undecided. Valid-user token verification remains untested.
+- Registration requires `AUTH_SITE_URL` and a matching Supabase redirect allowlist entry. Default Supabase email is limited to project-team addresses and a low quota; broader delivery, account-enumeration resistance against the live provider, and two-account registration remain untested. Add deployment-level rate limiting and ensure confirmation URLs and request bodies are not logged before production.
 - Media authorization, cleanup retries and secure live notification delivery remain undecided. Integration and two-account/anonymous end-to-end tests are pending. Verify migration-history reconciliation before using a migration runner; SQL Editor execution is not recorded as a verified CLI migration.
 - Supabase and Render deployment behavior remains unverified.
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
@@ -212,15 +217,15 @@
 - Detailed learning and code walkthroughs remain deferred for later review.
 - Responsive and keyboard behavior require implementation-level verification on upcoming application screens.
 - AI tools are subject to free usage limits (Google Antigravity is configured and operational).
-- No application feature code has been implemented.
+- Registration, confirmation, email/password login/logout and profile onboarding are implemented; other application features remain pending.
 
 ## 6. Current Task
 
-Step 5.7 is complete within its approved integration scope. Real authenticated flows, resource authorization, onboarding checks and comprehensive security verification remain pending. Main application and backend are not yet deployed.
+Email registration, confirmation, login, logout and profile onboarding are implemented. The user reports successful live tests, cookie cleanup and PostgreSQL profile persistence. Step 5.8 and Phase 5 remain in progress; the main application and backend are not yet deployed.
 
 ## 7. Next Action
 
-Step 5.8 — Registration and login, subject to task-specific approval. Media security, cleanup retries, SMTP, live delivery and authenticated integration tests remain pending.
+Plan Google OAuth as the next implementation task. Media security, cleanup retries, SMTP, live notification delivery, broader authenticated integration and two-account RLS tests remain pending.
 
 ## 8. AI Handover Instructions
 
@@ -265,5 +270,16 @@ Before continuing development:
 - Step 5.7.3: Added validated public backend configuration, per-request user-token Supabase clients and middleware that verifies identities via Auth `getUser`; `/health` remains public. Eight mock-backed test results passed for failures, anonymous users, configuration, isolation, token forwarding and health. Workspace lint passed with the existing Avatar warning, typecheck and production build passed; tests and build ran outside the sandbox. Actual Supabase verification, RLS, onboarding and authorization integration remain untested. No protected feature route was added.
 - Step 5.7.4: Read-only live connectivity, valid/invalid publishable-key controls, anonymous denial on six tables and invalid-token rejection passed. The frontend helper was invoked in Node; actual browser and valid-user Auth/RLS flows remain unverified. Frontend HTTP 200, API health, four frontend tests and eight backend test results passed. Temporary verification servers were stopped.
 - Step 5.7 finalized within its integration scope. Browser connectivity, real refresh and PKCE, response-aware cookie writing, valid-user authentication, two-account RLS, onboarding and resource authorization remain pending. Next: Step 5.8 registration and login.
+- Step 5.8 foundation: Added exact web dependency Zod 4.6.7 and a per-request response-aware Supabase client/cookie adapter. Existing read-only server client and Proxy were preserved. Eight frontend adapter/Proxy tests, eight backend test results, 39 Storybook tests, lint (existing Avatar warning), typecheck, production build and npm audit (zero vulnerabilities) passed. The adapter must be applied to the final response exactly once; live cookie-writing and authentication flows remain untested.
+- Step 5.8.3: Added registration form, server Zod validation, same-origin signup, fixed-origin PKCE confirmation, and generic provider 4xx responses including normalized verifier-cookie shape to mitigate enumeration. Synthetic registration/confirmation tests (2), cookie/Proxy tests (9), Storybook tests (44), typecheck, lint (existing Avatar warning) and production build passed. Storybook initially failed during a Vite dependency reload; a rerun passed. Browser checks passed at 375px/light and 1440px/dark for overflow, keyboard focus and validation; a JavaScript-disabled check confirmed the form falls back to POST without query credentials. Real Supabase registration and email delivery were not tested. Deployment requires `AUTH_SITE_URL`, an allowed callback URL, confirmation enabled, and log redaction.
+- Registration security review: aligned password validation with Supabase Auth's eight-code-point minimum and 72-byte UTF-8 maximum, and scoped PKCE checkpoints to the actual signup response. Added Unicode, malformed/oversized body, expired-code and cookie-restoration tests. Eleven focused tests, 44 Storybook tests, lint (existing Avatar warning), typecheck and production build passed. Confirmation failure uses a generic no-store redirect; the link must be opened on the initiating browser and device. Application code does not log credentials; Next.js development logging excludes the confirmation route, but hosting/proxy log redaction and real provider behavior remain unverified.
+
+- Login/logout: Added server-validated password login requiring verified email, response-aware session cookies, same-origin POST local logout and fixed-destination full-page navigation. User reports live registration and confirmation succeeded (email verified and signed in); login/logout live behavior remains untested. Synthetic frontend tests 12/12, backend tests 8/8, Storybook tests 48/48, lint, typecheck and production build passed; sandbox subprocess EPERM required outside-sandbox runs. Logout discards in-memory app state via full navigation; no TanStack Query client or persisted cache exists yet, and explicit clearing must be added when one is introduced. Provider revocation on service failure is unconfirmed; the UI permits retry. Onboarding, SMTP, delivery, real refresh and two-account RLS remain pending.
+
+- Profile onboarding: Added a verified-user profile check, RLS-scoped lookup and `complete_onboarding` RPC form with server-side Unicode-aware validation, duplicate handling and fixed redirects. User reports live login, logout and cookie cleanup succeeded. Frontend tests 15/15, backend tests 8/8, Storybook 54/54, lint (existing Avatar warning), typecheck and production build passed. Sandbox subprocess EPERM required outside-sandbox retries. Live onboarding, authenticated RLS integration, mobile/desktop rendering and real session refresh remain unverified; SMTP and other deferred features remain pending.
+
+- Onboarding prerender correction: Added `connection()` inside the existing Suspense boundary before client creation and verified-user/profile checks, keeping private work request-scoped. The existing development log confirmed the reported `Date.now()` prerender error but did not identify its exact caller; an anonymous browser visit after the change redirected to login without browser errors. Authenticated runtime verification is still pending. Frontend tests 15/15, lint (existing Avatar warning), typecheck and production build passed; the build still reports `/onboarding` as partially prerendered.
+
+- Authentication status update: The user reports successful live registration, email verification, login, logout, cookie cleanup and onboarding, including PostgreSQL profile persistence. Latest executed checks after the `connection()` fix: frontend tests 15/15, lint (existing Avatar warning), typecheck, production build and an anonymous development-server redirect passed; authenticated retesting of that fix remains unverified. The latest onboarding implementation run also passed backend tests 8/8 and Storybook 54/54. Google OAuth is next; Step 5.8 and Phase 5 remain open.
 
 Update this log after every verified development task. Never mark an unverified task as completed.

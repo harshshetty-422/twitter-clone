@@ -1,0 +1,22 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { LogoutButton } from "@/components/auth/logout-button";
+import { LoginForm } from "@/components/auth/login-form";
+
+async function LogoutStatus({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
+  const status = (await searchParams).logout;
+  if (status !== "done" && status !== "failed") return null;
+  return <div className="mb-5 grid gap-2"><p role="status" className="text-sm text-foreground">{status === "done" ? "You are signed out." : "Sign out could not be confirmed. Please try again."}</p>{status === "failed" && <LogoutButton />}</div>;
+}
+export default function LoginPage({ searchParams }: PageProps<"/login">) {
+  return <main className="flex min-h-screen items-center justify-center bg-background px-page-gutter py-10 text-foreground">
+    <section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8" aria-labelledby="login-title">
+      <p className="mb-5 text-2xl font-bold text-primary" aria-hidden="true">?</p>
+      <h1 id="login-title" className="text-3xl font-bold tracking-tight">Sign in</h1>
+      <p className="mb-6 mt-2 text-sm text-muted-foreground">Sign in with your verified email address.</p>
+      <Suspense fallback={null}><LogoutStatus searchParams={searchParams} /></Suspense>
+      <LoginForm />
+      <p className="mt-6 text-sm text-muted-foreground">Need an account? <Link className="text-primary underline" href="/register">Register</Link></p>
+    </section>
+  </main>;
+}

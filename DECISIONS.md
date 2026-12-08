@@ -23,7 +23,7 @@
 - Generate feeds dynamically from followed users rather than storing a separate denormalized feed.
 - Store notifications persistently and deliver live copies through Socket.io.
 
-The Phase 5 schema, hard-deletion approach and secure onboarding function are specified in ARCHITECTURE.md and the initial migration. The user reports manual application and 52 passing SQL security assertions; actual Auth/Data API integration remains untested.
+The Phase 5 schema, hard-deletion approach and secure onboarding function are specified in ARCHITECTURE.md and the initial migration. The user reports manual application, 52 passing SQL security assertions and live onboarding with PostgreSQL profile persistence. Broader authenticated Data API, two-account RLS and authorization testing remain pending.
 
 ## 2. Backend — Node.js, Express and Render
 
@@ -49,7 +49,7 @@ The Phase 5 schema, hard-deletion approach and secure onboarding function are sp
 
 **Backend verification:** Express uses Supabase Auth `getUser` to verify the supplied token and obtains identity only from the verified response. A request-scoped publishable-key client forwards that token for RLS; no authenticated client is shared between requests. Valid-user, onboarding and resource-authorization integration remain to be tested before protected features.
 
-**Frontend integration:** Browser and request-scoped server clients use `@supabase/ssr` 0.12.7 with `@supabase/supabase-js` 2.120.0. The Next.js Proxy refreshes sessions and carries cookie and no-store cache headers; it is not the authorization boundary. The server client rejects cookie writes until a response-aware adapter is implemented. Browser connectivity, real session refresh and PKCE remain unverified.
+**Frontend integration:** Browser and request-scoped server clients use `@supabase/ssr` 0.12.7, `@supabase/supabase-js` 2.120.0 and web Zod 4.6.7. Next.js Proxy refreshes sessions and carries cookie and no-store cache headers; it is not the authorization boundary. The read-only server client is complemented by a response-aware cookie-writing adapter. Onboarding uses `connection()` inside Suspense before request-specific checks; private data is not shared-cached. The user reports successful live registration, email confirmation, login, logout, cookie cleanup, onboarding and PostgreSQL profile persistence. Real session refresh and broader security integration remain unverified.
 
 ## 4. Real-Time Notifications — Socket.io
 
@@ -141,13 +141,13 @@ Avatar intentionally uses a native `<img>` so arbitrary image URLs, direct image
 
 **Approved Phase 5 direction:** Explicit RLS and default-deny access on all six tables, onboarding before application access, user-scoped requests and API/database ownership checks. Use column permissions and RLS to protect immutable fields and allow notification recipients to update only `is_read`. Secure onboarding uses `auth.uid()`; trusted triggers create notifications atomically. Restrict privileged function execution and set explicit `search_path`. Never use service-role access for routine requests. Apply rate limiting, restricted CORS, HTTPS and safe errors.
 
-Supabase Auth will use verified email/password, an eight-character minimum password, Google OAuth with PKCE, recovery and shared username/display-name onboarding. Email authentication and onboarding come first. Logout clears private query caches and disconnects sockets. No tokens or credentials may be logged.
+Supabase Auth uses verified email/password, an eight-character minimum password and shared username/display-name onboarding. Google OAuth with PKCE and password recovery remain approved, pending implementation. Logout clears private query caches and disconnects sockets. No tokens or credentials may be logged.
 
 Hard deletion uses appropriate cascades. Track and retry Cloudinary cleanup for deleted posts and replaced avatars; user-facing account deletion is deferred until the required MVP works. Partial unique indexes prevent duplicate notifications, with authenticated recipient-specific Socket.io delivery after commit and missed-event recovery. No Redis or paid infrastructure is approved. Exact media retry and secure live-event mechanisms remain pending.
 
 **Remaining before application integration:**
 
-- Verify RLS and onboarding behavior through actual Auth and Data API requests.
+- Verify broader RLS and onboarding security through actual Auth and Data API requests, including cross-user cases.
 - Design authorized media metadata handling and cleanup retries.
 - Verify backend token handling with valid users and test onboarding and resource authorization.
 
@@ -177,8 +177,8 @@ The following infrastructure assumptions require deployment testing:
 
 The following implementation decisions remain pending:
 
-- Actual Auth/Data API behavior, media authorization and enforcement beyond the reported SQL tests.
-- Valid-user authentication, browser connectivity, real session refresh/PKCE, a response-aware cookie-writing adapter and free SMTP.
+- Broader authenticated Auth/Data API and cross-user RLS behavior, media authorization and enforcement beyond reported SQL and onboarding tests.
+- Real session refresh, broader PKCE and valid-user backend authorization testing, and free SMTP.
 - Authorized Supabase account eligibility confirmation.
 - Media cleanup retry and secure live notification delivery mechanisms.
 - Database and application integration, including two-account and anonymous end-to-end security testing; verify migration-history reconciliation after manual SQL Editor execution.

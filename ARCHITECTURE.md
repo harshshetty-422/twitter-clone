@@ -121,7 +121,7 @@ The migration explicitly enables RLS on all six tables with default-deny permiss
 | `replies` | Read; create and delete own replies; no updates. |
 | `notifications` | Read own notifications and update only own `is_read`. Creation and deletion are system-controlled. |
 
-Policies and grants are in the initial migration; actual Auth and Data API integration testing remains pending.
+Policies and grants are in the initial migration. The user reports successful live onboarding and PostgreSQL profile persistence; broader authenticated RLS, cross-user and resource-authorization testing remains pending.
 
 ## 6. Authentication Flow
 
@@ -136,9 +136,9 @@ Never trust an unverified user ID supplied by the frontend.
 
 The backend middleware validates the Bearer token with Supabase Auth `getUser`, derives identity from the verified response and creates a request-scoped publishable-key client carrying that token. Session persistence and automatic refresh are disabled. Missing or rejected credentials return 401, configuration failures 500 and Auth service failures 503. Middleware establishes identity only; onboarding and resource authorization remain separate responsibilities.
 
-The frontend uses `@supabase/supabase-js` 2.120.0 and `@supabase/ssr` 0.12.7 for separate browser and request-scoped server clients. Next.js Proxy refreshes sessions with `getClaims`, forwards cookie updates and preserves private no-store cache headers. The server client is read-only for cookie writes; future authentication actions need a response-aware adapter. Private authentication data must remain outside shared cached scopes. Browser connectivity, real refresh and PKCE flows remain unverified.
+The frontend uses `@supabase/supabase-js` 2.120.0, `@supabase/ssr` 0.12.7 and Zod 4.6.7. Next.js Proxy refreshes sessions and forwards cookies with private no-store headers; it is not an authorization boundary. The read-only server client is complemented by a response-aware adapter for authentication cookie writes. Onboarding calls `connection()` inside Suspense before request-specific authentication and profile checks, preserving partial prerendering and keeping private data outside shared cached scopes.
 
-Planned Supabase Auth supports email/password registration and login with mandatory email verification and an eight-character minimum password, Google OAuth with PKCE, password recovery, and username/display-name onboarding. Implement email authentication and shared onboarding first. Use official Supabase mechanisms for access-token verification, reusable Express authentication middleware, protected frontend and backend routes, secure session renewal and logout. On logout clear private query caches and disconnect sockets; never log tokens or credentials. Free SMTP and the precise verification and session mechanisms remain pending.
+Email/password registration, mandatory email verification, login, local POST logout and username/display-name onboarding are implemented. The user reports successful live registration, verification, login, logout, cookie cleanup, onboarding and PostgreSQL profile persistence. The onboarding RPC uses the verified caller session and database RLS. Google OAuth with PKCE is the next implementation task; password recovery remains pending. Real session refresh, two-account RLS, resource authorization, production SMTP and hosting log redaction remain to be verified. Logout uses full-page navigation to discard current in-memory state; explicitly clear future private TanStack Query caches and disconnect sockets when introduced. Never log tokens or credentials.
 
 ## 7. API Architecture
 
@@ -230,7 +230,7 @@ Step 4.10 — Final Design System Verification is complete on an isolated tempor
 
 Step 4.11 — Public Storybook Deployment and the overall Design System and Storybook milestone are complete. Storybook is deployed separately from the future Next.js application on Vercel Hobby (free tier) under project `twitter-clone-storybook` at `https://twitter-clone-storybook.vercel.app` from `harshshetty-422/twitter-clone` (`main` branch, commit `04e7118`; root directory `apps/web`, preset `Other`, build command `npm run build-storybook`, output directory `storybook-static`, default install command, no environment variables; initial production deployment completed in `27 s`). All five public manual verification checks passed (public access without login, design tokens rendering, Light and Dark themes, all 13 UI components, and Dialog and Dropdown Menu behavior). Firefox cache-disabled single-run production measurements passed and are accepted for MVP with no bundle optimization, paid add-ons or warning suppression (`72` requests, `7.19 MB` resources: unthrottled `2.09 MB` transferred, `DOMContentLoaded` `150 ms`, load `474 ms`, network finish `1.39 s`; Regular 4G/LTE `2.05 MB` transferred, `DOMContentLoaded` `107 ms`, load `1.47 s`, network finish `4.00 s`; external font request to `fonts.gstatic.com` observed). Automatic redeployment was subsequently verified as reported by the user; exhaustive accessibility compliance is not claimed, and the main Twitter application and backend remain undeployed.
 
-Next task: Step 5.8 — Registration and login, subject to task-specific approval. Existing warnings and deferred tests remain documented in DECISIONS.md and PROGRESS.md.
+Next implementation task: Google OAuth, subject to task-specific approval. Step 5.8 and Phase 5 remain in progress; warnings and deferred tests are documented in DECISIONS.md and PROGRESS.md.
 
 ## 13. Delivery and Verification
 

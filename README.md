@@ -10,7 +10,7 @@ The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Exp
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Step 5.7 Supabase frontend and backend integration is **complete within its integration scope**. Read-only live connectivity, anonymous denial and invalid-token rejection passed; authenticated flows remain untested. Next: Step 5.8 — Registration and login. See ARCHITECTURE.md and PROGRESS.md for limits and open decisions.
+Current milestone: Phase 5 and Step 5.8 are in progress. Email registration, verification, login, logout and profile onboarding are implemented. The user reports successful live tests, cookie cleanup and PostgreSQL profile persistence. Google OAuth is the next implementation task. See ARCHITECTURE.md and PROGRESS.md for remaining security and verification limits.
 
 Design System Component Batches 1–3 (13 reusable UI components), application-level theme switching, clean-clone verification and public Storybook deployment are complete. The last documented regression passed 39 Storybook tests across 14 files. Storybook is deployed separately on Vercel Hobby at https://twitter-clone-storybook.vercel.app. Automatic redeployment was subsequently verified as reported by the user; exhaustive accessibility compliance is not claimed. See ARCHITECTURE.md and PROGRESS.md for verification details and remaining warnings.
 
@@ -119,10 +119,12 @@ Copy-Item apps/api/.env.example apps/api/.env
 
 Replace the Supabase placeholders in both files with your project's URL and **publishable** key. Never use a secret or service-role key in either template or frontend. The files are Git-ignored; do not commit them.
 
-- `apps/web/.env.local`: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- `apps/web/.env.local`: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and server-only `AUTH_SITE_URL` (the trusted app origin, such as `http://localhost:3000` for local development).
 - `apps/api/.env`: `PORT`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
 
-Next.js loads its workspace file automatically. The API's `dev` and `start` scripts load its optional `.env` using Node.js 24; existing process environment variables take precedence. The API defaults to port 3001 if `PORT` is absent. Restart development servers after changes. `NEXT_PUBLIC_` values are public and embedded at build time; set them before building. Supabase clients and read-only connectivity checks are in place; authenticated integration remains untested.
+Next.js loads its workspace file automatically. The API's `dev` and `start` scripts load its optional `.env` using Node.js 24; existing process environment variables take precedence. The API defaults to port 3001 if `PORT` is absent. Restart development servers after changes. `NEXT_PUBLIC_` values are public and embedded at build time; set them before building. Supabase clients, the response-aware cookie adapter and Zod 4.6.7 validation are in place. The onboarding Suspense boundary uses `connection()` so authentication and profile checks run at request time without sharing private cached data.
+
+For registration, add `AUTH_SITE_URL` to an existing web `.env.local` if it is missing, using the exact origin used in the browser. Configure Supabase's allowed redirect URLs to include that origin's `/auth/confirm` path and keep email confirmation enabled. The PKCE confirmation link must be opened in the same browser and device that registered; if the code has expired or the verifier is unavailable, start registration again. Passwords require at least eight Unicode code points and no more than 72 UTF-8 bytes. Default Supabase email delivery is restricted to project-team addresses and has a low quota; production-ready SMTP remains a separate task. Do not log confirmation URLs or request bodies at the hosting or proxy layer. Real session refresh, two-account RLS and resource authorization remain to be tested; the user-reported live flow does not constitute comprehensive security verification.
 
 ### Development
 

@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Confirmation codes in query strings must not enter development request logs.
+  logging: { incomingRequests: { ignore: [/^\/auth\/confirm(?:\?|$)/] } },
 };
 
 export default nextConfig;
