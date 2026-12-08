@@ -14,6 +14,7 @@
 - [x] Step 5.3: Security and RLS planning — approved; Auth/Data API integration testing remains pending.
 - [x] Step 5.4: Supabase project configuration — complete as user-reported; authorized account eligibility remains pending.
 - [x] Step 5.5: Initial migration manually applied and 52 SQL security assertions passed, as user-reported; comprehensive security testing remains pending.
+- [x] Step 5.6: Environment configuration and verification complete; Supabase connectivity remains untested.
 - [x] Codex environment setup — complete.
 
 - [x] Select technology stack
@@ -177,12 +178,13 @@
 - Automatic Storybook redeployment verified, as reported by the user.
 - Supabase configuration observed as reported by the user: project `twitter-clone`, organization `Twitter Clone`, Free plan, Mumbai (`ap-south-1`); Data API enabled; `public` exposed, `graphql_public` exposure disabled, automatic table exposure disabled, API maximum 1000 rows, automatically configured connection pool, and enabled `ensure_rls` event trigger. Its actual automatic RLS coverage has not been tested.
 - Step 5.5 verification, user-reported: initial migration applied manually in Supabase SQL Editor; six tables created with RLS enabled; pgTAP 1.3.3 in `extensions`; all 52 SQL assertions passed; all six tables and `auth.users` were empty after test rollback. Email confirmation is enabled. No additional expenditure or dependencies were incurred. These checks do not establish comprehensive security.
+- Step 5.6: Frontend and backend environment variables loaded, Supabase URLs and publishable keys matched without displaying values, real environment files were ignored and templates were trackable. Frontend/backend startup and API health passed as reported by the user. Lint passed with the existing Avatar warning, and workspace typecheck passed. The user reports the standard Turbopack production build passed in the actual repository. Supabase connectivity was not tested.
 
 ## 5. Known Issues and Limitations
 
 - MVP requirements are documented in PROJECT_BRIEF.md and PROJECT.md.
 - Actual Auth and Data API integration tests and broader security verification remain pending.
-- Authorized Supabase account eligibility, free SMTP, token verification and session implementation details, and environment loading remain unverified or undecided.
+- Authorized Supabase account eligibility, free SMTP, token verification and session implementation details remain unverified or undecided. Actual credential-based integration remains untested.
 - Media authorization, cleanup retries and secure live notification delivery remain undecided. Integration and two-account/anonymous end-to-end tests are pending. Verify migration-history reconciliation before using a migration runner; SQL Editor execution is not recorded as a verified CLI migration.
 - Supabase and Render deployment behavior remains unverified.
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
@@ -208,11 +210,11 @@
 
 ## 6. Current Task
 
-Step 5.5 is complete based on user-reported manual migration execution and SQL tests. Actual Auth/Data API integration and comprehensive security verification remain pending. Main application and backend are not yet deployed.
+Step 5.6 workspace environment configuration is complete; actual Supabase client integration and comprehensive security verification remain pending. Main application and backend are not yet deployed.
 
 ## 7. Next Action
 
-Step 5.6 — Environment variables, subject to task-specific approval. Media security, cleanup retries, SMTP, live delivery and Auth/Data API integration tests remain pending.
+Step 5.7 — Supabase frontend and backend integration, subject to task-specific approval. Media security, cleanup retries, SMTP, live delivery and Auth/Data API integration tests remain pending.
 
 ## 8. AI Handover Instructions
 
@@ -251,5 +253,6 @@ Before continuing development:
 - Phase 5 documentation synchronized with approved decisions and user-reported Supabase configuration; no database migration or application feature is claimed implemented.
 - Step 5.5.2: Initially drafted the migration and tests without local database tooling; they were not applied at that time.
 - Step 5.5: User subsequently reported successful manual SQL Editor migration, 52 passing pgTAP assertions and empty tables after rollback. Email confirmation is enabled; actual Auth/Data API behavior remains to be tested.
+- Step 5.6: Added web/API placeholder templates and Node-based API environment loading. Initial placeholder checks passed; subsequent environment matching and Git exclusions were verified without displaying values. User-reported startup, API health and standard Turbopack build passed. Lint and typecheck passed; the earlier isolated standard build was blocked by its dependency junction, while an alternate isolated webpack build passed. Supabase connectivity remains untested.
 
 Update this log after every verified development task. Never mark an unverified task as completed.

@@ -176,7 +176,7 @@ The following infrastructure assumptions require deployment testing:
 The following implementation decisions remain pending:
 
 - Actual Auth/Data API behavior, media authorization and enforcement beyond the reported SQL tests.
-- Supabase token verification and session implementation, free SMTP, and environment loading verification.
+- Supabase token verification and session implementation, free SMTP, and actual Supabase connectivity testing.
 - Authorized Supabase account eligibility confirmation.
 - Media cleanup retry and secure live notification delivery mechanisms.
 - Database and application integration, including two-account and anonymous end-to-end security testing; verify migration-history reconciliation after manual SQL Editor execution.

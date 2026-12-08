@@ -10,7 +10,7 @@ The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Exp
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Design System and Storybook **complete**. The user reports the initial migration was manually applied in Supabase SQL Editor and all 52 SQL security assertions passed; application integration, authentication, features and main app/backend deployment remain pending. Next: Step 5.6 — Environment variables. See ARCHITECTURE.md and PROGRESS.md for limits and open decisions.
+Current milestone: Design System, Storybook and Step 5.6 environment configuration are **complete**. The user reports the initial migration was manually applied in Supabase SQL Editor and all 52 SQL security assertions passed. Next: Step 5.7 — Supabase frontend and backend integration; connectivity, authentication, features and main app/backend deployment remain pending. See ARCHITECTURE.md and PROGRESS.md for limits and open decisions.
 
 Design System Component Batches 1–3 (13 reusable UI components), application-level theme switching, clean-clone verification and public Storybook deployment are complete. The last documented regression passed 39 Storybook tests across 14 files. Storybook is deployed separately on Vercel Hobby at https://twitter-clone-storybook.vercel.app. Automatic redeployment was subsequently verified as reported by the user; exhaustive accessibility compliance is not claimed. See ARCHITECTURE.md and PROGRESS.md for verification details and remaining warnings.
 
@@ -110,16 +110,19 @@ npm install
 
 ### Environment
 
-Copy `.env.example` to `.env` when local environment configuration is needed:
+From the repository root, copy the workspace templates if the destination files do not already exist (the root `.env.example` is retained for reference and is not loaded by these workspace scripts):
 
 ```text
-Copy-Item .env.example .env
+Copy-Item apps/web/.env.example apps/web/.env.local
+Copy-Item apps/api/.env.example apps/api/.env
 ```
 
-Do not commit `.env` or secrets. The current placeholders are:
+Replace the Supabase placeholders in both files with your project's URL and **publishable** key. Never use a secret or service-role key in either template or frontend. The files are Git-ignored; do not commit them.
 
-- `PORT=3001` for the Express API
-- `NEXT_PUBLIC_API_URL=http://localhost:3001` for the frontend API base URL
+- `apps/web/.env.local`: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- `apps/api/.env`: `PORT`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
+
+Next.js loads its workspace file automatically. The API's `dev` and `start` scripts load its optional `.env` using Node.js 24; existing process environment variables take precedence. The API defaults to port 3001 if `PORT` is absent. Restart development servers after changes. `NEXT_PUBLIC_` values are public and embedded at build time; set them before building. Supabase clients and connection testing are not yet implemented.
 
 ### Development
 
