@@ -87,12 +87,12 @@ Schema rules:
 
 Maintain database changes through version-controlled SQL migrations.
 
-### Phase 5 approved schema (planned)
+### Phase 5 schema
 
-No application tables or migrations have been created or applied. All timestamps use `timestamptz`; use UUID identifiers, foreign keys, constraints, appropriate cascading hard deletion, indexes, dynamic counts and stable timestamp-plus-ID pagination. Exact SQL constraints, indexes and grants remain pending.
+The initial migration was manually applied using Supabase SQL Editor, as reported by the user. All six tables have RLS enabled; the reported pgTAP run passed 52 assertions and rolled back its fixtures. Migration-history registration and repeatable CLI application have not been verified. All timestamps use `timestamptz`; use UUID identifiers, foreign keys, constraints, appropriate cascading hard deletion, indexes, dynamic counts and stable timestamp-plus-ID pagination.
 
 - `profiles`: `id` UUID primary key referencing `auth.users`, unique `username` (3–15 lowercase letters, digits or underscores), `display_name` (1–50 characters), optional `bio` (maximum 160), `avatar_url`, `avatar_public_id`, `created_at`, `updated_at`.
-- `posts`: `id`, `user_id`, `content`, `image_url`, `image_public_id`, `image_alt_text`, `created_at`. Up to 280 characters and one optional image; image-only posts are allowed, but whitespace-only or empty content without an image is rejected. Only the author may delete; editing is excluded. Alt-text length and consistency constraints remain pending.
+- `posts`: `id`, `user_id`, `content`, `image_url`, `image_public_id`, `image_alt_text`, `created_at`. Up to 280 characters and one optional image; image-only posts are allowed, but whitespace-only or empty content without an image is rejected. Only the author may delete; editing is excluded. Optional alt text is limited to 500 characters and requires image metadata.
 - `likes`: `user_id`, `post_id`, `created_at`, with a composite primary key. Self-likes are allowed; optimistic UI changes must roll back on failure.
 - `follows`: `follower_id`, `following_id`, `created_at`, with a composite primary key and no self-following. Support follower/following lists and a “Follows you” indicator.
 - `replies`: `id`, `post_id`, `user_id`, `content`, `created_at`; text-only, 1–280 meaningful characters, author-only deletion, no editing, nesting or reply likes.
@@ -104,7 +104,7 @@ Cloudinary media cleanup is required for deleted posts and replaced avatars. Fai
 
 ### Database security (planned)
 
-Explicitly enable RLS on all six tables with default-deny permissions. Anonymous users cannot access application data; authenticated users must complete profile onboarding before accessing application content. Enforce ownership in the API and database, use user-scoped requests, restrict updates with column permissions and RLS, and prevent changes to ownership and immutable identifiers. A secure onboarding function uses `auth.uid()` to create profiles. Trusted database triggers generate notifications; recipients may read their own notifications and update only `is_read`. Privileged functions require an explicit `search_path` and restricted execution. Never expose privileged credentials or use service-role access for routine requests. Exact policies, grants and SQL remain pending.
+The migration explicitly enables RLS on all six tables with default-deny permissions. Anonymous users cannot access application data; authenticated users must complete profile onboarding before accessing application content. Enforce ownership in the API and database, use user-scoped requests, restrict updates with column permissions and RLS, and prevent changes to ownership and immutable identifiers. A secure onboarding function uses `auth.uid()` to create profiles. Trusted database triggers generate notifications; recipients may read their own notifications and update only `is_read`. Privileged functions require an explicit `search_path` and restricted execution. Never expose privileged credentials or use service-role access for routine requests. The user-reported SQL tests are limited coverage, not comprehensive security verification.
 
 #### Approved permission matrix (planned)
 
@@ -121,7 +121,7 @@ Explicitly enable RLS on all six tables with default-deny permissions. Anonymous
 | `replies` | Read; create and delete own replies; no updates. |
 | `notifications` | Read own notifications and update only own `is_read`. Creation and deletion are system-controlled. |
 
-Exact SQL policies, grants and enforcement tests remain pending.
+Policies and grants are in the initial migration; actual Auth and Data API integration testing remains pending.
 
 ## 6. Authentication Flow
 
@@ -184,6 +184,8 @@ Supabase and Cloudinary free-tier quotas are considered suitable for MVP plannin
 
 Observed Supabase setup (user-reported): project `twitter-clone`, organization `Twitter Clone`, Free plan, South Asia Mumbai (`ap-south-1`); Data API enabled, `public` exposed, `graphql_public` exposure and automatic table exposure disabled, maximum API rows 1000, connection pool configured automatically. The `ensure_rls` event trigger exists and is enabled, but its actual automatic RLS coverage has not been tested. Authorized account eligibility and environment loading remain unverified.
 
+Email confirmation is enabled, as reported by the user. The initial migration explicitly enables RLS; the separate event trigger's automatic coverage remains untested.
+
 ## 11. Architecture Decisions
 
 | Decision | Reason |
@@ -226,7 +228,7 @@ Step 4.10 — Final Design System Verification is complete on an isolated tempor
 
 Step 4.11 — Public Storybook Deployment and the overall Design System and Storybook milestone are complete. Storybook is deployed separately from the future Next.js application on Vercel Hobby (free tier) under project `twitter-clone-storybook` at `https://twitter-clone-storybook.vercel.app` from `harshshetty-422/twitter-clone` (`main` branch, commit `04e7118`; root directory `apps/web`, preset `Other`, build command `npm run build-storybook`, output directory `storybook-static`, default install command, no environment variables; initial production deployment completed in `27 s`). All five public manual verification checks passed (public access without login, design tokens rendering, Light and Dark themes, all 13 UI components, and Dialog and Dropdown Menu behavior). Firefox cache-disabled single-run production measurements passed and are accepted for MVP with no bundle optimization, paid add-ons or warning suppression (`72` requests, `7.19 MB` resources: unthrottled `2.09 MB` transferred, `DOMContentLoaded` `150 ms`, load `474 ms`, network finish `1.39 s`; Regular 4G/LTE `2.05 MB` transferred, `DOMContentLoaded` `107 ms`, load `1.47 s`, network finish `4.00 s`; external font request to `fonts.gstatic.com` observed). Automatic redeployment was subsequently verified as reported by the user; exhaustive accessibility compliance is not claimed, and the main Twitter application and backend remain undeployed.
 
-Next milestone: resolve outstanding Phase 5 details and implement database integration and authentication, subject to task-specific approval. Existing warnings and deferred learning tasks remain documented in DECISIONS.md and PROGRESS.md.
+Next task: Step 5.6 — Environment variables, subject to task-specific approval. Database integration and authentication remain pending. Existing warnings and deferred learning tasks remain documented in DECISIONS.md and PROGRESS.md.
 
 ## 13. Delivery and Verification
 

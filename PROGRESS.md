@@ -2,8 +2,8 @@
 
 ## 1. Current Status
 
-- Current phase: Phase 5 database and authentication planning (Design System and Storybook milestone complete)
-- Implementation status: The frontend and Express backend scaffolds, monorepo, design system and theme switching exist. Phase 5 schema and security planning is approved; application tables, migrations, integration, authentication and application feature implementation remain pending.
+- Current phase: Phase 5 database and authentication (Design System and Storybook milestone complete)
+- Implementation status: Frontend and Express backend scaffolds, monorepo, design system and theme switching exist. The initial database migration was manually applied as user-reported; integration, authentication and application features remain pending.
 - Deployment status: Public Storybook deployed (`https://twitter-clone-storybook.vercel.app`); main application frontend and backend deployment remain pending.
 - Development approach: Guided AI development
 
@@ -11,8 +11,9 @@
 
 - [x] Step 5.1: Requirements and architecture review — complete.
 - [x] Step 5.2: Database schema planning — approved.
-- [x] Step 5.3: Security and RLS planning — approved; exact policies, grants and enforcement tests remain pending.
-- [x] Step 5.4: Supabase project configuration — complete as user-reported; authorized account eligibility and effective RLS testing remain pending.
+- [x] Step 5.3: Security and RLS planning — approved; Auth/Data API integration testing remains pending.
+- [x] Step 5.4: Supabase project configuration — complete as user-reported; authorized account eligibility remains pending.
+- [x] Step 5.5: Initial migration manually applied and 52 SQL security assertions passed, as user-reported; comprehensive security testing remains pending.
 - [x] Codex environment setup — complete.
 
 - [x] Select technology stack
@@ -81,8 +82,7 @@
 - [x] Deploy public Storybook (Step 4.11 — `https://twitter-clone-storybook.vercel.app` on Vercel Hobby free tier, commit `04e7118`)
 - [x] Complete Design System and Storybook milestone
 - [ ] Prepare deployment and live-test-account plan
-- [ ] Finalize exact RLS policies
-- [ ] Finalize exact deletion cascades and secure onboarding function permissions
+- [ ] Verify RLS, cascades and onboarding through actual Auth/Data API integration
 - [ ] Finalize Supabase token verification behavior
 - [ ] Implement and verify application features
 
@@ -91,7 +91,7 @@
 ### Week 1 — Foundation, Design System and Authentication
 
 - Initialize and verify the monorepo, frontend, API and shared packages.
-- Finalize exact RLS policies, deletion cascades, onboarding permissions and token verification.
+- Verify RLS policies, deletion cascades, onboarding and token verification through application integration.
 - Configure Supabase and environment variables.
 - Implement the approved classic Twitter-inspired theme and centralized design tokens.
 - Build base shadcn/ui components and document them in public Storybook before application screens.
@@ -176,13 +176,14 @@
 - Codex repository access verified; Node.js `v24.23.0` and npm `11.21.3` verified after restarting the application. An earlier session could not run them; the exact cause was not verified.
 - Automatic Storybook redeployment verified, as reported by the user.
 - Supabase configuration observed as reported by the user: project `twitter-clone`, organization `Twitter Clone`, Free plan, Mumbai (`ap-south-1`); Data API enabled; `public` exposed, `graphql_public` exposure disabled, automatic table exposure disabled, API maximum 1000 rows, automatically configured connection pool, and enabled `ensure_rls` event trigger. Its actual automatic RLS coverage has not been tested.
+- Step 5.5 verification, user-reported: initial migration applied manually in Supabase SQL Editor; six tables created with RLS enabled; pgTAP 1.3.3 in `extensions`; all 52 SQL assertions passed; all six tables and `auth.users` were empty after test rollback. Email confirmation is enabled. No additional expenditure or dependencies were incurred. These checks do not establish comprehensive security.
 
 ## 5. Known Issues and Limitations
 
 - MVP requirements are documented in PROJECT_BRIEF.md and PROJECT.md.
-- Exact SQL constraints, grants, RLS policies, indexes and cascades remain pending, including image alt-text length and consistency constraints.
+- Actual Auth and Data API integration tests and broader security verification remain pending.
 - Authorized Supabase account eligibility, free SMTP, token verification and session implementation details, and environment loading remain unverified or undecided.
-- Media cleanup retries and secure live notification delivery mechanisms remain undecided. Migrations, integration, two-account and anonymous security tests are pending.
+- Media authorization, cleanup retries and secure live notification delivery remain undecided. Integration and two-account/anonymous end-to-end tests are pending. Verify migration-history reconciliation before using a migration runner; SQL Editor execution is not recorded as a verified CLI migration.
 - Supabase and Render deployment behavior remains unverified.
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
 - Cloudinary quotas remain subject to deployment testing.
@@ -207,11 +208,11 @@
 
 ## 6. Current Task
 
-Design System and Storybook milestone is complete. Phase 5 schema, authentication and security direction is approved; exact implementation details remain pending. Main application and backend are not yet deployed.
+Step 5.5 is complete based on user-reported manual migration execution and SQL tests. Actual Auth/Data API integration and comprehensive security verification remain pending. Main application and backend are not yet deployed.
 
 ## 7. Next Action
 
-Step 5.5.1 — Detailed SQL migration design, subject to task-specific approval; exact SQL, security and integration details remain pending.
+Step 5.6 — Environment variables, subject to task-specific approval. Media security, cleanup retries, SMTP, live delivery and Auth/Data API integration tests remain pending.
 
 ## 8. AI Handover Instructions
 
@@ -248,5 +249,7 @@ Before continuing development:
 - Step 4.11 — Public Storybook Deployment and Design System milestone completed: deployed `twitter-clone-storybook` to `https://twitter-clone-storybook.vercel.app` (Vercel Hobby free tier, `harshshetty-422/twitter-clone` `main` commit `04e7118`, `apps/web` / `storybook-static`, `27 s` build, separate from future Next.js app); all five manual checks and single-run Firefox cache-disabled performance checks (unthrottled `474 ms` load / `1.39 s` finish, 4G/LTE `1.47 s` load / `4.00 s` finish, `fonts.gstatic.com` font request) accepted for MVP.
 - Google Antigravity configured and operational.
 - Phase 5 documentation synchronized with approved decisions and user-reported Supabase configuration; no database migration or application feature is claimed implemented.
+- Step 5.5.2: Initially drafted the migration and tests without local database tooling; they were not applied at that time.
+- Step 5.5: User subsequently reported successful manual SQL Editor migration, 52 passing pgTAP assertions and empty tables after rollback. Email confirmation is enabled; actual Auth/Data API behavior remains to be tested.
 
 Update this log after every verified development task. Never mark an unverified task as completed.

@@ -126,3 +126,4 @@ Another AI assistant should be able to continue development using repository doc
 - Work on one task at a time.
 - Do not overwhelm the developer with multiple implementation steps.
 - Clearly distinguish facts, assumptions and recommendations.
+- Use repository documentation for context; avoid repeating approved details. Keep plans under 200 words where practical, report new decisions and blockers, and prioritize implementation and verification. Keep completion reports to changed files, verification, issues and next action; explain in detail when requested without compromising quality or security.

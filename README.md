@@ -10,7 +10,7 @@ The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Exp
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Design System and Storybook **complete** (including Step 4.11 public Storybook deployment). Phase 5 schema, security and authentication direction is approved; application tables, migrations, database integration, authentication, application features and main app/backend deployment remain pending. See ARCHITECTURE.md and PROGRESS.md for details and open decisions.
+Current milestone: Design System and Storybook **complete**. The user reports the initial migration was manually applied in Supabase SQL Editor and all 52 SQL security assertions passed; application integration, authentication, features and main app/backend deployment remain pending. Next: Step 5.6 — Environment variables. See ARCHITECTURE.md and PROGRESS.md for limits and open decisions.
 
 Design System Component Batches 1–3 (13 reusable UI components), application-level theme switching, clean-clone verification and public Storybook deployment are complete. The last documented regression passed 39 Storybook tests across 14 files. Storybook is deployed separately on Vercel Hobby at https://twitter-clone-storybook.vercel.app. Automatic redeployment was subsequently verified as reported by the user; exhaustive accessibility compliance is not claimed. See ARCHITECTURE.md and PROGRESS.md for verification details and remaining warnings.
 

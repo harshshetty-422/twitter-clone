@@ -23,7 +23,7 @@
 - Generate feeds dynamically from followed users rather than storing a separate denormalized feed.
 - Store notifications persistently and deliver live copies through Socket.io.
 
-The approved Phase 5 schema, hard-deletion approach and secure onboarding function are specified in ARCHITECTURE.md. Exact constraints, cascading behavior, indexes, grants and RLS policies must be finalized before implementation.
+The Phase 5 schema, hard-deletion approach and secure onboarding function are specified in ARCHITECTURE.md and the initial migration. The user reports manual application and 52 passing SQL security assertions; actual Auth/Data API integration remains untested.
 
 ## 2. Backend — Node.js, Express and Render
 
@@ -143,11 +143,10 @@ Supabase Auth will use verified email/password, an eight-character minimum passw
 
 Hard deletion uses appropriate cascades. Track and retry Cloudinary cleanup for deleted posts and replaced avatars; user-facing account deletion is deferred until the required MVP works. Partial unique indexes prevent duplicate notifications, with authenticated recipient-specific Socket.io delivery after commit and missed-event recovery. No Redis or paid infrastructure is approved. Exact media retry and secure live-event mechanisms remain pending.
 
-**Pending before relevant implementation:**
+**Remaining before application integration:**
 
-- Finalize exact RLS policies for every table.
-- Finalize exact deletion cascades and dependent-record behavior.
-- Finalize the secure onboarding function and its permissions.
+- Verify RLS and onboarding behavior through actual Auth and Data API requests.
+- Design authorized media metadata handling and cleanup retries.
 - Finalize Supabase access-token verification, claims and middleware behavior.
 
 ## Research References
@@ -176,12 +175,11 @@ The following infrastructure assumptions require deployment testing:
 
 The following implementation decisions remain pending:
 
-- Exact SQL constraints, grants, RLS policies and indexes, including deletion cascades and onboarding function permissions.
-- Image alt-text length and consistency constraints.
+- Actual Auth/Data API behavior, media authorization and enforcement beyond the reported SQL tests.
 - Supabase token verification and session implementation, free SMTP, and environment loading verification.
 - Authorized Supabase account eligibility confirmation.
 - Media cleanup retry and secure live notification delivery mechanisms.
-- Database migrations, integration and two-account/anonymous security testing.
+- Database and application integration, including two-account and anonymous end-to-end security testing; verify migration-history reconciliation after manual SQL Editor execution.
 - Pending `esbuild` installation-script warning and accepted Storybook warning follow-up.
 - Implementation-level verification of responsive layouts, exhaustive accessibility and deployed application behavior.
 
