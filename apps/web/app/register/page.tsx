@@ -1,10 +1,11 @@
 import { RegistrationForm } from "@/components/auth/registration-form";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { Suspense } from "react";
 
 async function ConfirmationStatus({ searchParams }: { searchParams: PageProps<"/register">["searchParams"] }) {
   const status = (await searchParams).confirmation;
   if (status !== "confirmed" && status !== "error") return null;
-  return <p role="status" className="mb-5 text-sm text-foreground">{status === "confirmed" ? "Your confirmation link was processed. You can close this page." : "This link could not be confirmed. Open it in the same browser you used to register, or start registration again."}</p>;
+  return <p role="status" className="mb-5 text-sm text-foreground">{status === "confirmed" ? "Your confirmation link was processed. You can close this page." : "Sign-in or confirmation could not be completed. Try again in the same browser."}</p>;
 }
 
 export default function RegisterPage({ searchParams }: PageProps<"/register">) {
@@ -16,6 +17,7 @@ export default function RegisterPage({ searchParams }: PageProps<"/register">) {
         <p className="mb-6 mt-2 text-sm text-muted-foreground">Join the conversation. Confirm your email to get started.</p>
         <Suspense fallback={null}><ConfirmationStatus searchParams={searchParams} /></Suspense>
         <RegistrationForm />
+        <div className="mt-5"><GoogleSignIn /></div>
       </section>
     </main>
   );

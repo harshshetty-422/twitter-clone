@@ -23,7 +23,8 @@
 - [x] Step 5.8 authentication foundation: web Zod 4.6.7 and response-aware cookie adapter implemented; Step 5.8 remains in progress.
 - [x] Step 5.8.3: Email registration and PKCE confirmation implemented; the user reports live registration and confirmation succeeded with email verified and signed in.
 - [x] Email/password login, local logout and profile onboarding implemented; live flow, cookie cleanup and PostgreSQL profile persistence reported successful by the user.
-- [ ] Google OAuth: next implementation task; password recovery remains pending.
+- [x] Step 5.8.7 Google OAuth complete: user-reported live verification passed; actual Google cancellation callbacks have automated coverage only.
+- [ ] Step 5.8.8 password recovery: next implementation task.
 - [x] Codex environment setup — complete.
 
 - [x] Select technology stack
@@ -225,7 +226,7 @@ Email registration, confirmation, login, logout and profile onboarding are imple
 
 ## 7. Next Action
 
-Plan Google OAuth as the next implementation task. Media security, cleanup retries, SMTP, live notification delivery, broader authenticated integration and two-account RLS tests remain pending.
+Plan Step 5.8.8 password recovery. Production OAuth configuration, media security, cleanup retries, SMTP, live notification delivery, broader authenticated integration and two-account RLS tests remain pending.
 
 ## 8. AI Handover Instructions
 
@@ -278,8 +279,12 @@ Before continuing development:
 
 - Profile onboarding: Added a verified-user profile check, RLS-scoped lookup and `complete_onboarding` RPC form with server-side Unicode-aware validation, duplicate handling and fixed redirects. User reports live login, logout and cookie cleanup succeeded. Frontend tests 15/15, backend tests 8/8, Storybook 54/54, lint (existing Avatar warning), typecheck and production build passed. Sandbox subprocess EPERM required outside-sandbox retries. Live onboarding, authenticated RLS integration, mobile/desktop rendering and real session refresh remain unverified; SMTP and other deferred features remain pending.
 
-- Onboarding prerender correction: Added `connection()` inside the existing Suspense boundary before client creation and verified-user/profile checks, keeping private work request-scoped. The existing development log confirmed the reported `Date.now()` prerender error but did not identify its exact caller; an anonymous browser visit after the change redirected to login without browser errors. Authenticated runtime verification is still pending. Frontend tests 15/15, lint (existing Avatar warning), typecheck and production build passed; the build still reports `/onboarding` as partially prerendered.
+- Onboarding prerender correction: Added `connection()` inside the existing Suspense boundary before client creation and verified-user/profile checks, keeping private work request-scoped. The existing development log confirmed the reported `Date.now()` prerender error but did not identify its exact caller; an anonymous browser visit after the change redirected to login without browser errors. Authenticated runtime verification was pending at that point; the user now reports the fix is live-verified. Frontend tests 15/15, lint (existing Avatar warning), typecheck and production build passed; the build still reports `/onboarding` as partially prerendered.
 
-- Authentication status update: The user reports successful live registration, email verification, login, logout, cookie cleanup and onboarding, including PostgreSQL profile persistence. Latest executed checks after the `connection()` fix: frontend tests 15/15, lint (existing Avatar warning), typecheck, production build and an anonymous development-server redirect passed; authenticated retesting of that fix remains unverified. The latest onboarding implementation run also passed backend tests 8/8 and Storybook 54/54. Google OAuth is next; Step 5.8 and Phase 5 remain open.
+- Authentication status update: The user reports successful live registration, email verification, login, logout, cookie cleanup and onboarding, including PostgreSQL profile persistence. Latest executed checks after the `connection()` fix: frontend tests 15/15, lint (existing Avatar warning), typecheck, production build and an anonymous development-server redirect passed; authenticated retesting of that fix was then unverified and is now user-reported as live-verified. The latest onboarding implementation run also passed backend tests 8/8 and Storybook 54/54. Google OAuth is next; Step 5.8 and Phase 5 remain open.
+
+- Step 5.8.7: Added a same-origin POST Google OAuth start with PKCE verifier cookies, fixed callback and basic identity scopes; reused onboarding and generic callback errors. Google Cloud External Testing, provider configuration and localhost allowlist are user-reported. Frontend authentication tests 16/16, Storybook 56/56, lint (existing Avatar warning), typecheck and production build passed; test/build retries ran outside the sandbox after subprocess EPERM. Live Google sign-in and linking were then unverified; subsequent user-reported results are recorded below. No new dependencies or expenditure.
+
+- Step 5.8.7 live verification (user-reported): existing email account linked with Google; new Google account completed onboarding and created a profile; repeat sign-in skipped onboarding; abandoned sign-in did not grant access; database contained exactly 2 users and 2 profiles. The onboarding `connection()` fix is live-verified. Actual Google cancellation callback is covered by automated tests only, failed OAuth redirects to registration, and production OAuth configuration remains pending. Authentication tests 16/16, Storybook 56/56, lint (existing Avatar warning), typecheck, build and diff checks passed. Explicit query-cache clearing and socket disconnection on logout remain future requirements. Step 5.8.8 password recovery is next.
 
 Update this log after every verified development task. Never mark an unverified task as completed.

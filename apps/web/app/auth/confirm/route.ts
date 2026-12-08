@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(url, { status: 303, headers: { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" } });
   };
   const codes = request.nextUrl.searchParams.getAll("code");
-  if (codes.length !== 1 || !codes[0] || codes[0].length > 2048) return destination("error");
+  if (request.nextUrl.searchParams.has("error") || codes.length !== 1 || !codes[0] || codes[0].length > 2048) return destination("error");
 
   try {
     const { supabase, applyTo } = createResponseClient(request);
