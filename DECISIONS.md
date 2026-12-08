@@ -23,7 +23,7 @@
 - Generate feeds dynamically from followed users rather than storing a separate denormalized feed.
 - Store notifications persistently and deliver live copies through Socket.io.
 
-Exact RLS policies, deletion rules and profile creation behavior must be finalized before relevant implementation.
+The approved Phase 5 schema, hard-deletion approach and secure onboarding function are specified in ARCHITECTURE.md. Exact constraints, cascading behavior, indexes, grants and RLS policies must be finalized before implementation.
 
 ## 2. Backend — Node.js, Express and Render
 
@@ -125,9 +125,9 @@ Avatar intentionally uses a native `<img>` so arbitrary image URLs, direct image
 
 **Final design system verification (Step 4.10):** Verified a clean installation on an isolated temporary Git clone (`Node.js` `24.23.0`, `npm` `11.21.3`): `npm ci` installed `734` packages in `55` seconds with `0` vulnerabilities, and `esbuild` `0.28.2` executed successfully despite the installation-script warning without modifying npm script permissions. Because fresh clones lack generated Next.js `LayoutProps` types prior to `next build`, `apps/web/package.json` updates `typecheck` to `"next typegen && tsc --noEmit"`, verified after deleting `.next` in the temporary clone with all three workspaces passing typecheck and both production builds passing. Local Vite preview evaluation of static Storybook output (`140` files, `8.14 MiB`; main iframe `2721.27 kB` / `820.85 kB` gzip; Axe `660.49 kB` / `188.15 kB` gzip) passed Firefox cache-disabled checks (`72` requests: `2.09 MB`, `354 ms` load / `1.14 s` network finish unthrottled; `2.07 MB`, `1.36 s` load / `3.86 s` network finish on Regular 4G/LTE). Final regression passed `39/39` Storybook tests across `14` files in `8.49` seconds.
 
-**Public Storybook deployment (Step 4.11) and milestone completion:** Deployed Storybook separately from the future Next.js application on Vercel Hobby (free tier) as project `twitter-clone-storybook` at `https://twitter-clone-storybook.vercel.app` (`harshshetty-422/twitter-clone`, branch `main`, commit `04e7118`; root directory `apps/web`, preset `Other`, build command `npm run build-storybook`, output directory `storybook-static`, default install command, no environment variables; initial production deployment completed in `27 s`). All five public manual verification checks passed (public access without login, design tokens rendering, Light and Dark themes, all 13 UI components available, Dialog and Dropdown Menu behavior). Single-run Firefox cache-disabled production measurements (`72` requests, `7.19 MB` resources; unthrottled `2.09 MB` transferred, `DOMContentLoaded` `150 ms`, load `474 ms`, finish `1.39 s`; Regular 4G/LTE `2.05 MB` transferred, `DOMContentLoaded` `107 ms`, load `1.47 s`, finish `4.00 s`; external font request to `fonts.gstatic.com` observed) are accepted for MVP with no bundle optimization, paid add-ons or warning suppression. This completes the Design System and Storybook milestone, without claiming exhaustive accessibility compliance or independent verification of automatic redeployment. The main Twitter application and backend are not deployed. Database integration and authentication planning are next, subject to approval.
+**Public Storybook deployment (Step 4.11) and milestone completion:** Deployed Storybook separately from the future Next.js application on Vercel Hobby (free tier) as project `twitter-clone-storybook` at `https://twitter-clone-storybook.vercel.app` (`harshshetty-422/twitter-clone`, branch `main`, commit `04e7118`; root directory `apps/web`, preset `Other`, build command `npm run build-storybook`, output directory `storybook-static`, default install command, no environment variables; initial production deployment completed in `27 s`). All five public manual verification checks passed (public access without login, design tokens rendering, Light and Dark themes, all 13 UI components available, Dialog and Dropdown Menu behavior). Single-run Firefox cache-disabled production measurements (`72` requests, `7.19 MB` resources; unthrottled `2.09 MB` transferred, `DOMContentLoaded` `150 ms`, load `474 ms`, finish `1.39 s`; Regular 4G/LTE `2.05 MB` transferred, `DOMContentLoaded` `107 ms`, load `1.47 s`, finish `4.00 s`; external font request to `fonts.gstatic.com` observed) are accepted for MVP with no bundle optimization, paid add-ons or warning suppression. This completes the Design System and Storybook milestone. Automatic redeployment was subsequently verified as reported by the user; exhaustive accessibility compliance is not claimed. The main Twitter application and backend are not deployed; outstanding Phase 5 details remain to be resolved before implementation.
 
-**Build and installation warning decisions:** Large Storybook JavaScript chunks are accepted for MVP based on local and production single-run loading measurements without bundle optimization, paid add-ons or warning suppression. Next.js module-level `"use client"` warnings are accepted as dependency-related and will be monitored during upgrades. The runtime instance registry `EPERM` warning is deferred because ordinary development and static deployment are unaffected; do not modify Windows permissions. A pending `esbuild` installation-script warning from npm dependency installation is also recorded as open without altering npm script approval settings. Warning investigation is documented, and warnings have not been eliminated.
+**Build and installation warning decisions:** Large Storybook JavaScript chunks are accepted for MVP based on local and production single-run loading measurements without bundle optimization, paid add-ons or warning suppression. Next.js module-level `"use client"` warnings are accepted as dependency-related and will be monitored during upgrades. The runtime instance registry `EPERM` warning is deferred because ordinary development and static deployment are unaffected; do not modify Windows permissions. A pending `esbuild` installation-script warning from npm dependency installation is also recorded as open without altering npm script approval settings. An npm cache-dir warning is retained with its source unverified. Warning investigation is documented, and warnings have not been eliminated.
 
 ## 9. Input Validation and Database Security
 
@@ -137,11 +137,17 @@ Avatar intentionally uses a native `<img>` so arbitrary image URLs, direct image
 
 **Trade-off:** RLS policies and backend authorization must be designed and tested consistently to avoid authorization gaps. User-scoped access must be enforced at both the API and database layers where applicable.
 
+**Approved Phase 5 direction:** Explicit RLS and default-deny access on all six tables, onboarding before application access, user-scoped requests and API/database ownership checks. Use column permissions and RLS to protect immutable fields and allow notification recipients to update only `is_read`. Secure onboarding uses `auth.uid()`; trusted triggers create notifications atomically. Restrict privileged function execution and set explicit `search_path`. Never use service-role access for routine requests. Apply rate limiting, restricted CORS, HTTPS and safe errors.
+
+Supabase Auth will use verified email/password, an eight-character minimum password, Google OAuth with PKCE, recovery and shared username/display-name onboarding. Email authentication and onboarding come first. Logout clears private query caches and disconnects sockets. No tokens or credentials may be logged.
+
+Hard deletion uses appropriate cascades. Track and retry Cloudinary cleanup for deleted posts and replaced avatars; user-facing account deletion is deferred until the required MVP works. Partial unique indexes prevent duplicate notifications, with authenticated recipient-specific Socket.io delivery after commit and missed-event recovery. No Redis or paid infrastructure is approved. Exact media retry and secure live-event mechanisms remain pending.
+
 **Pending before relevant implementation:**
 
 - Finalize exact RLS policies for every table.
-- Finalize deletion rules, including post, profile and dependent-record behavior.
-- Finalize profile creation on registration or first authenticated access.
+- Finalize exact deletion cascades and dependent-record behavior.
+- Finalize the secure onboarding function and its permissions.
 - Finalize Supabase access-token verification, claims and middleware behavior.
 
 ## Research References
@@ -160,6 +166,8 @@ Avatar intentionally uses a native `<img>` so arbitrary image URLs, direct image
 
 The approved stack and zero-cost constraint are retained.
 
+Automatic Storybook redeployment was verified as reported by the user.
+
 The following infrastructure assumptions require deployment testing:
 
 - Supabase PostgreSQL free-tier limits and inactivity behavior.
@@ -168,13 +176,13 @@ The following infrastructure assumptions require deployment testing:
 
 The following implementation decisions remain pending:
 
-- Exact RLS policies.
-- Deletion rules and cascade behavior.
-- Profile creation behavior.
-- Supabase token verification details.
-- Database integration and authentication planning (next phase, subject to approval).
+- Exact SQL constraints, grants, RLS policies and indexes, including deletion cascades and onboarding function permissions.
+- Image alt-text length and consistency constraints.
+- Supabase token verification and session implementation, free SMTP, and environment loading verification.
+- Authorized Supabase account eligibility confirmation.
+- Media cleanup retry and secure live notification delivery mechanisms.
+- Database migrations, integration and two-account/anonymous security testing.
 - Pending `esbuild` installation-script warning and accepted Storybook warning follow-up.
-- Automatic Storybook redeployment on future pushes (not yet independently verified).
 - Implementation-level verification of responsive layouts, exhaustive accessibility and deployed application behavior.
 
 No stack change is approved unless explicitly requested and approved.

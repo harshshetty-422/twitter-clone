@@ -2,12 +2,18 @@
 
 ## 1. Current Status
 
-- Current phase: Database integration and authentication planning (Design System and Storybook milestone complete)
-- Implementation status: Monorepo, base application scaffolding, Design System Component Batches 1–3, application-level theme switching, Step 4.10 verification and Step 4.11 public Storybook deployment complete; database integration and authentication planning next (subject to approval); application feature implementation pending
-- Deployment status: Public Storybook deployed (`https://twitter-clone-storybook.vercel.app`); main Twitter application and Express backend not started/deployed
+- Current phase: Phase 5 database and authentication planning (Design System and Storybook milestone complete)
+- Implementation status: The frontend and Express backend scaffolds, monorepo, design system and theme switching exist. Phase 5 schema and security planning is approved; application tables, migrations, integration, authentication and application feature implementation remain pending.
+- Deployment status: Public Storybook deployed (`https://twitter-clone-storybook.vercel.app`); main application frontend and backend deployment remain pending.
 - Development approach: Guided AI development
 
 ## 2. Completed Tasks
+
+- [x] Step 5.1: Requirements and architecture review — complete.
+- [x] Step 5.2: Database schema planning — approved.
+- [x] Step 5.3: Security and RLS planning — approved; exact policies, grants and enforcement tests remain pending.
+- [x] Step 5.4: Supabase project configuration — complete as user-reported; authorized account eligibility and effective RLS testing remain pending.
+- [x] Codex environment setup — complete.
 
 - [x] Select technology stack
 - [x] Install Node.js 24 LTS
@@ -76,8 +82,7 @@
 - [x] Complete Design System and Storybook milestone
 - [ ] Prepare deployment and live-test-account plan
 - [ ] Finalize exact RLS policies
-- [ ] Finalize deletion rules
-- [ ] Finalize profile creation behavior
+- [ ] Finalize exact deletion cascades and secure onboarding function permissions
 - [ ] Finalize Supabase token verification behavior
 - [ ] Implement and verify application features
 
@@ -86,7 +91,7 @@
 ### Week 1 — Foundation, Design System and Authentication
 
 - Initialize and verify the monorepo, frontend, API and shared packages.
-- Finalize RLS policies, deletion rules, profile creation and token verification.
+- Finalize exact RLS policies, deletion cascades, onboarding permissions and token verification.
 - Configure Supabase and environment variables.
 - Implement the approved classic Twitter-inspired theme and centralized design tokens.
 - Build base shadcn/ui components and document them in public Storybook before application screens.
@@ -168,24 +173,30 @@
 - Detailed learning and code walkthroughs: Deferred for later review
 - Application feature tests: Not applicable yet
 - Documentation: Step 4.11 public Storybook deployment and Design System milestone completion recorded across ARCHITECTURE.md, DECISIONS.md, PROGRESS.md and README.md
+- Codex repository access verified; Node.js `v24.23.0` and npm `11.21.3` verified after restarting the application. An earlier session could not run them; the exact cause was not verified.
+- Automatic Storybook redeployment verified, as reported by the user.
+- Supabase configuration observed as reported by the user: project `twitter-clone`, organization `Twitter Clone`, Free plan, Mumbai (`ap-south-1`); Data API enabled; `public` exposed, `graphql_public` exposure disabled, automatic table exposure disabled, API maximum 1000 rows, automatically configured connection pool, and enabled `ensure_rls` event trigger. Its actual automatic RLS coverage has not been tested.
 
 ## 5. Known Issues and Limitations
 
 - MVP requirements are documented in PROJECT_BRIEF.md and PROJECT.md.
-- Exact RLS policies, deletion rules, profile creation and token verification remain pending.
+- Exact SQL constraints, grants, RLS policies, indexes and cascades remain pending, including image alt-text length and consistency constraints.
+- Authorized Supabase account eligibility, free SMTP, token verification and session implementation details, and environment loading remain unverified or undecided.
+- Media cleanup retries and secure live notification delivery mechanisms remain undecided. Migrations, integration, two-account and anonymous security tests are pending.
 - Supabase and Render deployment behavior remains unverified.
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
 - Cloudinary quotas remain subject to deployment testing.
 - Application-level theme switching is complete; Storybook's independent preview-only selector remains unchanged.
 - Temporary homepage (`apps/web/app/page.tsx`) still uses starter-template colors; replace these during application layout implementation.
-- Design System and Storybook milestone is complete (including Batches 1–3, application-level theme switching, Step 4.10 verification and Step 4.11 public Storybook deployment at `https://twitter-clone-storybook.vercel.app`); database integration and authentication planning are next, subject to approval.
+- Design System and Storybook milestone is complete (including Batches 1–3, application-level theme switching, Step 4.10 verification and Step 4.11 public Storybook deployment at `https://twitter-clone-storybook.vercel.app`); Phase 5 direction is approved, with implementation details and task-specific approval pending.
 - Public Storybook is deployed separately on Vercel Hobby free tier; main Twitter application and Express backend deployment have not started.
-- Automatic Storybook redeployment on future pushes has not been independently verified.
+- Automatic Storybook redeployment was verified as reported by the user.
 - External font request to `fonts.gstatic.com` observed on public Storybook.
 - Large Storybook chunks are accepted for MVP based on single-run local and production measurements without bundle optimization, paid add-ons or warning suppression.
 - Next.js module-level `"use client"` warnings are accepted as dependency-related; monitor compatibility during upgrades.
 - The runtime instance registry `EPERM` warning is deferred because ordinary development and static deployment are unaffected. Do not modify Windows permissions.
 - Pending `esbuild` installation-script warning remains open (verified `esbuild` `0.28.2` executes cleanly without changing script permissions).
+- An npm cache-dir warning remains recorded; its source is unverified.
 - Browser microtask and unused preload warnings were observed during manual verification; no hydration errors reported.
 - Storybook warnings remain uneliminated; their investigation is complete.
 - Transient and inconclusive accessibility findings remain documented with no persistent violations reported; exhaustive accessibility compliance is not claimed.
@@ -196,11 +207,11 @@
 
 ## 6. Current Task
 
-Design System and Storybook milestone is complete (including Step 4.11 public Storybook deployment at `https://twitter-clone-storybook.vercel.app`). Next phase: database integration and authentication planning, subject to approval. Main Twitter application and backend are not yet deployed.
+Design System and Storybook milestone is complete. Phase 5 schema, authentication and security direction is approved; exact implementation details remain pending. Main application and backend are not yet deployed.
 
 ## 7. Next Action
 
-Begin database integration and authentication planning (RLS policies, deletion rules, profile creation behavior and Supabase token verification), subject to approval before implementation.
+Step 5.5.1 — Detailed SQL migration design, subject to task-specific approval; exact SQL, security and integration details remain pending.
 
 ## 8. AI Handover Instructions
 
@@ -236,5 +247,6 @@ Before continuing development:
 - Step 4.10 — Final Design System Verification completed: clean-clone `npm ci` (`734` packages, `55 s`, `0` vulnerabilities, `esbuild` `0.28.2` working), `apps/web` `typecheck` updated to `"next typegen && tsc --noEmit"` and verified across all three workspaces after clearing `.next`, production app/Storybook builds passed, local Vite preview performance (`140` files / `8.14 MiB`; Firefox cache-disabled unthrottled `354 ms` / `1.14 s` and 4G/LTE `1.36 s` / `3.86 s`) accepted for MVP, and `39/39` Storybook tests passed in `8.49 s`.
 - Step 4.11 — Public Storybook Deployment and Design System milestone completed: deployed `twitter-clone-storybook` to `https://twitter-clone-storybook.vercel.app` (Vercel Hobby free tier, `harshshetty-422/twitter-clone` `main` commit `04e7118`, `apps/web` / `storybook-static`, `27 s` build, separate from future Next.js app); all five manual checks and single-run Firefox cache-disabled performance checks (unthrottled `474 ms` load / `1.39 s` finish, 4G/LTE `1.47 s` load / `4.00 s` finish, `fonts.gstatic.com` font request) accepted for MVP.
 - Google Antigravity configured and operational.
+- Phase 5 documentation synchronized with approved decisions and user-reported Supabase configuration; no database migration or application feature is claimed implemented.
 
 Update this log after every verified development task. Never mark an unverified task as completed.

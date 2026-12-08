@@ -87,7 +87,41 @@ Schema rules:
 
 Maintain database changes through version-controlled SQL migrations.
 
-Before relevant implementation, finalize exact RLS policies, deletion rules and profile creation behavior. Apply user-scoped database access and enforce ownership and authorization in both API and database layers where applicable.
+### Phase 5 approved schema (planned)
+
+No application tables or migrations have been created or applied. All timestamps use `timestamptz`; use UUID identifiers, foreign keys, constraints, appropriate cascading hard deletion, indexes, dynamic counts and stable timestamp-plus-ID pagination. Exact SQL constraints, indexes and grants remain pending.
+
+- `profiles`: `id` UUID primary key referencing `auth.users`, unique `username` (3–15 lowercase letters, digits or underscores), `display_name` (1–50 characters), optional `bio` (maximum 160), `avatar_url`, `avatar_public_id`, `created_at`, `updated_at`.
+- `posts`: `id`, `user_id`, `content`, `image_url`, `image_public_id`, `image_alt_text`, `created_at`. Up to 280 characters and one optional image; image-only posts are allowed, but whitespace-only or empty content without an image is rejected. Only the author may delete; editing is excluded. Alt-text length and consistency constraints remain pending.
+- `likes`: `user_id`, `post_id`, `created_at`, with a composite primary key. Self-likes are allowed; optimistic UI changes must roll back on failure.
+- `follows`: `follower_id`, `following_id`, `created_at`, with a composite primary key and no self-following. Support follower/following lists and a “Follows you” indicator.
+- `replies`: `id`, `post_id`, `user_id`, `content`, `created_at`; text-only, 1–280 meaningful characters, author-only deletion, no editing, nesting or reply likes.
+- `notifications`: `id`, `recipient_id`, `actor_id`, `type`, `post_id`, `reply_id`, `is_read`, `created_at`. Follow, like and reply events are persistent; support unread counts, individual/all read actions and All/Unread filters. Prevent self-notifications and duplicates using partial unique indexes; remove corresponding notifications on unlike, unfollow or associated deletion.
+
+Planned post features include a character counter, image preview/removal, relative timestamps, copy link, image alternative text and viewer, safe clickable links, delete confirmation, optimistic likes and a post detail page.
+
+Cloudinary media cleanup is required for deleted posts and replaced avatars. Failures must be tracked and retried; the mechanism is pending. User-facing account deletion is deferred until the required MVP features work.
+
+### Database security (planned)
+
+Explicitly enable RLS on all six tables with default-deny permissions. Anonymous users cannot access application data; authenticated users must complete profile onboarding before accessing application content. Enforce ownership in the API and database, use user-scoped requests, restrict updates with column permissions and RLS, and prevent changes to ownership and immutable identifiers. A secure onboarding function uses `auth.uid()` to create profiles. Trusted database triggers generate notifications; recipients may read their own notifications and update only `is_read`. Privileged functions require an explicit `search_path` and restricted execution. Never expose privileged credentials or use service-role access for routine requests. Exact policies, grants and SQL remain pending.
+
+#### Approved permission matrix (planned)
+
+- Anonymous users: no application data access.
+- Authenticated users without completed onboarding: onboarding access only; no application content access.
+- Onboarded users have the following permissions:
+
+| Table | Permissions |
+|---|---|
+| `profiles` | Read profiles; update own permitted fields. Creation and deletion are system-controlled. |
+| `posts` | Read; create and delete own posts; no updates. |
+| `likes` | Read; create and delete own likes; no updates. |
+| `follows` | Read; create and delete own outgoing relationships; no updates. |
+| `replies` | Read; create and delete own replies; no updates. |
+| `notifications` | Read own notifications and update only own `is_read`. Creation and deletion are system-controlled. |
+
+Exact SQL policies, grants and enforcement tests remain pending.
 
 ## 6. Authentication Flow
 
@@ -101,6 +135,8 @@ Before relevant implementation, finalize exact RLS policies, deletion rules and 
 Never trust an unverified user ID supplied by the frontend.
 
 Exact token verification middleware and claim handling must be finalized and reviewed before protected API implementation.
+
+Planned Supabase Auth supports email/password registration and login with mandatory email verification and an eight-character minimum password, Google OAuth with PKCE, password recovery, and username/display-name onboarding. Implement email authentication and shared onboarding first. Use official Supabase mechanisms for access-token verification, reusable Express authentication middleware, protected frontend and backend routes, secure session renewal and logout. On logout clear private query caches and disconnect sockets; never log tokens or credentials. Free SMTP and the precise verification and session mechanisms remain pending.
 
 ## 7. API Architecture
 
@@ -121,6 +157,8 @@ Exact token verification middleware and claim handling must be finalized and rev
 - Socket.io delivers live updates.
 - Frontend reconnects automatically after transient disconnects and accounts for Render cold-start delays.
 
+Database triggers create notifications atomically. Authenticated Socket.io delivery must be recipient-specific and occur after commit; reconnecting clients must recover missed notifications. The secure event-delivery mechanism remains undecided; no Redis or paid infrastructure is approved.
+
 ## 9. Security Architecture
 
 - Store secrets in environment variables.
@@ -130,6 +168,7 @@ Exact token verification middleware and claim handling must be finalized and rev
 - Enforce resource ownership and authorization.
 - Configure appropriate database access policies.
 - Never expose privileged credentials to the frontend.
+- Apply rate limiting, restricted CORS, HTTPS and safe error handling; validate every API endpoint with Zod.
 
 ## 10. Deployment Architecture
 
@@ -142,6 +181,8 @@ Exact token verification middleware and claim handling must be finalized and rev
 Use free-tier services only.
 Node.js 24.23.0 and npm 11.21.3 are the confirmed local runtime versions.
 Supabase and Cloudinary free-tier quotas are considered suitable for MVP planning, subject to deployment testing.
+
+Observed Supabase setup (user-reported): project `twitter-clone`, organization `Twitter Clone`, Free plan, South Asia Mumbai (`ap-south-1`); Data API enabled, `public` exposed, `graphql_public` exposure and automatic table exposure disabled, maximum API rows 1000, connection pool configured automatically. The `ensure_rls` event trigger exists and is enabled, but its actual automatic RLS coverage has not been tested. Authorized account eligibility and environment loading remain unverified.
 
 ## 11. Architecture Decisions
 
@@ -183,9 +224,9 @@ Application-level theme switching (Step 4.9) is complete using `next-themes` (`0
 
 Step 4.10 — Final Design System Verification is complete on an isolated temporary Git clone (`Node.js` `24.23.0`, `npm` `11.21.3`; `npm ci` installed `734` packages in `55 s` with `0` vulnerabilities; `esbuild` `0.28.2` executed without altering installation-script permissions). To fix fresh-install typechecking before a Next.js build (`LayoutProps`), `apps/web/package.json` updates `typecheck` to `"next typegen && tsc --noEmit"`, verified after removing `.next` across all three workspaces alongside passing application and Storybook production builds. Local Vite preview of the static Storybook output (`140` files, `8.14 MiB`; main iframe `2721.27 kB` / `820.85 kB` gzip; Axe `660.49 kB` / `188.15 kB` gzip) passed Firefox cache-disabled checks (`72` requests: `2.09 MB`, `354 ms` load / `1.14 s` network finish unthrottled; `2.07 MB`, `1.36 s` load / `3.86 s` finish on Regular 4G/LTE). Final regression passed `39/39` Storybook tests across `14` files in `8.49 s`.
 
-Step 4.11 — Public Storybook Deployment and the overall Design System and Storybook milestone are complete. Storybook is deployed separately from the future Next.js application on Vercel Hobby (free tier) under project `twitter-clone-storybook` at `https://twitter-clone-storybook.vercel.app` from `harshshetty-422/twitter-clone` (`main` branch, commit `04e7118`; root directory `apps/web`, preset `Other`, build command `npm run build-storybook`, output directory `storybook-static`, default install command, no environment variables; initial production deployment completed in `27 s`). All five public manual verification checks passed (public access without login, design tokens rendering, Light and Dark themes, all 13 UI components, and Dialog and Dropdown Menu behavior). Firefox cache-disabled single-run production measurements passed and are accepted for MVP with no bundle optimization, paid add-ons or warning suppression (`72` requests, `7.19 MB` resources: unthrottled `2.09 MB` transferred, `DOMContentLoaded` `150 ms`, load `474 ms`, network finish `1.39 s`; Regular 4G/LTE `2.05 MB` transferred, `DOMContentLoaded` `107 ms`, load `1.47 s`, network finish `4.00 s`; external font request to `fonts.gstatic.com` observed). Exhaustive accessibility compliance and automatic redeployment on future pushes are not claimed as verified, and the main Twitter application and backend remain undeployed.
+Step 4.11 — Public Storybook Deployment and the overall Design System and Storybook milestone are complete. Storybook is deployed separately from the future Next.js application on Vercel Hobby (free tier) under project `twitter-clone-storybook` at `https://twitter-clone-storybook.vercel.app` from `harshshetty-422/twitter-clone` (`main` branch, commit `04e7118`; root directory `apps/web`, preset `Other`, build command `npm run build-storybook`, output directory `storybook-static`, default install command, no environment variables; initial production deployment completed in `27 s`). All five public manual verification checks passed (public access without login, design tokens rendering, Light and Dark themes, all 13 UI components, and Dialog and Dropdown Menu behavior). Firefox cache-disabled single-run production measurements passed and are accepted for MVP with no bundle optimization, paid add-ons or warning suppression (`72` requests, `7.19 MB` resources: unthrottled `2.09 MB` transferred, `DOMContentLoaded` `150 ms`, load `474 ms`, network finish `1.39 s`; Regular 4G/LTE `2.05 MB` transferred, `DOMContentLoaded` `107 ms`, load `1.47 s`, network finish `4.00 s`; external font request to `fonts.gstatic.com` observed). Automatic redeployment was subsequently verified as reported by the user; exhaustive accessibility compliance is not claimed, and the main Twitter application and backend remain undeployed.
 
-Next milestone: database integration and authentication planning, subject to approval. Existing warnings and deferred learning tasks remain documented in DECISIONS.md and PROGRESS.md.
+Next milestone: resolve outstanding Phase 5 details and implement database integration and authentication, subject to task-specific approval. Existing warnings and deferred learning tasks remain documented in DECISIONS.md and PROGRESS.md.
 
 ## 13. Delivery and Verification
 

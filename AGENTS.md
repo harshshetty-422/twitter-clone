@@ -5,6 +5,7 @@
 - Follow guided AI development.
 - Build the application incrementally.
 - Help the developer understand and defend every technical decision.
+- ChatGPT is the architect, planner, mentor and reviewer; Codex is the primary implementation assistant. GitHub Copilot is secondary and Google Antigravity is the backup.
 
 ## 2. Context and Memory
 Before starting any task, read the following files if they exist:
@@ -20,7 +21,7 @@ PROJECT_BRIEF.md is the working requirements reference. The original PROJECT_BRI
 
 Inspect relevant existing code before making changes.
 Never assume previous AI conversations are available.
-Treat repository documentation and verified code as the source of truth.
+Treat repository documentation as the persistent source of project context and verified code as the source of truth for implementation.
 Report conflicting or outdated information before proceeding.
 
 ## 3. Technology Constraints
@@ -42,18 +43,21 @@ Use only the approved technology stack:
 
 Use a monorepo managed through npm workspaces. Keep additional project expenditure at ₹0 and use free tiers only. Do not change or add major technologies without explicit approval.
 
-Do not introduce additional frameworks, major dependencies or paid services without approval.
+Do not introduce unapproved dependencies, frameworks, architectural changes or paid services. Use existing services and tools without additional expenditure.
 
 ## 4. Development Workflow
+Follow Plan → Build → Test → Understand → Document → Commit; commit only with explicit approval.
+
 For every task:
 1. Read the project context.
 2. Inspect relevant files.
 3. Explain the implementation plan.
 4. Wait for approval.
-5. Implement only the approved scope.
+5. Implement only the explicitly approved task and scope.
 6. Run relevant tests and verification commands.
 7. Explain the changes.
 8. Update project documentation after verification.
+9. Stop after completing the assigned task and wait for approval before starting another.
 
 ## 5. Coding Standards
 - Use TypeScript with strict type checking.
@@ -68,6 +72,7 @@ For every task:
 
 ## 6. Security
 - Never hardcode credentials or API keys.
+- Never expose credentials or secrets.
 - Never commit secrets or environment files containing secrets.
 - Validate user inputs.
 - Verify authentication and authorization on the backend.
@@ -77,13 +82,13 @@ For every task:
 ## 7. Scope and Permissions
 - Do not modify unrelated files.
 - Do not delete existing functionality without approval.
-- Do not silently change architectural decisions.
+- Do not change architectural decisions without explicit approval.
 - Ask before destructive commands or major dependency changes.
-- Do not automatically commit, push or deploy changes.
+- Never commit, push or deploy without explicit approval.
 
 ## 8. Testing and Verification
 - Run relevant lint, type-check, build and test commands when available.
-- Report actual results.
+- Report actual verification results, failures and unresolved issues.
 - Never claim a test passed without executing it.
 - Clearly report errors, limitations and unverified functionality.
 - Add loading, empty and error states for every data-fetching screen.
@@ -99,6 +104,8 @@ After each implementation, explain:
 - Important concepts the developer should understand.
 
 ## 10. AI Handover
+Keep project documentation synchronized with implementation progress.
+
 Keep PROGRESS.md updated with:
 - Completed tasks.
 - Current implementation status.
