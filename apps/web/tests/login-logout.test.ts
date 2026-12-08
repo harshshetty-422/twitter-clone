@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { getProtectedPageAccess } from "../lib/auth/guards";
 import { POST as login } from "../app/api/auth/login/route";
 import { POST as logout } from "../app/api/auth/logout/route";
 
@@ -44,9 +46,20 @@ test("login and logout enforce origin, verification, cookie cleanup and safe fai
   const logoutRequest = (origin: string) => new NextRequest("https://app.example.test/api/auth/logout", { method: "POST", headers: { origin, cookie } });
   const before = calls;
   assert.equal((await logout(logoutRequest("https://evil.test"))).status, 403); assert.equal(calls, before);
+  assert.equal((await logout(new NextRequest("https://app.example.test/api/auth/logout", { method: "POST", headers: { cookie } }))).status, 403); assert.equal(calls, before);
   mode = "logout"; const signedOut = await logout(logoutRequest("https://app.example.test"));
   assert.equal(signedOut.status, 200); assert.match(signedOut.headers.get("cache-control") ?? "", /no-store/);
   assert.ok(signedOut.headers.getSetCookie().some((value) => /max-age=0/i.test(value)));
+  // Apply the response's cookie deletions as a browser would, then check the
+  // same server-side guard used by the protected homepage.
+  const jar = new Map(cookie.split("; ").map((entry) => { const index = entry.indexOf("="); return [entry.slice(0, index), entry.slice(index + 1)]; }));
+  for (const header of signedOut.headers.getSetCookie()) {
+    const first = header.split(";")[0] ?? ""; const index = first.indexOf("=");
+    if (/max-age=0/i.test(header)) jar.delete(first.slice(0, index));
+    else jar.set(first.slice(0, index), first.slice(index + 1));
+  }
+  const client = createServerClient("https://project.example.test", "sb_publishable_test", { cookies: { getAll: () => Array.from(jar, ([name, value]) => ({ name, value })), setAll: () => { throw new Error("Unexpected cookie write"); } } });
+  assert.equal(await getProtectedPageAccess(async () => client), "login");
   mode = "logout-error"; const failedLogout = await logout(logoutRequest("https://app.example.test"));
   assert.equal(failedLogout.status, 503);
   assert.ok(failedLogout.headers.getSetCookie().some((value) => /max-age=0/i.test(value)));

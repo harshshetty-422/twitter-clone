@@ -25,7 +25,8 @@
 - [x] Email/password login, local logout and profile onboarding implemented; live flow, cookie cleanup and PostgreSQL profile persistence reported successful by the user.
 - [x] Step 5.8.7 Google OAuth complete: user-reported live verification passed; actual Google cancellation callbacks have automated coverage only.
 - [x] Step 5.8.8 password recovery implemented; user-reported live recovery passed, with link reuse and cross-device revocation deferred to final authentication verification.
-- [ ] Step 5.9 session management and protected routes: next implementation milestone.
+- [x] Step 5.9 session management and protected routes: implementation complete within documented live verification limits.
+- [ ] Step 5.10 final database and authentication verification: next milestone.
 - [x] Codex environment setup — complete.
 
 - [x] Select technology stack
@@ -203,7 +204,7 @@
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
 - Cloudinary quotas remain subject to deployment testing.
 - Application-level theme switching is complete; Storybook's independent preview-only selector remains unchanged.
-- Temporary homepage (`apps/web/app/page.tsx`) remains accessible after logout; address protected-route behavior in Step 5.9. It also uses starter-template colors to replace during application layout implementation.
+- Temporary homepage (`apps/web/app/page.tsx`) is server-guarded; the user reports seven successful protected-homepage checks. Live incomplete-profile and service-failure behavior remain unverified. It still uses starter-template colors to replace during application layout implementation.
 - Design System and Storybook milestone is complete (including Batches 1–3, application-level theme switching, Step 4.10 verification and Step 4.11 public Storybook deployment at `https://twitter-clone-storybook.vercel.app`); Phase 5 direction is approved, with implementation details and task-specific approval pending.
 - Public Storybook is deployed separately on Vercel Hobby free tier; main Twitter application and Express backend deployment have not started.
 - Automatic Storybook redeployment was verified as reported by the user.
@@ -223,11 +224,13 @@
 
 ## 6. Current Task
 
-Email registration, confirmation, login, logout and profile onboarding are implemented. The user reports successful live tests, cookie cleanup and PostgreSQL profile persistence. Step 5.8 and Phase 5 remain in progress; the main application and backend are not yet deployed.
+Email authentication, Google OAuth, password recovery, onboarding and Step 5.9 session management and protected-route implementation are complete within documented verification limits. The user reports successful live tests, cookie cleanup, PostgreSQL profile persistence, seven protected-homepage checks and browser session persistence. Phase 5 remains in progress; the main application and backend are not yet deployed.
 
 ## 7. Next Action
 
-Plan Step 5.9 session management and protected routes; address the temporary homepage remaining accessible after logout. Production OAuth configuration, media security, cleanup retries, SMTP, live notification delivery, broader authenticated integration and two-account RLS tests remain pending.
+Step 5.10 final database and authentication verification is next. Live incomplete-profile, service-failure, backend onboarding, token renewal, revocation, concurrent-session isolation, recovery-link reuse, cross-device recovery revocation and broader two-account RLS/resource authorization remain pending. Production OAuth configuration, media security, cleanup retries, SMTP and live notification delivery also remain pending.
+
+Latest regression: 19 frontend tests, 9 backend tests, lint, typecheck and diff checks passed; lint retains the existing Avatar warning. Token renewal, revocation, concurrent isolation, logout and unauthorized-access coverage is mocked except for the separately reported live checks.
 
 ## 8. AI Handover Instructions
 
@@ -293,5 +296,13 @@ Before continuing development:
 - Step 5.8.8: Implemented same-origin recovery request, dedicated PKCE callback, server-verified session password update and global sign-out with distinct revocation-failure reporting and local cookie cleanup. The user approved authenticated-session authorization; recovery-only or strictly one-time update authorization and atomic concurrent submission protection are not claimed. Access tokens can remain valid until expiry. Frontend tests 17/17, Storybook 60/60, lint (existing Avatar warning), typecheck and production build passed; sandbox subprocess EPERM required outside-sandbox retries. Add the trusted origin's `/auth/recovery` to Supabase redirect URLs; live email, expired/reused links, password update and global revocation remain unverified.
 
 - Step 5.8.8 documentation finalization: The user confirms the localhost recovery redirect and reports successful live recovery email, callback, password reset, old-password rejection and new-password login. Recovery-link reuse remains inconclusive and live cross-device session revocation unverified. A subsequent email was not received; a Supabase email rate limit is suspected but not confirmed through logs. Remaining recovery tests are deferred to final authentication verification. Frontend authentication tests 17/17, Storybook 60/60, lint, typecheck and build passed; the existing Avatar warning and approved recovery security limitations remain. The temporary homepage remains accessible after logout; address it in Step 5.9, the next implementation milestone.
+
+- Steps 5.9.2 and 5.9.3: Added a reusable request-scoped verified-user/onboarding access check and protected homepage server boundary. Unauthenticated and incomplete users are directed to login and onboarding; service failures show an error rather than redirecting. Synthetic frontend tests 18/18, lint (existing Avatar warning), typecheck and production build passed; the homepage remains partially prerendered. An anonymous local browser visit reached login without a sign-out button. Live authenticated, incomplete-user and service-failure paths remain unverified; Proxy is not the authorization boundary.
+
+- Step 5.9.4: Added reusable backend onboarding authorization after verified-token authentication, using the verified identity and caller-scoped RLS client. The user reports seven successful frontend protected-homepage checks; live incomplete-profile and service-failure frontend verification remains pending. Backend tests 9/9, frontend regression tests 18/18, lint (existing Avatar warning), typecheck and production build passed. Sandbox subprocess EPERM required outside-sandbox test retries. Live backend onboarding authorization and broader two-account RLS integration remain unverified; no feature endpoint was added.
+
+- Step 5.9.5: Synthetic SDK tests verified repeat requests with a valid session, expired-token refresh, browser and downstream cookie propagation, revoked refresh rejection, non-cacheable responses, Auth failure handling and isolation of concurrent users. Frontend tests 19/19, lint (existing Avatar warning), typecheck and production build passed; the focused test was rerun after adding repeat-request and browser-cookie assertions. An unauthenticated request to the existing local development server returned `no-store` without protected homepage content. The user reports successful browser session persistence across a homepage refresh; live token renewal, revocation and concurrent-user isolation remain unverified. No project session settings or implementation code were changed.
+
+- Step 5.9.6: Existing mock tests cover authentication failures, incomplete and unverified users, and service failure. Added a synthetic logout-to-homepage-guard check and missing-Origin rejection; logout cookie deletion and untrusted origins remain covered. Frontend tests 19/19, backend tests 9/9 and typecheck passed. Live incomplete-profile, service-failure, token-renewal and backend onboarding scenarios remain pending for Step 5.10.
 
 Update this log after every verified development task. Never mark an unverified task as completed.

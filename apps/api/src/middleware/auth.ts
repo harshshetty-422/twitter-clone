@@ -44,7 +44,7 @@ export function createAuthMiddleware(
         response.status(401).json({ error: "Authentication required" });
         return;
       }
-      request.auth = { userId: data.user.id, supabase };
+      request.auth = { userId: data.user.id, emailVerified: Boolean(data.user.email && data.user.email_confirmed_at), supabase };
       // This establishes identity only; routes must still check onboarding and
       // resource authorization, with database RLS as an additional boundary.
       next();
