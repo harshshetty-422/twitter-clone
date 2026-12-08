@@ -134,7 +134,9 @@ Policies and grants are in the initial migration; actual Auth and Data API integ
 
 Never trust an unverified user ID supplied by the frontend.
 
-Exact token verification middleware and claim handling must be finalized and reviewed before protected API implementation.
+The backend middleware validates the Bearer token with Supabase Auth `getUser`, derives identity from the verified response and creates a request-scoped publishable-key client carrying that token. Session persistence and automatic refresh are disabled. Missing or rejected credentials return 401, configuration failures 500 and Auth service failures 503. Middleware establishes identity only; onboarding and resource authorization remain separate responsibilities.
+
+The frontend uses `@supabase/supabase-js` 2.120.0 and `@supabase/ssr` 0.12.7 for separate browser and request-scoped server clients. Next.js Proxy refreshes sessions with `getClaims`, forwards cookie updates and preserves private no-store cache headers. The server client is read-only for cookie writes; future authentication actions need a response-aware adapter. Private authentication data must remain outside shared cached scopes. Browser connectivity, real refresh and PKCE flows remain unverified.
 
 Planned Supabase Auth supports email/password registration and login with mandatory email verification and an eight-character minimum password, Google OAuth with PKCE, password recovery, and username/display-name onboarding. Implement email authentication and shared onboarding first. Use official Supabase mechanisms for access-token verification, reusable Express authentication middleware, protected frontend and backend routes, secure session renewal and logout. On logout clear private query caches and disconnect sockets; never log tokens or credentials. Free SMTP and the precise verification and session mechanisms remain pending.
 
@@ -182,7 +184,7 @@ Use free-tier services only.
 Node.js 24.23.0 and npm 11.21.3 are the confirmed local runtime versions.
 Supabase and Cloudinary free-tier quotas are considered suitable for MVP planning, subject to deployment testing.
 
-Observed Supabase setup (user-reported): project `twitter-clone`, organization `Twitter Clone`, Free plan, South Asia Mumbai (`ap-south-1`); Data API enabled, `public` exposed, `graphql_public` exposure and automatic table exposure disabled, maximum API rows 1000, connection pool configured automatically. The `ensure_rls` event trigger exists and is enabled, but its actual automatic RLS coverage has not been tested. Workspace environment loading and matching configurations were verified; authorized account eligibility and Supabase connectivity remain unverified.
+Observed Supabase setup (user-reported): project `twitter-clone`, organization `Twitter Clone`, Free plan, South Asia Mumbai (`ap-south-1`); Data API enabled, `public` exposed, `graphql_public` exposure and automatic table exposure disabled, maximum API rows 1000, connection pool configured automatically. The `ensure_rls` event trigger exists and is enabled, but its actual automatic RLS coverage has not been tested. Workspace configuration and read-only Supabase connectivity were verified; authorized account eligibility remains unverified.
 
 Email confirmation is enabled, as reported by the user. The initial migration explicitly enables RLS; the separate event trigger's automatic coverage remains untested.
 
@@ -228,7 +230,7 @@ Step 4.10 — Final Design System Verification is complete on an isolated tempor
 
 Step 4.11 — Public Storybook Deployment and the overall Design System and Storybook milestone are complete. Storybook is deployed separately from the future Next.js application on Vercel Hobby (free tier) under project `twitter-clone-storybook` at `https://twitter-clone-storybook.vercel.app` from `harshshetty-422/twitter-clone` (`main` branch, commit `04e7118`; root directory `apps/web`, preset `Other`, build command `npm run build-storybook`, output directory `storybook-static`, default install command, no environment variables; initial production deployment completed in `27 s`). All five public manual verification checks passed (public access without login, design tokens rendering, Light and Dark themes, all 13 UI components, and Dialog and Dropdown Menu behavior). Firefox cache-disabled single-run production measurements passed and are accepted for MVP with no bundle optimization, paid add-ons or warning suppression (`72` requests, `7.19 MB` resources: unthrottled `2.09 MB` transferred, `DOMContentLoaded` `150 ms`, load `474 ms`, network finish `1.39 s`; Regular 4G/LTE `2.05 MB` transferred, `DOMContentLoaded` `107 ms`, load `1.47 s`, network finish `4.00 s`; external font request to `fonts.gstatic.com` observed). Automatic redeployment was subsequently verified as reported by the user; exhaustive accessibility compliance is not claimed, and the main Twitter application and backend remain undeployed.
 
-Next task: Step 5.7 — Supabase frontend and backend integration, subject to task-specific approval. Authentication remains pending. Existing warnings and deferred learning tasks remain documented in DECISIONS.md and PROGRESS.md.
+Next task: Step 5.8 — Registration and login, subject to task-specific approval. Existing warnings and deferred tests remain documented in DECISIONS.md and PROGRESS.md.
 
 ## 13. Delivery and Verification
 

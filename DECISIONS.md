@@ -47,7 +47,9 @@ The Phase 5 schema, hard-deletion approach and secure onboarding function are sp
 
 **Trade-off:** Dependency on Supabase's authentication ecosystem.
 
-**Backend verification:** Express must verify Supabase-issued access tokens rather than trusting a user ID supplied by the frontend. Final token verification middleware, claims handling and user-scoped database access must be completed and reviewed before protected API implementation.
+**Backend verification:** Express uses Supabase Auth `getUser` to verify the supplied token and obtains identity only from the verified response. A request-scoped publishable-key client forwards that token for RLS; no authenticated client is shared between requests. Valid-user, onboarding and resource-authorization integration remain to be tested before protected features.
+
+**Frontend integration:** Browser and request-scoped server clients use `@supabase/ssr` 0.12.7 with `@supabase/supabase-js` 2.120.0. The Next.js Proxy refreshes sessions and carries cookie and no-store cache headers; it is not the authorization boundary. The server client rejects cookie writes until a response-aware adapter is implemented. Browser connectivity, real session refresh and PKCE remain unverified.
 
 ## 4. Real-Time Notifications — Socket.io
 
@@ -147,7 +149,7 @@ Hard deletion uses appropriate cascades. Track and retry Cloudinary cleanup for 
 
 - Verify RLS and onboarding behavior through actual Auth and Data API requests.
 - Design authorized media metadata handling and cleanup retries.
-- Finalize Supabase access-token verification, claims and middleware behavior.
+- Verify backend token handling with valid users and test onboarding and resource authorization.
 
 ## Research References
 
@@ -176,7 +178,7 @@ The following infrastructure assumptions require deployment testing:
 The following implementation decisions remain pending:
 
 - Actual Auth/Data API behavior, media authorization and enforcement beyond the reported SQL tests.
-- Supabase token verification and session implementation, free SMTP, and actual Supabase connectivity testing.
+- Valid-user authentication, browser connectivity, real session refresh/PKCE, a response-aware cookie-writing adapter and free SMTP.
 - Authorized Supabase account eligibility confirmation.
 - Media cleanup retry and secure live notification delivery mechanisms.
 - Database and application integration, including two-account and anonymous end-to-end security testing; verify migration-history reconciliation after manual SQL Editor execution.

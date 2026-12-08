@@ -10,7 +10,7 @@ The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Exp
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Design System, Storybook and Step 5.6 environment configuration are **complete**. The user reports the initial migration was manually applied in Supabase SQL Editor and all 52 SQL security assertions passed. Next: Step 5.7 — Supabase frontend and backend integration; connectivity, authentication, features and main app/backend deployment remain pending. See ARCHITECTURE.md and PROGRESS.md for limits and open decisions.
+Current milestone: Step 5.7 Supabase frontend and backend integration is **complete within its integration scope**. Read-only live connectivity, anonymous denial and invalid-token rejection passed; authenticated flows remain untested. Next: Step 5.8 — Registration and login. See ARCHITECTURE.md and PROGRESS.md for limits and open decisions.
 
 Design System Component Batches 1–3 (13 reusable UI components), application-level theme switching, clean-clone verification and public Storybook deployment are complete. The last documented regression passed 39 Storybook tests across 14 files. Storybook is deployed separately on Vercel Hobby at https://twitter-clone-storybook.vercel.app. Automatic redeployment was subsequently verified as reported by the user; exhaustive accessibility compliance is not claimed. See ARCHITECTURE.md and PROGRESS.md for verification details and remaining warnings.
 
@@ -122,7 +122,7 @@ Replace the Supabase placeholders in both files with your project's URL and **pu
 - `apps/web/.env.local`: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 - `apps/api/.env`: `PORT`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`.
 
-Next.js loads its workspace file automatically. The API's `dev` and `start` scripts load its optional `.env` using Node.js 24; existing process environment variables take precedence. The API defaults to port 3001 if `PORT` is absent. Restart development servers after changes. `NEXT_PUBLIC_` values are public and embedded at build time; set them before building. Supabase clients and connection testing are not yet implemented.
+Next.js loads its workspace file automatically. The API's `dev` and `start` scripts load its optional `.env` using Node.js 24; existing process environment variables take precedence. The API defaults to port 3001 if `PORT` is absent. Restart development servers after changes. `NEXT_PUBLIC_` values are public and embedded at build time; set them before building. Supabase clients and read-only connectivity checks are in place; authenticated integration remains untested.
 
 ### Development
 

@@ -14,7 +14,12 @@
 - [x] Step 5.3: Security and RLS planning — approved; Auth/Data API integration testing remains pending.
 - [x] Step 5.4: Supabase project configuration — complete as user-reported; authorized account eligibility remains pending.
 - [x] Step 5.5: Initial migration manually applied and 52 SQL security assertions passed, as user-reported; comprehensive security testing remains pending.
-- [x] Step 5.6: Environment configuration and verification complete; Supabase connectivity remains untested.
+- [x] Step 5.6: Environment configuration and verification complete.
+- [x] Step 5.7.1: Installed `@supabase/supabase-js` 2.120.0 in web and API, and `@supabase/ssr` 0.12.7 in web.
+- [x] Step 5.7.2: Frontend browser/server clients and session-refresh Proxy implemented; authenticated flow verification remains pending.
+- [x] Step 5.7.3: Backend request-scoped Supabase clients and verified-token middleware implemented; real Auth and RLS integration tests remain pending.
+- [x] Step 5.7.4: Read-only live connectivity and anonymous-access verification completed; authenticated integration remains pending.
+- [x] Step 5.7: Frontend and backend integration complete within its approved scope; deferred authentication and authorization tests remain pending.
 - [x] Codex environment setup — complete.
 
 - [x] Select technology stack
@@ -84,7 +89,7 @@
 - [x] Complete Design System and Storybook milestone
 - [ ] Prepare deployment and live-test-account plan
 - [ ] Verify RLS, cascades and onboarding through actual Auth/Data API integration
-- [ ] Finalize Supabase token verification behavior
+- [ ] Verify Supabase token validation with actual Auth sessions and protected resources
 - [ ] Implement and verify application features
 
 ## 3. Development Roadmap
@@ -179,12 +184,13 @@
 - Supabase configuration observed as reported by the user: project `twitter-clone`, organization `Twitter Clone`, Free plan, Mumbai (`ap-south-1`); Data API enabled; `public` exposed, `graphql_public` exposure disabled, automatic table exposure disabled, API maximum 1000 rows, automatically configured connection pool, and enabled `ensure_rls` event trigger. Its actual automatic RLS coverage has not been tested.
 - Step 5.5 verification, user-reported: initial migration applied manually in Supabase SQL Editor; six tables created with RLS enabled; pgTAP 1.3.3 in `extensions`; all 52 SQL assertions passed; all six tables and `auth.users` were empty after test rollback. Email confirmation is enabled. No additional expenditure or dependencies were incurred. These checks do not establish comprehensive security.
 - Step 5.6: Frontend and backend environment variables loaded, Supabase URLs and publishable keys matched without displaying values, real environment files were ignored and templates were trackable. Frontend/backend startup and API health passed as reported by the user. Lint passed with the existing Avatar warning, and workspace typecheck passed. The user reports the standard Turbopack production build passed in the actual repository. Supabase connectivity was not tested.
+- Step 5.7.4: Configured publishable key accepted by the live Auth settings endpoint; an invalid-key control was rejected. Frontend helper (invoked in Node) and backend SDK reached the configured project; read-only zero-row anonymous queries against all six tables returned PostgreSQL permission-denied `42501`. Supabase Auth rejected a synthetic invalid token. Frontend returned HTTP 200, API health passed, and the frontend (4) and backend (8) automated test results passed. Initial sandbox attempts hit `spawn EPERM`; outside-sandbox retries succeeded. No accounts or database records were created or changed.
 
 ## 5. Known Issues and Limitations
 
 - MVP requirements are documented in PROJECT_BRIEF.md and PROJECT.md.
-- Actual Auth and Data API integration tests and broader security verification remain pending.
-- Authorized Supabase account eligibility, free SMTP, token verification and session implementation details remain unverified or undecided. Actual credential-based integration remains untested.
+- Browser connectivity, real session refresh and PKCE, a response-aware cookie-writing adapter, valid-user authentication, two-account RLS testing, onboarding and resource authorization remain pending. Anonymous table denial and invalid-token rejection were verified live; comprehensive security verification is not claimed.
+- Authorized Supabase account eligibility, free SMTP and session implementation details remain unverified or undecided. Valid-user token verification remains untested.
 - Media authorization, cleanup retries and secure live notification delivery remain undecided. Integration and two-account/anonymous end-to-end tests are pending. Verify migration-history reconciliation before using a migration runner; SQL Editor execution is not recorded as a verified CLI migration.
 - Supabase and Render deployment behavior remains unverified.
 - Render cold starts and live Socket.io reconnection behavior remain to be tested.
@@ -210,11 +216,11 @@
 
 ## 6. Current Task
 
-Step 5.6 workspace environment configuration is complete; actual Supabase client integration and comprehensive security verification remain pending. Main application and backend are not yet deployed.
+Step 5.7 is complete within its approved integration scope. Real authenticated flows, resource authorization, onboarding checks and comprehensive security verification remain pending. Main application and backend are not yet deployed.
 
 ## 7. Next Action
 
-Step 5.7 — Supabase frontend and backend integration, subject to task-specific approval. Media security, cleanup retries, SMTP, live delivery and Auth/Data API integration tests remain pending.
+Step 5.8 — Registration and login, subject to task-specific approval. Media security, cleanup retries, SMTP, live delivery and authenticated integration tests remain pending.
 
 ## 8. AI Handover Instructions
 
@@ -254,5 +260,10 @@ Before continuing development:
 - Step 5.5.2: Initially drafted the migration and tests without local database tooling; they were not applied at that time.
 - Step 5.5: User subsequently reported successful manual SQL Editor migration, 52 passing pgTAP assertions and empty tables after rollback. Email confirmation is enabled; actual Auth/Data API behavior remains to be tested.
 - Step 5.6: Added web/API placeholder templates and Node-based API environment loading. Initial placeholder checks passed; subsequent environment matching and Git exclusions were verified without displaying values. User-reported startup, API health and standard Turbopack build passed. Lint and typecheck passed; the earlier isolated standard build was blocked by its dependency junction, while an alternate isolated webpack build passed. Supabase connectivity remains untested.
+- Step 5.7.1: Installed exact `@supabase/supabase-js` 2.120.0 in both workspaces and `@supabase/ssr` 0.12.7 in web, with install scripts disabled. Registry metadata specifies Node >=22 and SSR peer `^2.114.0`; npm dependency resolution, runtime exports and TypeScript 5.9.3 import checks passed. npm audit found zero vulnerabilities, lint passed with the existing Avatar warning, typecheck passed, and production build passed outside the sandbox after an initial sandbox `spawn EPERM`. No clients or connectivity tests were added.
+- Step 5.7.2: Added browser and request-scoped read-only server clients, public configuration validation and Next.js Proxy session refresh. Four synthetic cookie/cache/configuration tests, lint (existing Avatar warning), typecheck, production build and Storybook build passed; tests and builds needed outside-sandbox retries after `spawn EPERM`. The server client rejects cookie writes: future authentication actions or route handlers require a response-aware adapter that preserves no-store headers. Invalid configuration leaves public routes available but client creation fails safely. Real session refresh, PKCE, OAuth callbacks, Auth/Data API and authorization integration are not yet tested or implemented; Proxy is not an authorization boundary.
+- Step 5.7.3: Added validated public backend configuration, per-request user-token Supabase clients and middleware that verifies identities via Auth `getUser`; `/health` remains public. Eight mock-backed test results passed for failures, anonymous users, configuration, isolation, token forwarding and health. Workspace lint passed with the existing Avatar warning, typecheck and production build passed; tests and build ran outside the sandbox. Actual Supabase verification, RLS, onboarding and authorization integration remain untested. No protected feature route was added.
+- Step 5.7.4: Read-only live connectivity, valid/invalid publishable-key controls, anonymous denial on six tables and invalid-token rejection passed. The frontend helper was invoked in Node; actual browser and valid-user Auth/RLS flows remain unverified. Frontend HTTP 200, API health, four frontend tests and eight backend test results passed. Temporary verification servers were stopped.
+- Step 5.7 finalized within its integration scope. Browser connectivity, real refresh and PKCE, response-aware cookie writing, valid-user authentication, two-account RLS, onboarding and resource authorization remain pending. Next: Step 5.8 registration and login.
 
 Update this log after every verified development task. Never mark an unverified task as completed.
