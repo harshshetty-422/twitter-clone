@@ -11,3 +11,13 @@ export type ApiError = {
 };
 
 export type ApiPaginated<T> = ApiSuccess<{ items: T[]; nextCursor: string | null }>;
+
+export type ProfileResponse = {
+  id: string;
+  username: string;
+  displayName: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  followerCount: number;
+  followingCount: number;
+};

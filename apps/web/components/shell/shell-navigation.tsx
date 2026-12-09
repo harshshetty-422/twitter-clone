@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 type NavigationItem = { label: string; icon: "home" | "notifications" | "profile"; available: boolean };
@@ -14,12 +17,13 @@ function NavigationIcon({ icon }: { icon: NavigationItem["icon"] }) {
   </svg>;
 }
 
-export function ShellNavigation({ placement }: { placement: "desktop" | "mobile" }) {
+export function ShellNavigation({ placement, username }: { placement: "desktop" | "mobile"; username: string }) {
   const mobile = placement === "mobile";
+  const pathname = usePathname();
   return <nav aria-label={mobile ? "Mobile navigation" : "Primary navigation"}>
     <ul className={cn(mobile ? "flex items-center justify-around gap-1" : "grid gap-2")}>
       {items.map((item) => <li key={item.label} className={mobile ? "flex-1" : undefined}>
-        {item.available ? <Link href="/" aria-current="page" className={cn("flex items-center gap-4 rounded-pill font-bold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", mobile ? "min-h-14 justify-center px-2" : "min-h-12 px-4")}>
+        {item.available || item.icon === "profile" ? <Link href={item.icon === "profile" ? `/profile/${encodeURIComponent(username)}` : "/"} aria-current={pathname === (item.icon === "profile" ? `/profile/${encodeURIComponent(username)}` : "/") ? "page" : undefined} className={cn("flex items-center gap-4 rounded-pill font-bold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", mobile ? "min-h-14 justify-center px-2" : "min-h-12 px-4")}>
           <NavigationIcon icon={item.icon} /><span className={mobile ? "sr-only" : "text-lg"}>{item.label}</span>
         </Link> : <button type="button" disabled aria-label={`${item.label} (coming soon)`} className={cn("flex w-full cursor-not-allowed items-center gap-4 rounded-pill text-muted-foreground opacity-60", mobile ? "min-h-14 justify-center px-2" : "min-h-12 px-4 text-left")}>
           <NavigationIcon icon={item.icon} /><span className={mobile ? "sr-only" : "text-lg"}>{item.label}</span>{!mobile && <span aria-hidden="true" className="ml-auto text-xs">Soon</span>}

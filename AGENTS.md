@@ -19,6 +19,8 @@ Before starting any task, read the following files if they exist:
 
 PROJECT_BRIEF.md is the working requirements reference. The original PROJECT_BRIEF.pdf remains the authoritative source. Preserve mandatory features, engineering standards, design requirements, timeline and deliverables.
 
+Distinguish user-reported live results from checks independently performed during the current task. If the original PDF cannot be read with available tools, record that limitation and do not claim its requirements were independently verified; use PROJECT_BRIEF.md as the working paraphrase.
+
 Inspect relevant existing code before making changes.
 Never assume previous AI conversations are available.
 Treat repository documentation as the persistent source of project context and verified code as the source of truth for implementation.

@@ -20,7 +20,16 @@ type ObserverCallbacks<D, E, V, C> = Callbacks<Required<Pick<ObserverOptions<D, 
 type PerCallCallbacks<D, E, V, C> = Callbacks<Required<Pick<CallOptions<D, E, V, C>, "onSuccess" | "onError" | "onSettled">>>;
 
 function effectsFor(lease: MutationLease): MutationEffects {
-  return { commit: (effect) => { if (!lease.isActive()) return false; effect(); return true; } };
+  return { commit: (effect) => {
+    const active = lease.isActive();
+    if (!active) return false;
+    effect(); return true;
+  } };
+}
+
+function callbackOutcome<T>(lease: MutationLease, run: () => T): T | undefined {
+  const active = lease.isActive();
+  return active ? run() : undefined;
 }
 
 // All private mutations must use these wrappers for mutation-level callbacks.
@@ -42,9 +51,9 @@ export function sessionMutationOptions<D, E, V, C>(
       if (!lease.isActive()) throw new ApiClientError("CANCELLED", null, "Request cancelled.");
       return callbacks.onMutate!(effects, ...args);
     } : undefined,
-    onSuccess: (...args) => lease.isActive() ? callbacks.onSuccess?.(effects, ...args) : undefined,
-    onError: (...args) => lease.isActive() ? callbacks.onError?.(effects, ...args) : undefined,
-    onSettled: (...args) => lease.isActive() ? callbacks.onSettled?.(effects, ...args) : undefined,
+    onSuccess: (...args) => callbackOutcome(lease, () => callbacks.onSuccess?.(effects, ...args)),
+    onError: (...args) => callbackOutcome(lease, () => callbacks.onError?.(effects, ...args)),
+    onSettled: (...args) => callbackOutcome(lease, () => callbacks.onSettled?.(effects, ...args)),
   };
 }
 
@@ -55,8 +64,8 @@ export function sessionMutationCallbacks<D, E, V, C>(
 ): CallOptions<D, E, V, C> {
   const effects = effectsFor(lease);
   return {
-    onSuccess: (...args) => { if (lease.isActive()) callbacks.onSuccess?.(effects, ...args); },
-    onError: (...args) => { if (lease.isActive()) callbacks.onError?.(effects, ...args); },
-    onSettled: (...args) => { if (lease.isActive()) callbacks.onSettled?.(effects, ...args); },
+    onSuccess: (...args) => { callbackOutcome(lease, () => callbacks.onSuccess?.(effects, ...args)); },
+    onError: (...args) => { callbackOutcome(lease, () => callbacks.onError?.(effects, ...args)); },
+    onSettled: (...args) => { callbackOutcome(lease, () => callbacks.onSettled?.(effects, ...args)); },
   };
 }

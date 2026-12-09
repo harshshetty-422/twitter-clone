@@ -1,6 +1,6 @@
 // viewerId is the verified user ID, never a username or an access token.
 export const queryKeys = {
-  profile: (viewerId: string, profileId: string) => ["user", viewerId, "profile", profileId] as const,
+  profile: (viewerId: string, username: string) => ["user", viewerId, "profile", username] as const,
   posts: (viewerId: string, profileId: string) => ["user", viewerId, "posts", profileId] as const,
   post: (viewerId: string, postId: string) => ["user", viewerId, "post", postId] as const,
   feed: (viewerId: string) => ["user", viewerId, "feed"] as const,

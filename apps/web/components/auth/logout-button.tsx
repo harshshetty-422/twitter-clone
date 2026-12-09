@@ -10,7 +10,10 @@ export function LogoutButton() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setLoading(true); privateSession?.deactivate();
     let ok = false;
-    try { ok = (await fetch("/api/auth/logout", { method: "POST" })).ok; } catch { /* Show the unconfirmed state after navigation. */ }
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      ok = response.ok;
+    } catch { /* Continue to sign-in even if the logout request cannot be confirmed. */ }
     try {
       if (typeof BroadcastChannel !== "undefined") {
         const channel = new BroadcastChannel("twitter-clone-session-changes");

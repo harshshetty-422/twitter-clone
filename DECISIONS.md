@@ -23,7 +23,7 @@
 - Generate feeds dynamically from followed users rather than storing a separate denormalized feed.
 - Store notifications persistently and deliver live copies through Socket.io.
 
-The Phase 5 schema, hard-deletion approach and secure onboarding function are specified in ARCHITECTURE.md and the initial migration. The user reports manual application, 52 passing SQL security assertions and live onboarding with PostgreSQL profile persistence. Broader authenticated Data API, two-account RLS and authorization testing remain pending.
+The Phase 5 schema, hard-deletion approach and secure onboarding function are specified in ARCHITECTURE.md and the initial migration. The user reports manual application, 52 passing SQL security assertions and live onboarding with PostgreSQL profile persistence. The user additionally confirms 22/22 profile-specific live two-account Data API authorization checks passed; this does not complete RLS testing for the other feature tables or broader resource authorization. Migration-history reconciliation remains a deployment-preparation task; do not reapply the manually executed migration.
 
 ## 2. Backend — Node.js, Express and Render
 
@@ -153,11 +153,19 @@ Supabase Auth uses verified email/password, an eight-character minimum password 
 
 Hard deletion uses appropriate cascades. Track and retry Cloudinary cleanup for deleted posts and replaced avatars; user-facing account deletion is deferred until the required MVP works. Partial unique indexes prevent duplicate notifications, with authenticated recipient-specific Socket.io delivery after commit and missed-event recovery. No Redis or paid infrastructure is approved. Exact media retry and secure live-event mechanisms remain pending.
 
-**Remaining before application integration:**
+**Remaining for later feature and deployment work:**
 
-- Verify broader RLS and onboarding security through actual Auth and Data API requests, including cross-user cases.
+- Verify RLS and ownership for posts, likes, follows, replies and notifications through their feature integrations; retain live backend onboarding/resource authorization checks that are still outstanding.
 - Design authorized media metadata handling and cleanup retries.
-- Verify backend token handling with valid users and test onboarding and resource authorization.
+- Before public deployment, establish and verify rate limiting, HTTPS, production CORS, provider configuration and authentication URL/body log redaction; reconcile migration history without reapplying the migration.
+
+### Step 6.4 — User profiles (conditionally accepted)
+
+Implemented `GET /api/profiles/:username`, `PATCH /api/profiles/me`, restricted exact-origin CORS, runtime response validation, identity-scoped profile queries, authenticated profile presentation and owner-only username/display-name/bio editing. Username changes update the identity-scoped cache, navigate to the new profile URL and refresh the server-rendered shell. The correction for a stale 404 refetch preserves an ambiguous-update recovery dialog while hiding stale profile content. Scenario A was accepted with verification limitations; Scenario B passed user verification; Scenario C succeeded as user-reported with two browser PATCH requests, one upstream write and one blocked replay. All 22 profile-level two-account Data API authorization checks passed as reported by the user. Do not describe these live results as independently verified by the documentation review.
+
+The final read-only review found zero confirmed Critical or High defects. Existing, deferred considerations: wide profile SELECT permissions expose `avatar_public_id` to authenticated direct Data API clients although the Express contract omits it; direct Data API callers can bypass the app's whitespace-only bio normalization. The avatar ID is not an authentication secret. Reassess column-level exposure and database-level normalization with future media/schema work if policy requires stronger invariants. Future non-idempotent writes, especially post creation, should assess server-side idempotency because a browser can replay a PATCH after response loss.
+
+Final recorded regression after temporary test-infrastructure cleanup: frontend Node tests 38/38 normal React and 24/24 supported React server-condition subset; configured Vitest 90/90, including 14 mounted profile tests and 76 Storybook tests; backend 45/45; lint, typecheck, application/API builds, Storybook build and diff checks passed. Existing Avatar/full-page-navigation lint warnings, Storybook build warnings and expected mocked refresh-token diagnostics remain. Production rate limiting, deployed CORS/HTTPS, auth URL/body redaction, production OAuth/SMTP, migration reconciliation and feature-specific live authorization remain obligations. The original PDF requirements could not be independently checked with available PDF tools; the review used the working `PROJECT_BRIEF.md` paraphrase.
 
 ## Research References
 
@@ -185,11 +193,11 @@ The following infrastructure assumptions require deployment testing:
 
 The following implementation decisions remain pending:
 
-- Broader authenticated Auth/Data API and cross-user RLS behavior, media authorization and enforcement beyond reported SQL and onboarding tests.
+- RLS and ownership for posts, likes, follows, replies and notifications, plus media authorization; profile-specific two-account Data API checks are user-reported as passed.
 - Exact session-refresh timing, broader PKCE and valid-user backend authorization testing, and free SMTP.
 - Authorized Supabase account eligibility confirmation.
 - Media cleanup retry and secure live notification delivery mechanisms.
-- Database and application integration, including two-account and anonymous end-to-end security testing; verify migration-history reconciliation after manual SQL Editor execution.
+- Feature-specific database/API integration and two-account tests; profile authorization results are recorded in the Step 6.4 decision. Verify migration-history reconciliation during deployment preparation without reapplying the manually run migration.
 - Pending `esbuild` installation-script warning and accepted Storybook warning follow-up.
 - Implementation-level verification of responsive layouts, exhaustive accessibility and deployed application behavior.
 
