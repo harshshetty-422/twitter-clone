@@ -2,8 +2,8 @@ import type { RequestHandler } from "express";
 import { getFrontendOrigin } from "../config/cors.js";
 import { sendApiError } from "./errors.js";
 
-const methods = new Set(["GET", "PATCH", "OPTIONS"]);
-const headers = new Set(["authorization", "content-type"]);
+const methods = new Set(["GET", "PATCH", "POST", "DELETE", "OPTIONS"]);
+const headers = new Set(["authorization", "content-type", "idempotency-key"]);
 
 export const restrictedCors: RequestHandler = (request, response, next) => {
   response.vary("Origin");
@@ -20,8 +20,8 @@ export const restrictedCors: RequestHandler = (request, response, next) => {
     const method = request.get("access-control-request-method");
     const requested = (request.get("access-control-request-headers") ?? "").split(",").map((value) => value.trim().toLowerCase()).filter(Boolean);
     if (!method || !methods.has(method) || requested.some((value) => !headers.has(value))) { sendApiError(response, "FORBIDDEN"); return; }
-    response.set("Access-Control-Allow-Methods", "GET, PATCH, OPTIONS");
-    response.set("Access-Control-Allow-Headers", "Authorization, Content-Type");
+    response.set("Access-Control-Allow-Methods", "GET, PATCH, POST, DELETE, OPTIONS");
+    response.set("Access-Control-Allow-Headers", "Authorization, Content-Type, Idempotency-Key");
     response.status(204).end(); return;
   }
   next();

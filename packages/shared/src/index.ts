@@ -12,6 +12,13 @@ export type ApiError = {
 
 export type ApiPaginated<T> = ApiSuccess<{ items: T[]; nextCursor: string | null }>;
 
+export interface Post {
+  id: string;
+  content: string;
+  createdAt: string;
+  author: { id: string; username: string; displayName: string; avatarUrl: string | null };
+}
+
 export type ProfileResponse = {
   id: string;
   username: string;

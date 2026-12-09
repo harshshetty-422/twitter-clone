@@ -25,6 +25,10 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
+  --color-interaction-hover: var(--interaction-hover);
+  --color-interaction-active: var(--interaction-active);
+  --color-interaction-focus: var(--interaction-focus);
+  --color-destructive-hover: var(--destructive-hover);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -104,6 +108,10 @@
   --border: #eff3f4;
   --input: #536471;
   --ring: #1479b8;
+  --interaction-hover: #e7ecef;
+  --interaction-active: #d5dde1;
+  --interaction-focus: #536471;
+  --destructive-hover: #a81919;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -157,6 +165,10 @@
   --border: #38444d;
   --input: #6b7c89;
   --ring: #55b9f3;
+  --interaction-hover: #38444d;
+  --interaction-active: #4d5b65;
+  --interaction-focus: #aab8c2;
+  --destructive-hover: #ff7882;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

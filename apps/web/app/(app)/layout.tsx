@@ -6,6 +6,7 @@ import { getShellAccount } from "@/lib/auth/shell-account";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/shell/app-shell";
 import { QueryProvider } from "@/components/query-provider";
+import { ShellLoading } from "@/components/shell/loading";
 
 async function AuthorizedShell({ children }: { children: ReactNode }) {
   await connection();
@@ -21,5 +22,5 @@ async function AuthorizedShell({ children }: { children: ReactNode }) {
 }
 
 export default function AuthenticatedLayout({ children }: { children: ReactNode }) {
-  return <Suspense fallback={<main className="p-6"><p role="status">Checking your session...</p></main>}><AuthorizedShell>{children}</AuthorizedShell></Suspense>;
+  return <Suspense fallback={<ShellLoading />}><AuthorizedShell>{children}</AuthorizedShell></Suspense>;
 }

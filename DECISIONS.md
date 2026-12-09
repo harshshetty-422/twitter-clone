@@ -193,7 +193,7 @@ The following infrastructure assumptions require deployment testing:
 
 The following implementation decisions remain pending:
 
-- RLS and ownership for posts, likes, follows, replies and notifications, plus media authorization; profile-specific two-account Data API checks are user-reported as passed.
+- Remaining feature-specific RLS and ownership for likes, follows, replies and notifications, plus media authorization; profile and text-post checks are user-reported as passed within their documented scope.
 - Exact session-refresh timing, broader PKCE and valid-user backend authorization testing, and free SMTP.
 - Authorized Supabase account eligibility confirmation.
 - Media cleanup retry and secure live notification delivery mechanisms.
@@ -202,3 +202,21 @@ The following implementation decisions remain pending:
 - Implementation-level verification of responsive layouts, exhaustive accessibility and deployed application behavior.
 
 No stack change is approved unless explicitly requested and approved.
+
+### Step 6.5.17 — Application-wide visual direction
+
+The user approved high-fidelity classic Twitter-inspired presentation across the application, including shell, home, profiles, posts and authentication. Retain Geist, the established #1D9BF0 brand and light/dark background tokens, accessible interaction states and existing behavior. Do not fabricate trends, engagement or unfinished features. An empty responsive right rail reserves layout space without presenting nonexistent functionality.
+
+Interaction rules: neutral buttons, navigation and menu highlights use the shared `interaction-hover` and `interaction-active` tokens; outline borders remain neutral. `interaction-focus` provides a visible neutral keyboard focus ring. Primary and destructive controls use their dedicated blue and red hover tokens. Preserve brand-blue links and selection indicators; never remove keyboard focus globally. The composer retains its specialized subtle keyboard indicator.
+
+### Step 6.5.2 — Post creation idempotency
+
+Approved text limit is 280 Unicode code points. Add nullable `uuid idempotency_key` to `public.posts`, a unique index on `(user_id, idempotency_key)`, and a `CHECK (idempotency_key IS NOT NULL) NOT VALID` constraint. The column remains nullable for existing rows; the unvalidated check preserves them while rejecting keyless new writes. Existing post RLS and grants stay in force, with only `INSERT (idempotency_key)` added to the existing `user_id`/`content` grants. Existing table-wide authenticated SELECT means the key is visible through Supabase Data API; it is a non-secret request identifier, not an authorization credential.
+
+The API must require a UUID idempotency key and derive `user_id` only from the verified caller. Use the unique conflict target with do-nothing semantics, then look up the row by caller ID and key. Exact content match returns the existing post; same-key/different-content returns sanitized conflict. The unique index serializes concurrent same-user requests. Do not classify every SQLSTATE `23505` as an idempotent replay: verify the caller/key row, otherwise handle it as an unrelated failure. Identical content with different keys remains allowed.
+
+Known limits: direct authenticated Data API clients must provide some key because of the new check, but can intentionally use different keys for duplicate content. Deleting a post removes its key; replay after deletion can create another post. Existing null-key rows are not updated by the migration; a future update to one would fail the unvalidated check until its key is populated. No service-role access, security-definer function or table is approved. Migration-history reconciliation remains pending; never reapply the initial migration.
+
+Step 6.5 completion: the API, text composer and profile list use this decision with viewer-scoped session guards. Initial confirmed pre-write rejections unlock the draft; an ambiguous attempt and its subsequent retries retain their original in-memory key and content. Navigation or reload loses that key; offline-paused mutations currently display “Posting”. The user reports successful reconnection, creation API 9/9, retrieval/deletion API 14/14, frontend functionality 26/26, final UI 7/7, interaction styling 7/7 and test-data cleanup for both accounts. These reports are distinct from automated checks. Media and cleanup, full isolated pgTAP, migration-history reconciliation and deployment security remain outstanding. Step 6.6 follow/unfollow is next.
+
+Final handover automated verification: frontend Node 41/41 with the test-only resolver, mounted browser 20/20, Storybook 84/84 and backend 47/47; workspace lint, typecheck, API/web production builds, Storybook build and diff checks passed. Existing lint and Storybook warnings remain. The user additionally confirms deletion confirmation; no live acceptance was independently rerun in this documentation task.

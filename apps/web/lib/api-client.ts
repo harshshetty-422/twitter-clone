@@ -13,7 +13,7 @@ export class ApiClientError extends Error {
   }
 }
 
-type Options<TBody> = { method?: Method; body?: TBody; signal?: AbortSignal };
+type Options<TBody> = { method?: Method; body?: TBody; signal?: AbortSignal; idempotencyKey?: string; expectNoContent?: boolean };
 type SessionClient = Pick<ReturnType<typeof createClient>, "auth">;
 const knownCodes = new Set<string>(["INVALID_REQUEST", "VALIDATION_ERROR", "UNAUTHORIZED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "PAYLOAD_TOO_LARGE", "RATE_LIMITED", "INTERNAL_ERROR", "SERVICE_UNAVAILABLE"]);
 
@@ -68,7 +68,7 @@ export function createApiClient(expectedUserId: string, supabase?: SessionClient
       }
       let response: Response;
       try {
-        response = await fetch(url, { method: options.method ?? "GET", headers: { Authorization: `Bearer ${token}`, Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) }, body, signal: options.signal, redirect: "error", cache: "no-store", credentials: "omit" });
+        response = await fetch(url, { method: options.method ?? "GET", headers: { Authorization: `Bearer ${token}`, Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...(options.idempotencyKey ? { "Idempotency-Key": options.idempotencyKey } : {}) }, body, signal: options.signal, redirect: "error", cache: "no-store", credentials: "omit" });
       } catch {
         cancelled(options.signal);
         throw new ApiClientError("NETWORK_ERROR", null, "Unable to reach the API.");
@@ -76,6 +76,7 @@ export function createApiClient(expectedUserId: string, supabase?: SessionClient
       cancelled(options.signal);
       if (!isActive()) throw new ApiClientError("CANCELLED", null, "Request cancelled.");
       if (response.redirected || (response.status >= 300 && response.status < 400) || (response.url && new URL(response.url).origin !== apiOrigin())) throw new ApiClientError("INVALID_RESPONSE", response.status, "The API returned an invalid response.");
+      if (response.status === 204 && options.method === "DELETE" && options.expectNoContent && isData(undefined)) return undefined as T;
       let payload: unknown;
       try { payload = await response.json(); } catch {
         cancelled(options.signal);

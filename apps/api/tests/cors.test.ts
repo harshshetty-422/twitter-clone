@@ -23,8 +23,10 @@ test("restricted CORS validates origins and preflights without bypassing auth", 
   await t.test("allowed development origin and unauthenticated preflight", async () => {
     const response = await preflight("http://localhost:3000"); assert.equal(response.status, 204);
     assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3000");
-    assert.equal(response.headers.get("access-control-allow-methods"), "GET, PATCH, OPTIONS");
-    assert.equal(response.headers.get("access-control-allow-headers"), "Authorization, Content-Type");
+    assert.equal(response.headers.get("access-control-allow-methods"), "GET, PATCH, POST, DELETE, OPTIONS");
+    assert.equal(response.headers.get("access-control-allow-headers"), "Authorization, Content-Type, Idempotency-Key");
+    assert.equal((await preflight("http://localhost:3000", "POST", "Authorization, Content-Type, Idempotency-Key")).status, 204);
+    assert.equal((await preflight("http://localhost:3000", "DELETE", "Authorization")).status, 204);
     assert.equal(response.headers.get("access-control-allow-credentials"), null);
     for (const name of ["origin", "access-control-request-method", "access-control-request-headers"]) assert.ok(response.headers.get("vary")?.toLowerCase().includes(name));
   });
@@ -38,7 +40,7 @@ test("restricted CORS validates origins and preflights without bypassing auth", 
     for (const origin of ["https://evil.example", "http://localhost:3000.evil.example", "null"]) { const response = await preflight(origin); assert.equal(response.status, 403); assert.equal(response.headers.get("access-control-allow-origin"), null); }
   });
   await t.test("unsupported preflight methods and headers are rejected", async () => {
-    for (const response of [await preflight("http://localhost:3000", "POST"), await preflight("http://localhost:3000", "GET", "Authorization, X-Evil")]) { assert.equal(response.status, 403); assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3000"); }
+    for (const response of [await preflight("http://localhost:3000", "PUT"), await preflight("http://localhost:3000", "GET", "Authorization, X-Evil")]) { assert.equal(response.status, 403); assert.equal(response.headers.get("access-control-allow-origin"), "http://localhost:3000"); }
   });
   await t.test("production requires a valid explicit origin", async () => {
     process.env.NODE_ENV = "production";

@@ -17,7 +17,7 @@ async function OnboardingContent() {
 }
 export default function OnboardingPage() {
   return <main className="flex min-h-screen items-center justify-center bg-background px-page-gutter py-10 text-foreground">
-    <section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8" aria-labelledby="onboarding-title">
+    <section className="w-full max-w-md px-3 py-6 sm:px-8" aria-labelledby="onboarding-title">
       <h1 id="onboarding-title" className="text-3xl font-bold tracking-tight">Complete your profile</h1>
       <p className="mb-6 mt-2 text-sm text-muted-foreground">Choose how you appear to others.</p>
       <Suspense fallback={<p role="status">Checking your profile...</p>}><OnboardingContent /></Suspense>

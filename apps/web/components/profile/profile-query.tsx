@@ -7,6 +7,7 @@ import { fetchProfile } from "@/lib/profile";
 import { queryKeys } from "@/lib/query-keys";
 import { ProfileLoading, ProfileProblem, ProfileView } from "./profile-view";
 import { ProfileEditDialog } from "./profile-edit-dialog";
+import { ProfilePosts } from "@/components/posts/profile-posts";
 
 export function ProfileQuery({ viewerId, username }: { viewerId: string; username: string }) {
   const session = usePrivateSession();
@@ -26,6 +27,6 @@ export function ProfileQuery({ viewerId, username }: { viewerId: string; usernam
   const notFound = query.error instanceof ApiClientError && query.error.status === 404 && query.error.code === "NOT_FOUND";
   return <>
     <div>{query.isError && <ProfileProblem notFound={notFound} onRetry={() => { void query.refetch(); }} />}</div>
-    <ProfileView hidden={query.isError} profile={query.data} viewerId={viewerId} editControl={query.data.id === viewerId ? <ProfileEditDialog profile={query.data} /> : undefined} />
+    <ProfileView hidden={query.isError} profile={query.data} viewerId={viewerId} editControl={query.data.id === viewerId ? <ProfileEditDialog profile={query.data} /> : undefined} posts={<ProfilePosts viewerId={viewerId} profileId={query.data.id} username={query.data.username} />} />
   </>;
 }

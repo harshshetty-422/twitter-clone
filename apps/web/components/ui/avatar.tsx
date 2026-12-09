@@ -57,7 +57,7 @@ function AvatarView({
       data-size={size}
       data-slot="avatar"
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted font-medium text-muted-foreground select-none",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary font-medium text-foreground select-none",
         sizes[size],
         className,
       )}

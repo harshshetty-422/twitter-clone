@@ -15,7 +15,7 @@ async function ResetContent() {
   return <ResetPasswordForm />;
 }
 export default function ResetPasswordPage() {
-  return <main className="flex min-h-screen items-center justify-center bg-background px-page-gutter py-10 text-foreground"><section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8" aria-labelledby="reset-title">
+  return <main className="flex min-h-screen items-center justify-center bg-background px-page-gutter py-10 text-foreground"><section className="w-full max-w-md px-3 py-6 sm:px-8" aria-labelledby="reset-title">
     <h1 id="reset-title" className="text-3xl font-bold">Reset password</h1><p className="mb-6 mt-2 text-sm text-muted-foreground">Choose a new password.</p><Suspense fallback={<p role="status">Checking your session...</p>}><ResetContent /></Suspense>
   </section></main>;
 }

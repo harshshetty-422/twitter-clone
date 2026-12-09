@@ -11,8 +11,8 @@ async function ConfirmationStatus({ searchParams }: { searchParams: PageProps<"/
 export default function RegisterPage({ searchParams }: PageProps<"/register">) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-page-gutter py-10 text-foreground">
-      <section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8" aria-labelledby="register-title">
-        <p className="mb-5 text-2xl font-bold text-primary">●</p>
+      <section className="w-full max-w-md px-3 py-6 sm:px-8" aria-labelledby="register-title">
+        <p className="mb-7 text-2xl font-bold text-primary" aria-hidden="true">●</p>
         <h1 id="register-title" className="text-3xl font-bold tracking-tight">Create your account</h1>
         <p className="mb-6 mt-2 text-sm text-muted-foreground">Join the conversation. Confirm your email to get started.</p>
         <Suspense fallback={null}><ConfirmationStatus searchParams={searchParams} /></Suspense>

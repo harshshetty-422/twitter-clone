@@ -25,6 +25,12 @@ test("authenticated API client validates responses and confines credentials", as
     assert.equal(new Headers(lastInit?.headers).get("authorization"), "Bearer second.token.value");
     assert.equal(lastInit?.body, JSON.stringify({ content: "hello" }));
     assert.equal(new Headers(lastInit?.headers).get("content-type"), "application/json");
+    await client.request("/api/posts", isText, { method: "POST", body: { content: "hello" }, idempotencyKey: "key-123" });
+    assert.equal(new Headers(lastInit?.headers).get("idempotency-key"), "key-123");
+    globalThis.fetch = async () => new Response(null, { status: 204 });
+    assert.equal(await client.request("/api/posts/id", (value): value is undefined => value === undefined, { method: "DELETE", expectNoContent: true }), undefined);
+    await fails(client.request("/api/posts/id", isText, { method: "DELETE" }), "INVALID_RESPONSE", 204);
+    globalThis.fetch = async (url, init) => { calls++; lastUrl = String(url); lastInit = init; return Response.json({ data: "ok" }); };
     for (const method of ["GET", "POST", "PATCH", "PUT", "DELETE"] as const) { await client.request("/api/items", isText, { method }); assert.equal(lastInit?.method, method); }
     await client.request("/api/items", isText, { headers: { Authorization: "Bearer injected" } } as never);
     assert.equal(new Headers(lastInit?.headers).get("authorization"), "Bearer second.token.value");

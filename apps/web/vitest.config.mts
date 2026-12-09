@@ -32,7 +32,7 @@ export default defineConfig({
         resolve: { alias: { "@": dirname } },
         test: {
           name: "profile-integration",
-          include: ["tests/profile-dialog.browser.test.tsx"],
+          include: ["tests/profile-dialog.browser.test.tsx", "tests/posts.browser.test.tsx"],
           browser: { enabled: true, provider: playwright({}), headless: true, instances: [{ browser: "chromium" }] },
         },
       },
