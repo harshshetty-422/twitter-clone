@@ -12,8 +12,8 @@ test("shell profile derives identity from verified user and isolates concurrent 
   const a = client("a", { display_name: "Alex Rivera", username: "alex", avatar_url: null });
   const b = client("b", { display_name: "Sam Taylor", username: "sam", avatar_url: "https://example.test/avatar" });
   assert.deepEqual(await Promise.all([getShellAccount(a), getShellAccount(b)]), [
-    { displayName: "Alex Rivera", username: "alex", avatarUrl: null },
-    { displayName: "Sam Taylor", username: "sam", avatarUrl: "https://example.test/avatar" },
+    { id: "a", displayName: "Alex Rivera", username: "alex", avatarUrl: null },
+    { id: "b", displayName: "Sam Taylor", username: "sam", avatarUrl: "https://example.test/avatar" },
   ]);
   assert.deepEqual(observed, ["a", "b"]);
   assert.equal(await getShellAccount(client("a", null)), null);

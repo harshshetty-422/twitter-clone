@@ -1,1 +1,13 @@
-export {};
+export type ApiSuccess<T> = { data: T };
+
+export type ApiValidationIssue = { path: (string | number)[]; message: string };
+
+export type ApiErrorCode =
+  | "INVALID_REQUEST" | "VALIDATION_ERROR" | "UNAUTHORIZED" | "FORBIDDEN"
+  | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE";
+
+export type ApiError = {
+  error: { code: ApiErrorCode; message: string; details?: ApiValidationIssue[] };
+};
+
+export type ApiPaginated<T> = ApiSuccess<{ items: T[]; nextCursor: string | null }>;

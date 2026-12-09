@@ -26,10 +26,11 @@ test("onboarding authorization uses verified caller identity and caller-scoped R
     if (token === "Bearer missing.missing.missing") return Response.json([]);
     return Response.json([{ id: token === "Bearer bbb.bbb.bbb" ? "verified-b" : "verified-a" }]);
   };
-  const app = express(); app.use(baseApp);
+  const app = express();
   const auth = createAuthMiddleware({ getConfig: () => config, createClient: (settings, token) => createRequestSupabaseClient(settings, token, fetcher) });
   app.get("/test-protected", auth, requireOnboarding, (request, response) => response.json({ id: request.auth?.userId }));
   app.get("/test-guard-alone", requireOnboarding, (_request, response) => response.sendStatus(204));
+  app.use(baseApp);
   const server = createServer(app).listen(0, "127.0.0.1"); await once(server, "listening");
   const address = server.address(); assert.ok(address && typeof address !== "string"); const origin = `http://127.0.0.1:${address.port}`;
   t.after(async () => { server.close(); await once(server, "close"); });

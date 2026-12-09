@@ -89,6 +89,8 @@ The Phase 5 schema, hard-deletion approach and secure onboarding function are sp
 
 ## 7. API Architecture — REST
 
+**Step 6.3 foundation:** Use shared response contracts and the existing authenticated browser API client with identity-scoped TanStack Query keys and provider. Private mutation callbacks must use `sessionMutationOptions`, `sessionMutationCallbacks` and synchronous `effects.commit` after each async boundary. These conventions do not cancel submitted server operations or automatically guard arbitrary callbacks. Retry at most once for recognized 5xx API errors; do not retry ambiguous fetch failures because blocked redirects are indistinguishable from network failures. Live feature API and production CORS checks, plus feature mutation isolation tests, remain pending.
+
 **Chosen:** REST API.
 
 **Rejected:** GraphQL.

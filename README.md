@@ -10,7 +10,9 @@ The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Exp
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Step 6.2 authenticated application shell is complete. Step 6.3 — API and TanStack Query foundation is next. Phase 5 is conditionally accepted for core development, not production readiness.
+Current milestone: Step 6.3 API and TanStack Query foundation is complete within documented limits. Step 6.4 — User profiles is next. Phase 5 is conditionally accepted for core development, not production readiness.
+
+The foundation provides shared API contracts, sanitized backend errors, an authenticated frontend API client and identity-scoped QueryClient and keys. Private mutation callbacks require the session-aware wrappers and `effects.commit` described in ARCHITECTURE.md. The user confirms six browser checks covering logout and account switching, including cross-tab cases; these do not independently prove cache or mutation isolation. Final automated regression passed 31 frontend and 10 backend tests, lint, typecheck and both production builds. Live feature API requests, production CORS and feature-level mutation isolation tests remain pending.
 
 The user reports successful live authentication, independent logout isolation and overnight session persistence beyond the configured access-token lifetime; exact renewal timing was not inspected. Limited two-account checks verified profile visibility and own-post creation/deletion; the temporary RLS harness was removed. The user previously reported all 52 pgTAP assertions passed using simulated roles. Step 6.2 automated regression passed 20 frontend, 9 backend and 64 Storybook tests, lint, typecheck, both production builds and diff checks. The Avatar lint warning and Storybook module-directive/plugin-timing warnings remain.
 

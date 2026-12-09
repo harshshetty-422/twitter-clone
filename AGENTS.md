@@ -78,6 +78,8 @@ For every task:
 - Verify authentication and authorization on the backend.
 - Never expose privileged database credentials to the frontend.
 - Use schema-based validation on every API endpoint.
+- Use the existing authenticated API client and shared API contracts for protected feature requests; use query keys scoped to the verified user ID.
+- For private mutations use `sessionMutationOptions` and wrap per-call callbacks with `sessionMutationCallbacks`. Perform each side effect through synchronous `effects.commit`, including after every asynchronous operation; never rely on cache clearing to cancel a submitted backend operation.
 
 ## 7. Scope and Permissions
 - Do not modify unrelated files.

@@ -41,7 +41,6 @@ const fakeSupabaseFetch: typeof fetch = async (input, init) => {
 
 test("authentication middleware verifies identity and isolates requests", async (t) => {
   const app = express();
-  app.use(baseApp);
   const auth = createAuthMiddleware({
     getConfig: () => config,
     createClient: (settings, token) => createRequestSupabaseClient(settings, token, fakeSupabaseFetch),
@@ -53,6 +52,7 @@ test("authentication middleware verifies identity and isolates requests", async 
     response.json({ userId: request.auth.userId });
   });
   app.get("/bad-config", createAuthMiddleware({ getConfig: () => null, createClient: createRequestSupabaseClient }), (_request, response) => response.sendStatus(204));
+  app.use(baseApp);
 
   const server = createServer(app).listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -71,6 +71,7 @@ test("authentication middleware verifies identity and isolates requests", async 
     for (const header of [undefined, "Basic abc", "Bearer invalid", "Bearer a.b.c extra"]) {
       const response = await fetch(`${origin}/protected`, header ? { headers: { authorization: header } } : {});
       assert.equal(response.status, 401);
+      assert.deepEqual(await response.json(), { error: { code: "UNAUTHORIZED", message: "Authentication required" } });
     }
     assert.equal(observed.length, before);
   });
