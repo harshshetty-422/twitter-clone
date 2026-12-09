@@ -3,7 +3,7 @@
 ## 1. Current Status
 
 - Current phase: Phase 6 core application features; Phase 5 implementation is complete and conditionally accepted, with deployment and verification work outstanding.
-- Implementation status: Frontend and Express backend scaffolds, monorepo, design system and theme switching exist. The initial database migration was manually applied as user-reported; registration, login, logout and profile onboarding are implemented; remaining application features and integration verification are pending.
+- Implementation status: The authenticated application shell, frontend and Express scaffolds, design system and theme switching exist. The initial database migration was manually applied as user-reported; registration, login, logout and profile onboarding are implemented; core application features and deferred integration verification remain pending.
 - Deployment status: Public Storybook deployed (`https://twitter-clone-storybook.vercel.app`); main application frontend and backend deployment remain pending.
 - Development approach: Guided AI development
 
@@ -28,7 +28,8 @@
 - [x] Step 5.9 session management and protected routes: implementation complete within documented live verification limits.
 - [x] Step 5.10 final database and authentication review and regression: completed within documented limits; deferred live checks remain open.
 - [x] Step 5.11 Phase 5 documentation finalization.
-- [ ] Phase 6 core application features: next milestone.
+- [x] Step 6.2: Authenticated application shell and corrective account display completed and manually verified by the user.
+- [ ] Step 6.3: API and TanStack Query foundation — next milestone.
 - [x] Codex environment setup — complete.
 
 - [x] Select technology stack
@@ -226,11 +227,11 @@
 
 ## 6. Current Task
 
-Phase 5 implementation is complete and conditionally accepted for Phase 6 core development, not production readiness. The user reports live authentication, logout isolation, limited two-account RLS checks and overnight session persistence beyond the configured 3,600-second access-token lifetime; exact refresh timing was not inspected. The main application and backend are not yet deployed.
+Step 6.2 is complete: the authenticated shell provides responsive navigation, account details, theme switching and logout around the independently guarded homepage. The user confirms all seven corrective account-display manual checks passed. Phase 5 remains conditionally accepted for core development, not production readiness. The user reports live authentication, logout isolation, limited two-account RLS checks and overnight session persistence beyond the configured 3,600-second access-token lifetime; exact refresh timing was not inspected. The main application and backend are not yet deployed.
 
 ## 7. Next Action
 
-Plan Phase 6 core application features. Phase 5 verification remains conditional:
+Step 6.3 — API and TanStack Query foundation is next. Phase 5 verification remains conditional:
 
 - During relevant feature milestones: test live cross-user ownership rejection, likes, follows, replies, notification isolation and cleanup, media authorization and cleanup retries, resource authorization, and caller-scoped backend onboarding using disposable data.
 - During final authentication verification: exercise incomplete-profile and service-failure paths, live refresh timing, revocation and concurrent-session isolation, recovery-link reuse and cross-device recovery revocation. The missing subsequent recovery email may be rate-limited, but this is unconfirmed.
@@ -239,7 +240,7 @@ Plan Phase 6 core application features. Phase 5 verification remains conditional
 
 Security review found no confirmed Critical or High defect. Medium open risks: effective rate limits and production log redaction are unverified; approved recovery uses a verified session without strict one-time update authorization or atomic concurrency, and revoked access tokens can remain valid until expiry. Known warnings include Avatar's native image lint warning, Storybook module directives, plugin timings and large chunks, plus existing documented environment warnings.
 
-Latest regression: 19 frontend, 9 backend and 60 Storybook tests, lint, typecheck, application production build and Storybook build passed. Previously, the user reported all 52 pgTAP assertions passed with simulated roles and rollback. Temporary RLS harness removed; limited live two-account profile visibility and own-post creation/deletion were user-confirmed. Live checks and mocked evidence must not be conflated.
+Latest Step 6.2 regression: 20 frontend, 9 backend and 64 Storybook tests, lint, typecheck, application production build, Storybook build and diff checks passed. These automated results are separate from the seven user-confirmed corrective manual checks. Previously, the user reported all 52 pgTAP assertions passed with simulated roles and rollback. Temporary RLS harness removed; limited live two-account profile visibility and own-post creation/deletion were user-confirmed. Live checks and mocked evidence must not be conflated.
 
 ## 8. AI Handover Instructions
 
@@ -325,5 +326,7 @@ Before continuing development:
 - Step 5.10.4: Frontend tests 19/19, backend tests 9/9, Storybook tests 60/60, lint, typecheck, production application build and Storybook build passed. Windows sandbox subprocess creation failed with EPERM for the test runners; outside-sandbox retries passed. Lint retains the Avatar image warning; Storybook build reported module-level `use client` and plugin-timing warnings. The synthetic revoked-token test emitted expected SDK error messages. No database records or authentication settings were changed.
 
 - Step 5.11: Phase 5 implementation completed and conditionally accepted for core development, subject to the outstanding checks and pre-deployment requirements above. Security review found no confirmed Critical or High defect; medium deployment-control gaps and approved recovery trade-offs remain. Historical 52 pgTAP assertions were user-reported; latest regression passed 19 frontend, 9 backend and 60 Storybook tests, lint, typecheck and both production builds. User-confirmed live authentication, overnight behavioral evidence of renewal, limited two-account checks and removal of the temporary harness are recorded separately from mocked tests. Phase 6 core application features is next.
+
+- Step 6.2: Added the authenticated route-group shell, responsive navigation, theme and logout controls, and placeholder home with an independent server guard. The first shell omitted account information; the correction loads the verified caller's profile through the request-scoped client, displays name, handle and avatar or initials, and replaces the question-mark Profile icon. User reports all seven corrective manual checks passed. Automated regression passed 20 frontend, 9 backend and 64 Storybook tests, lint, typecheck, both production builds and diff checks. Existing Avatar and Storybook warnings remain. Account data stays request-scoped and outside shared cached content. Detailed code-learning walkthroughs remain required. Step 6.3 is next.
 
 Update this log after every verified development task. Never mark an unverified task as completed.
