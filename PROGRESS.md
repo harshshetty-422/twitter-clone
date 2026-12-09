@@ -2,7 +2,7 @@
 
 ## 1. Current Status
 
-- Current phase: Phase 5 database and authentication (Design System and Storybook milestone complete)
+- Current phase: Phase 6 core application features; Phase 5 implementation is complete and conditionally accepted, with deployment and verification work outstanding.
 - Implementation status: Frontend and Express backend scaffolds, monorepo, design system and theme switching exist. The initial database migration was manually applied as user-reported; registration, login, logout and profile onboarding are implemented; remaining application features and integration verification are pending.
 - Deployment status: Public Storybook deployed (`https://twitter-clone-storybook.vercel.app`); main application frontend and backend deployment remain pending.
 - Development approach: Guided AI development
@@ -20,13 +20,15 @@
 - [x] Step 5.7.3: Backend request-scoped Supabase clients and verified-token middleware implemented; real Auth and RLS integration tests remain pending.
 - [x] Step 5.7.4: Read-only live connectivity and anonymous-access verification completed; authenticated integration remains pending.
 - [x] Step 5.7: Frontend and backend integration complete within its approved scope; deferred authentication and authorization tests remain pending.
-- [x] Step 5.8 authentication foundation: web Zod 4.6.7 and response-aware cookie adapter implemented; Step 5.8 remains in progress.
+- [x] Step 5.8 authentication foundation: web Zod 4.6.7 and response-aware cookie adapter implemented; remaining authentication verification is deferred.
 - [x] Step 5.8.3: Email registration and PKCE confirmation implemented; the user reports live registration and confirmation succeeded with email verified and signed in.
 - [x] Email/password login, local logout and profile onboarding implemented; live flow, cookie cleanup and PostgreSQL profile persistence reported successful by the user.
 - [x] Step 5.8.7 Google OAuth complete: user-reported live verification passed; actual Google cancellation callbacks have automated coverage only.
 - [x] Step 5.8.8 password recovery implemented; user-reported live recovery passed, with link reuse and cross-device revocation deferred to final authentication verification.
 - [x] Step 5.9 session management and protected routes: implementation complete within documented live verification limits.
-- [ ] Step 5.10 final database and authentication verification: next milestone.
+- [x] Step 5.10 final database and authentication review and regression: completed within documented limits; deferred live checks remain open.
+- [x] Step 5.11 Phase 5 documentation finalization.
+- [ ] Phase 6 core application features: next milestone.
 - [x] Codex environment setup — complete.
 
 - [x] Select technology stack
@@ -196,7 +198,7 @@
 ## 5. Known Issues and Limitations
 
 - MVP requirements are documented in PROJECT_BRIEF.md and PROJECT.md.
-- The user reports live registration, PKCE email confirmation, login, logout, cookie cleanup and onboarding succeeded, with profile persistence in PostgreSQL. Real session refresh, two-account RLS and resource authorization remain pending. Anonymous table denial and invalid-token rejection were verified live; comprehensive security verification is not claimed.
+- The user reports live registration, PKCE email confirmation, login, logout, cookie cleanup and onboarding succeeded, with profile persistence in PostgreSQL. Two authenticated accounts also verified mutual profile visibility and own-post creation, ownership and deletion, with zero test fixtures remaining. Live ownership rejection and likes, follows, replies and notification checks are deferred to their feature milestones. Exact session-refresh timing and broader resource authorization remain pending. Anonymous table denial and invalid-token rejection were verified live; comprehensive security verification is not claimed.
 - Authorized Supabase account eligibility, free SMTP and session implementation details remain unverified or undecided. Valid-user token verification remains untested.
 - Registration requires `AUTH_SITE_URL` and a matching Supabase redirect allowlist entry. Default Supabase email is limited to project-team addresses and a low quota; broader delivery, account-enumeration resistance against the live provider, and two-account registration remain untested. Add deployment-level rate limiting and ensure confirmation URLs and request bodies are not logged before production.
 - Media authorization, cleanup retries and secure live notification delivery remain undecided. Integration and two-account/anonymous end-to-end tests are pending. Verify migration-history reconciliation before using a migration runner; SQL Editor execution is not recorded as a verified CLI migration.
@@ -205,7 +207,7 @@
 - Cloudinary quotas remain subject to deployment testing.
 - Application-level theme switching is complete; Storybook's independent preview-only selector remains unchanged.
 - Temporary homepage (`apps/web/app/page.tsx`) is server-guarded; the user reports seven successful protected-homepage checks. Live incomplete-profile and service-failure behavior remain unverified. It still uses starter-template colors to replace during application layout implementation.
-- Design System and Storybook milestone is complete (including Batches 1–3, application-level theme switching, Step 4.10 verification and Step 4.11 public Storybook deployment at `https://twitter-clone-storybook.vercel.app`); Phase 5 direction is approved, with implementation details and task-specific approval pending.
+- Design System and Storybook milestone is complete (including Batches 1–3, application-level theme switching, Step 4.10 verification and Step 4.11 public Storybook deployment at `https://twitter-clone-storybook.vercel.app`); Phase 5 implementation is conditionally accepted for core development; production requirements and live verification remain pending.
 - Public Storybook is deployed separately on Vercel Hobby free tier; main Twitter application and Express backend deployment have not started.
 - Automatic Storybook redeployment was verified as reported by the user.
 - External font request to `fonts.gstatic.com` observed on public Storybook.
@@ -224,13 +226,20 @@
 
 ## 6. Current Task
 
-Email authentication, Google OAuth, password recovery, onboarding and Step 5.9 session management and protected-route implementation are complete within documented verification limits. The user reports successful live tests, cookie cleanup, PostgreSQL profile persistence, seven protected-homepage checks and browser session persistence. Phase 5 remains in progress; the main application and backend are not yet deployed.
+Phase 5 implementation is complete and conditionally accepted for Phase 6 core development, not production readiness. The user reports live authentication, logout isolation, limited two-account RLS checks and overnight session persistence beyond the configured 3,600-second access-token lifetime; exact refresh timing was not inspected. The main application and backend are not yet deployed.
 
 ## 7. Next Action
 
-Step 5.10 final database and authentication verification is next. Live incomplete-profile, service-failure, backend onboarding, token renewal, revocation, concurrent-session isolation, recovery-link reuse, cross-device recovery revocation and broader two-account RLS/resource authorization remain pending. Production OAuth configuration, media security, cleanup retries, SMTP and live notification delivery also remain pending.
+Plan Phase 6 core application features. Phase 5 verification remains conditional:
 
-Latest regression: 19 frontend tests, 9 backend tests, lint, typecheck and diff checks passed; lint retains the existing Avatar warning. Token renewal, revocation, concurrent isolation, logout and unauthorized-access coverage is mocked except for the separately reported live checks.
+- During relevant feature milestones: test live cross-user ownership rejection, likes, follows, replies, notification isolation and cleanup, media authorization and cleanup retries, resource authorization, and caller-scoped backend onboarding using disposable data.
+- During final authentication verification: exercise incomplete-profile and service-failure paths, live refresh timing, revocation and concurrent-session isolation, recovery-link reuse and cross-device recovery revocation. The missing subsequent recovery email may be rate-limited, but this is unconfirmed.
+- Before public deployment: establish and verify effective rate limiting, HTTPS and restricted CORS, production OAuth and SMTP/free-tier behavior, hosting/proxy redaction of auth URLs and bodies, production session behavior and logging, secret handling, and migration-history reconciliation without reapplying the manually executed migration. Verify deployed RLS and remaining authorization checks.
+- When those features are introduced: clear private query caches and disconnect sockets at logout; verify recipient-specific live delivery and reconnection. No comprehensive security verification is claimed.
+
+Security review found no confirmed Critical or High defect. Medium open risks: effective rate limits and production log redaction are unverified; approved recovery uses a verified session without strict one-time update authorization or atomic concurrency, and revoked access tokens can remain valid until expiry. Known warnings include Avatar's native image lint warning, Storybook module directives, plugin timings and large chunks, plus existing documented environment warnings.
+
+Latest regression: 19 frontend, 9 backend and 60 Storybook tests, lint, typecheck, application production build and Storybook build passed. Previously, the user reported all 52 pgTAP assertions passed with simulated roles and rollback. Temporary RLS harness removed; limited live two-account profile visibility and own-post creation/deletion were user-confirmed. Live checks and mocked evidence must not be conflated.
 
 ## 8. AI Handover Instructions
 
@@ -304,5 +313,17 @@ Before continuing development:
 - Step 5.9.5: Synthetic SDK tests verified repeat requests with a valid session, expired-token refresh, browser and downstream cookie propagation, revoked refresh rejection, non-cacheable responses, Auth failure handling and isolation of concurrent users. Frontend tests 19/19, lint (existing Avatar warning), typecheck and production build passed; the focused test was rerun after adding repeat-request and browser-cookie assertions. An unauthenticated request to the existing local development server returned `no-store` without protected homepage content. The user reports successful browser session persistence across a homepage refresh; live token renewal, revocation and concurrent-user isolation remain unverified. No project session settings or implementation code were changed.
 
 - Step 5.9.6: Existing mock tests cover authentication failures, incomplete and unverified users, and service failure. Added a synthetic logout-to-homepage-guard check and missing-Origin rejection; logout cookie deletion and untrusted origins remain covered. Frontend tests 19/19, backend tests 9/9 and typecheck passed. Live incomplete-profile, service-failure, token-renewal and backend onboarding scenarios remain pending for Step 5.10.
+
+- Step 5.10.2B: The user reports the migration-history table is absent; reconcile migration history during deployment preparation and do not reapply the migration. Live two-account RLS and integrity checks have not run: no authenticated caller-scoped connection is available to this session, and browser access was unavailable. No fixtures were created and no database records were changed. The approved disposable-fixture test remains pending manual authentication of both existing accounts and cleanup verification.
+
+- Temporary RLS harness (incomplete, uncommitted): Added a development-only localhost-host-checked page behind the existing verified/onboarded server guard. It can inspect profile visibility and explicitly create or retry cleanup of uniquely marked owned posts, with a per-browser fixture manifest. It does not yet test likes, follows, replies or notifications; cross-user profile modification remains deferred. A follow insertion whose response is lost cannot be safely distinguished from a concurrent pre-existing relationship without additional coordination, so no follow mutation or automatic follow cleanup was added. Bind the development server to loopback; Host validation alone is not network isolation. Lint passed with the existing Avatar warning; typecheck passed. No database mutations were executed.
+
+- Step 5.10.2B finalized: The user confirmed live testing with both existing authenticated accounts: mutual profile visibility, own post creation, correct database ownership, own post deletion and zero remaining test fixtures. The temporary RLS verification directory was removed. Live ownership rejection and likes, follows, replies and notification checks were not verified and are deferred to their respective feature milestones. The earlier user-reported 52 pgTAP assertions used simulated database roles and remain separate evidence. Migration-history reconciliation remains a deployment preparation task; do not reapply the migration.
+
+- Step 5.10.3: The user confirmed independent-session logout isolation and overnight authenticated session persistence beyond the configured 3,600-second access-token lifetime, providing behavioral evidence of renewal; exact refresh timing was not inspected. Remaining live recovery, backend authorization and service-failure checks are deferred, not passed.
+
+- Step 5.10.4: Frontend tests 19/19, backend tests 9/9, Storybook tests 60/60, lint, typecheck, production application build and Storybook build passed. Windows sandbox subprocess creation failed with EPERM for the test runners; outside-sandbox retries passed. Lint retains the Avatar image warning; Storybook build reported module-level `use client` and plugin-timing warnings. The synthetic revoked-token test emitted expected SDK error messages. No database records or authentication settings were changed.
+
+- Step 5.11: Phase 5 implementation completed and conditionally accepted for core development, subject to the outstanding checks and pre-deployment requirements above. Security review found no confirmed Critical or High defect; medium deployment-control gaps and approved recovery trade-offs remain. Historical 52 pgTAP assertions were user-reported; latest regression passed 19 frontend, 9 backend and 60 Storybook tests, lint, typecheck and both production builds. User-confirmed live authentication, overnight behavioral evidence of renewal, limited two-account checks and removal of the temporary harness are recorded separately from mocked tests. Phase 6 core application features is next.
 
 Update this log after every verified development task. Never mark an unverified task as completed.
