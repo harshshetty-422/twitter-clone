@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isDefinitePostRejection, isPost, isPostPage, validPostContent } from "../lib/posts";
+import { isDefinitePostRejection, isFeedPage, isPost, isPostPage, validPostContent } from "../lib/posts";
 import { ApiClientError } from "../lib/api-client";
 
 test("post validation counts Unicode code points and rejects blank and malformed text", () => {
@@ -22,4 +22,7 @@ test("post and page response validation rejects malformed public data", () => {
   assert.equal(isPost({ ...post, createdAt: "bad" }), false);
   assert.equal(isPostPage({ items: [post], nextCursor: null }), true);
   assert.equal(isPostPage({ items: [post], nextCursor: 42 }), false);
+  assert.equal(isFeedPage({ items: [post], nextCursor: "opaque+/=" }), true);
+  assert.equal(isFeedPage({ items: Array(21).fill(post), nextCursor: null }), false);
+  assert.equal(isFeedPage({ items: [{ ...post, author: {} }], nextCursor: null }), false);
 });

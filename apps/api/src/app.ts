@@ -3,6 +3,7 @@ import { handleApiError, sendApiError } from "./middleware/errors.js";
 import { createProfilesRouter } from "./routes/profiles.js";
 import { restrictedCors } from "./middleware/cors.js";
 import { createPostsRouter } from "./routes/posts.js";
+import { createFeedRouter } from "./routes/feed.js";
 
 export const app = express();
 
@@ -15,6 +16,7 @@ app.get("/health", (_request: Request, response: Response) => {
 
 app.use("/api/profiles", createProfilesRouter());
 app.use("/api/posts", createPostsRouter());
+app.use("/api/feed", createFeedRouter());
 
 app.use((_request, response) => { sendApiError(response, "NOT_FOUND"); });
 app.use(handleApiError);

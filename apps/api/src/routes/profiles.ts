@@ -5,25 +5,16 @@ import type { ApiError, ApiSuccess, ApiPaginated, Post, ProfileResponse, SocialL
 import { requireAuth } from "../middleware/auth.js";
 import { requireOnboarding } from "../middleware/onboarding.js";
 import { sendApiError } from "../middleware/errors.js";
+import { cursorSchema, decodeCursor } from "../lib/cursor.js";
 
 // Matches onboarding's exact lowercase ASCII username rule.
 const usernameSchema = z.string().regex(/^[a-z0-9_]{3,15}$(?![\s\S])/);
 const profileSchema = z.object({ id: z.string().uuid(), username: usernameSchema, display_name: z.string(), bio: z.string().nullable(), avatar_url: z.string().nullable() });
-const cursorSchema = z.object({ createdAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/).refine((v) => Number.isFinite(Date.parse(v))), id: z.string().uuid() }).strict();
 const postRowSchema = z.object({ id: z.string().uuid(), content: z.string(), created_at: cursorSchema.shape.createdAt });
 const socialProfileSchema = z.object({ id: z.string().uuid(), username: usernameSchema, display_name: z.string(), avatar_url: z.string().nullable() });
 const followRowSchema = z.object({ follower_id: z.string().uuid(), following_id: z.string().uuid(), created_at: cursorSchema.shape.createdAt });
 const followPairSchema = z.object({ follower_id: z.string().uuid(), following_id: z.string().uuid() });
 const pageSize = 20;
-function decodeCursor(value: unknown) {
-  if (typeof value !== "string" || value.length > 512 || !/^[A-Za-z0-9_-]+$/.test(value)) return null;
-  try {
-    const decoded = Buffer.from(value, "base64url");
-    if (decoded.toString("base64url") !== value) return null;
-    const parsed = cursorSchema.safeParse(JSON.parse(decoded.toString("utf8")));
-    return parsed.success ? parsed.data : null;
-  } catch { return null; }
-}
 const whitespaceOnly = /^[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*$/u;
 const validText = (value: string, max: number) => {
   const points = Array.from(value);

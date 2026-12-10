@@ -59,7 +59,7 @@ function CacheHarness({ initial }: { initial: boolean }) {
   const cache = useQueryClient(); const session = usePrivateSession();
   const initialProfile = { ...profile, isFollowing: initial, followerCount: initial ? 1 : 0 };
   const query = useQuery({ queryKey: queryKeys.profile(viewer, "alex"), queryFn: async () => initialProfile, enabled: false, initialData: initialProfile });
-  useEffect(() => { captured = cache; cache.setQueryData(queryKeys.profile(viewer, "viewer"), { ...profile, id: viewer, username: "viewer", followerCount: 0, followingCount: initial ? 1 : 0, isFollowing: false }); cache.setQueryData(queryKeys.followers(viewer, target), { pages: [{ items: [{ id: target, username: "alex", displayName: "Alex", avatarUrl: null, isFollowing: initial, followsYou: true }], nextCursor: null }], pageParams: [null] }); }, [cache, initial]);
+  useEffect(() => { captured = cache; cache.setQueryData(queryKeys.profile(viewer, "viewer"), { ...profile, id: viewer, username: "viewer", followerCount: 0, followingCount: initial ? 1 : 0, isFollowing: false }); cache.setQueryData(queryKeys.followers(viewer, target), { pages: [{ items: [{ id: target, username: "alex", displayName: "Alex", avatarUrl: null, isFollowing: initial, followsYou: true }], nextCursor: null }], pageParams: [null] }); cache.setQueryData(queryKeys.feed(viewer), { pages: [{ items: [], nextCursor: null }], pageParams: [null] }); }, [cache, initial]);
   return <><button onClick={() => session?.deactivate()}>Deactivate</button><FollowButton viewerId={viewer} targetId={target} username="alex" isFollowing={query.data.isFollowing} /></>;
 }
 async function showCacheHarness(initial: boolean) { await act(async () => { root.render(<QueryProvider key={`cache-${initial}`} userId={viewer}><CacheHarness initial={initial} /></QueryProvider>); }); }
@@ -75,9 +75,16 @@ test.each([false, true])("optimistic change rolls back and reconciles authoritat
   expect(captured.getQueryData<{ followingCount: number }>(queryKeys.profile(viewer, "viewer"))?.followingCount).toBe(initial ? 0 : 1);
   await act(async () => { reject(new Error("ambiguous network")); });
   await vi.waitFor(() => expect(mocks.profile).toHaveBeenCalledOnce());
+  await vi.waitFor(() => expect(captured.getQueryState(queryKeys.feed(viewer))?.isInvalidated).toBe(true));
   await vi.waitFor(() => expect(captured.getQueryData<{ isFollowing: boolean }>(queryKeys.profile(viewer, "alex"))?.isFollowing).toBe(!initial));
   expect(captured.getQueryData<{ followingCount: number }>(queryKeys.profile(viewer, "viewer"))?.followingCount).toBe(initial ? 0 : 1);
   expect(captured.getQueryData<{ pages: { items: { isFollowing: boolean }[] }[] }>(queryKeys.followers(viewer, target))?.pages[0]?.items[0]?.isFollowing).toBe(!initial);
+});
+test.each([false, true])("confirmed follow change invalidates the viewer feed, initially following=%s", async (initial) => {
+  mocks.change.mockResolvedValue({ ...profile, isFollowing: !initial });
+  await showCacheHarness(initial); await startChange(initial);
+  await vi.waitFor(() => expect(captured.getQueryState(queryKeys.feed(viewer))?.isInvalidated).toBe(true));
+  expect(captured.getQueryData(queryKeys.feed(viewer))).toEqual({ pages: [{ items: [], nextCursor: null }], pageParams: [null] });
 });
 test("failed authoritative refresh rolls back and locks the control", async () => {
   mocks.change.mockRejectedValue(new Error("network")); mocks.profile.mockRejectedValue(new Error("offline"));
@@ -104,7 +111,10 @@ test("late reconciliation cannot update the next account cache", async () => {
   function Next() { const client = useQueryClient(); useEffect(() => { nextCache = client; }, [client]); return <p>New account</p>; }
   await act(async () => { root.render(<QueryProvider key="new" userId={nextViewer}><Next /></QueryProvider>); });
   const marker = { ...profile, displayName: "New account data" }; nextCache.setQueryData(queryKeys.profile(nextViewer, "alex"), marker);
+  const feedMarker = { pages: [{ items: [], nextCursor: null }], pageParams: [null] }; nextCache.setQueryData(queryKeys.feed(nextViewer), feedMarker);
   await act(async () => { resolve(profile); });
   expect(nextCache.getQueryData(queryKeys.profile(nextViewer, "alex"))).toEqual(marker);
   expect(nextCache.getQueryData(queryKeys.profile(viewer, "alex"))).toBeUndefined();
+  expect(nextCache.getQueryData(queryKeys.feed(nextViewer))).toEqual(feedMarker);
+  expect(nextCache.getQueryState(queryKeys.feed(nextViewer))?.isInvalidated).toBe(false);
 });

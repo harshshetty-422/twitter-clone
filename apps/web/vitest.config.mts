@@ -32,7 +32,7 @@ export default defineConfig({
         resolve: { alias: { "@": dirname, "next/link": path.join(dirname, "tests/link-mock.tsx") } },
         test: {
           name: "profile-integration",
-          include: ["tests/profile-dialog.browser.test.tsx", "tests/posts.browser.test.tsx", "tests/social.browser.test.tsx", "tests/mobile-drawer.browser.test.tsx"],
+          include: ["tests/profile-dialog.browser.test.tsx", "tests/posts.browser.test.tsx", "tests/social.browser.test.tsx", "tests/mobile-drawer.browser.test.tsx", "tests/home-feed.browser.test.tsx"],
           browser: { enabled: true, provider: playwright({}), headless: true, instances: [{ browser: "chromium" }] },
         },
       },

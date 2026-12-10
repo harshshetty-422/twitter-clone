@@ -2,8 +2,20 @@
 
 ## 1. Current Status
 
+- Phase 6.7 Home Feed complete within documented limits. The user confirms all five final cache-synchronization checks passed: immediate posting, deletion from Home and Profile, follow/unfollow reconciliation, interrupted follow recovery, and pending-mutation account isolation. These manual results were not independently rerun here. Final backend tests passed 52/52 and the workspace production build passed; previous unchanged-code frontend mounted tests 25/25, cache tests 2/2, typecheck and lint are retained. Initial sandboxed backend tests failed to spawn, and the sandboxed web build could not fetch Google Fonts; approved outside-sandbox reruns passed. Step 6.8 Likes is next. Live multi-page HTTP pagination, production-scale performance, migration-history reconciliation, physical-device checks and two existing frontend lint warnings remain deferred. No public-deployment acceptance is implied.
+
+- Step 6.7.4 accepted: the user reports manual verification passed 34/34. Earlier mock-backed mounted Chromium tests passed 3/3, focused Node tests passed 3/3, and typecheck, lint and diff checks passed; the user-reported live/manual results were not independently rerun here. The feed uses viewer-scoped queries, opaque cursors, deduplication, IntersectionObserver and an accessible fallback with loading and error states.
+- Step 6.7.5 cache synchronization accepted after the user-reported five manual checks above: confirmed post creation and deletion update the viewer feed while preserving cursor/page metadata; follow/unfollow and ambiguous outcomes invalidate authoritative feed state. Stale in-flight feed reads are cancelled, and mutations remain session guarded. Focused mounted Chromium tests passed 25/25 and Node cache tests 2/2; workspace typecheck and lint passed with two existing web warnings. Earlier TypeScript compatibility and test typing failures were corrected before the passing runs.
+
+- Step 6.7.3 cursor correction: shared cursor validation now checks Gregorian calendar dates, clock fields and offset ranges without converting timestamps or losing microseconds. Mock-backed endpoint regressions for feed, profile posts and both social lists passed in the 51-test backend run; the additional cursor boundary test passed separately. Workspace typecheck and lint passed with the two existing web warnings. Initial sandboxed tests failed to spawn subprocesses; outside-sandbox runs passed. The manual procedure is `supabase/FEED_LIVE_API_CHECK.md`; the assistant did not execute live requests.
+
+- Step 6.7.2 accepted: the user reports isolated security, behavioral, cursor and performance checks passed with fixture cleanup; main database preflight passed, the feed migration was manually applied, and its security, permissions and index were checked. These database results were not independently rerun by the assistant. Migration-history reconciliation remains outstanding; do not reapply previous migrations.
+- Step 6.7.3 complete: authenticated, onboarded `GET /api/feed` uses the caller-scoped RPC, shared Post envelope and strict 20-item timestamp/ID cursors. Backend mock-based tests passed 51/51 plus a separate cursor boundary test 1/1; workspace typecheck and lint passed with two existing frontend warnings. The user confirms live API checks 16/16, account identity and verified email, own/followed/unrelated/unfollowed behavior, response contract and private no-store headers. The user reports zero temporary posts, follow relationships and follow notifications after cleanup, and restoration of the original follow relationship. Live results were not independently rerun. Live multi-page HTTP pagination, migration-history reconciliation and production-scale performance testing remain pending.
+
+- Earlier Step 6.7.2 draft status is superseded by the user-reported acceptance above. See `supabase/FEED_VERIFICATION.md`.
+
 - Current phase: Phase 6 core application features; Phase 5 implementation is complete and conditionally accepted, with deployment and verification work outstanding.
-- Implementation status: Steps 6.5 Text Posts and 6.6 Follow/unfollow are complete within documented limits; Step 6.7 Home Feed is next. Both existing migrations were manually applied, and six idempotency metadata and six targeted behavioral checks passed, as user-reported. The full pgTAP suite remains deferred. This checkpoint is not deployment acceptance.
+- Implementation status: Steps 6.5, 6.6 and Phase 6.7 Home Feed are complete within documented limits; Step 6.8 Likes is next. The full pgTAP suite remains deferred. This checkpoint is not deployment acceptance.
 - Deployment status: Public Storybook deployed (`https://twitter-clone-storybook.vercel.app`); main application frontend and backend deployment remain pending.
 - Development approach: Guided AI development
 
@@ -43,7 +55,11 @@
 - [x] Step 6.5.14: Frontend text posts implemented; manual frontend functionality and UI acceptance passed as user-reported.
 - [x] Step 6.5: Text Posts complete within documented limitations.
 - [x] Step 6.6: Follow/unfollow and social lists — accepted for the MVP development milestone.
-- [ ] Step 6.7: Home Feed — next milestone; not yet implemented.
+- [x] Step 6.7.3: Backend Home Feed API — complete within documented verification limits.
+- [x] Step 6.7.4: Frontend Home Feed — accepted after user-reported 34/34 manual verification.
+- [x] Step 6.7.5: Home Feed cache synchronization — accepted after user-reported manual verification.
+- [x] Step 6.7: Home Feed — complete within documented limits.
+- [ ] Step 6.8: Likes — next.
 - [x] Codex environment setup — complete.
 
 - [x] Select technology stack
@@ -241,7 +257,7 @@
 
 ## 6. Current Task
 
-Step 6.6 is complete and accepted for the MVP development milestone. Step 6.7 Home Feed is the next task, subject to its own approval. The entries below preserve the sequence of verification checkpoints; earlier pending statements describe their status at that time and are superseded by the later user-reported Test D and automated Test E results.
+Step 6.6 is complete and accepted for the MVP development milestone. Step 6.7 is in progress as described in Current Status. The entries below preserve the sequence of verification checkpoints; earlier pending statements describe their status at that time and are superseded by later results.
 
 Manual Test D may have left a temporary follow relationship and test post. Their exact identities and current state were not inspected in this handover; the user should remove only the identified test relationship and the post authored for this test, then verify cleanup. Earlier cleanup reports describe earlier checkpoints, not the present database state.
 
@@ -267,7 +283,7 @@ Step 6.5 text posts are complete for continued development, not public deploymen
 
 ## 7. Next Action
 
-Next: plan Step 6.7 Home Feed; do not implement it without approval. The 70-assertion pgTAP suite remains deferred to an isolated disposable database: its fixed fixtures and broad queries are unsafe for the populated project. Migration-history reconciliation remains outstanding; do not reapply the initial migration. Deferred security and verification work remains:
+Next: Step 6.8 Likes, subject to its approved scope. Live multi-page HTTP pagination and production-scale performance testing remain pending. The 70-assertion pgTAP suite remains deferred to an isolated disposable database: its fixed fixtures and broad queries are unsafe for the populated project. Migration-history reconciliation remains outstanding; do not reapply the initial migration. Deferred security and verification work remains:
 
 - Verify live multi-page social-list pagination with suitable disposable data, and physical-device keyboard and safe-area behavior. Drafts and idempotency keys remain in memory and are lost on reload or shell destruction. Existing Avatar/navigation lint warnings and Storybook warnings remain.
 - During relevant feature milestones: test live ownership and authorization for remaining features including likes, replies and notifications, plus media authorization and cleanup retries, resource authorization, and caller-scoped backend onboarding using disposable data. Profile and follow-specific two-account checks are user-reported as passed within their documented scope.

@@ -4,15 +4,71 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-const mock = vi.hoisted(() => ({ create: vi.fn(), active: true }));
+const mock = vi.hoisted(() => ({ create: vi.fn(), remove: vi.fn(), active: true }));
 vi.mock("@/components/query-provider", () => ({ usePrivateSession: () => ({ userId: "11111111-1111-4111-8111-111111111111", isActive: () => mock.active, api: {} }) }));
-vi.mock("@/lib/posts", async (original) => ({ ...(await original<typeof import("../lib/posts")>()), createPost: mock.create }));
+vi.mock("@/lib/posts", async (original) => ({ ...(await original<typeof import("../lib/posts")>()), createPost: mock.create, deletePost: mock.remove }));
 import { PostComposer, PostComposerProvider } from "../components/posts/post-composer";
 import { ComposeTrigger } from "../components/posts/compose-trigger";
+import { PostCard } from "../components/posts/post-card";
 import { ApiClientError } from "../lib/api-client";
+import { queryKeys } from "../lib/query-keys";
+const confirmedPost = { id: "22222222-2222-4222-8222-222222222222", content: "hello", createdAt: "2026-01-01T00:00:00Z", author: { id: "11111111-1111-4111-8111-111111111111", username: "alice", displayName: "Alice", avatarUrl: null } };
+
+test("confirmed creation updates only the viewer feed and preserves pagination", async () => {
+  mock.active = true; mock.create.mockReset(); mock.create.mockResolvedValue(confirmedPost);
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host); const client = new QueryClient();
+  const viewer = confirmedPost.author.id; const older = { ...confirmedPost, id: "33333333-3333-4333-8333-333333333333", createdAt: "2025-01-01T00:00:00Z" }; const initial = { pages: [{ items: [older], nextCursor: "opaque" }], pageParams: [null] };
+  client.setQueryData(queryKeys.feed(viewer), initial); client.setQueryData(queryKeys.feed("another"), initial);
+  try {
+    await act(async () => root.render(<QueryClientProvider client={client}><PostComposer /></QueryClientProvider>));
+    await userEvent.fill(host.querySelector("textarea")!, "hello"); await userEvent.click(host.querySelector('button[type="submit"]')!);
+    await vi.waitFor(() => expect(client.getQueryData<{ pages: { items: typeof confirmedPost[]; nextCursor: string }[] }>(queryKeys.feed(viewer))?.pages[0]?.items).toEqual([confirmedPost, older]));
+    expect(client.getQueryData(queryKeys.feed("another"))).toEqual(initial);
+    expect(client.getQueryData<{ pageParams: unknown[] }>(queryKeys.feed(viewer))?.pageParams).toEqual([null]);
+    expect(client.getQueryState(queryKeys.feed(viewer))?.isInvalidated).toBe(true);
+  } finally { await act(async () => root.unmount()); client.clear(); host.remove(); }
+});
+
+test("successful deletion removes a post from every feed page and invalidates profile and feed", async () => {
+  mock.active = true; mock.remove.mockReset(); mock.remove.mockResolvedValue(undefined);
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host); const client = new QueryClient(); const viewer = confirmedPost.author.id;
+  client.setQueryData(queryKeys.feed(viewer), { pages: [{ items: [confirmedPost], nextCursor: "opaque" }, { items: [confirmedPost], nextCursor: null }], pageParams: [null, "opaque"] });
+  try {
+    await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={confirmedPost} viewerId={viewer} /></QueryClientProvider>));
+    await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Post actions"]')!);
+    await userEvent.click(Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find((item) => item.textContent?.includes("Delete post"))!);
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    await userEvent.click(Array.from(dialog.querySelectorAll("button")).find((item) => item.textContent === "Delete post")!);
+    await vi.waitFor(() => expect(client.getQueryData<{ pages: { items: unknown[] }[] }>(queryKeys.feed(viewer))?.pages.map((page) => page.items.length)).toEqual([0, 0]));
+    expect(client.getQueryData<{ pageParams: unknown[] }>(queryKeys.feed(viewer))?.pageParams).toEqual([null, "opaque"]);
+    expect(client.getQueryState(queryKeys.feed(viewer))?.isInvalidated).toBe(true);
+  } finally { await act(async () => root.unmount()); client.clear(); host.remove(); }
+});
+
+test("failed and late deletion never modify feed cache", async () => {
+  for (const late of [false, true]) {
+    mock.active = true; mock.remove.mockReset();
+    let finish!: () => void;
+    if (late) mock.remove.mockReturnValue(new Promise<void>((resolve) => { finish = resolve; }));
+    else mock.remove.mockRejectedValue(new Error("network"));
+    const host = document.createElement("div"); document.body.append(host); const root = createRoot(host); const client = new QueryClient(); const viewer = confirmedPost.author.id;
+    const initial = { pages: [{ items: [confirmedPost], nextCursor: null }], pageParams: [null] }; client.setQueryData(queryKeys.feed(viewer), initial);
+    try {
+      await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={confirmedPost} viewerId={viewer} /></QueryClientProvider>));
+      await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Post actions"]')!);
+      await userEvent.click(Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find((item) => item.textContent?.includes("Delete post"))!);
+      const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+      await userEvent.click(Array.from(dialog.querySelectorAll("button")).find((item) => item.textContent === "Delete post")!);
+      if (late) { await vi.waitFor(() => expect(mock.remove).toHaveBeenCalledOnce()); mock.active = false; await act(async () => { finish(); }); }
+      else await vi.waitFor(() => expect(dialog.textContent).toContain("Could not confirm deletion"));
+      expect(client.getQueryData(queryKeys.feed(viewer))).toEqual(initial);
+      expect(client.getQueryState(queryKeys.feed(viewer))?.isInvalidated).toBe(false);
+    } finally { await act(async () => root.unmount()); client.clear(); host.remove(); mock.active = true; }
+  }
+});
 
 test("shared composer keeps a draft, confirms discard and closes after success", async () => {
-  mock.active = true; mock.create.mockReset(); mock.create.mockResolvedValue({});
+  mock.active = true; mock.create.mockReset(); mock.create.mockResolvedValue(confirmedPost);
   const host = document.createElement("div"); document.body.append(host); const root = createRoot(host);
   try {
     await act(async () => root.render(<QueryClientProvider client={new QueryClient()}><PostComposerProvider><PostComposer /><ComposeTrigger placement="mobile" /></PostComposerProvider></QueryClientProvider>));
@@ -34,7 +90,7 @@ test("shared composer keeps a draft, confirms discard and closes after success",
 });
 
 test("dialog retry preserves an uncertain submission across both entry points", async () => {
-  mock.active = true; mock.create.mockReset(); mock.create.mockRejectedValueOnce(new Error("network")).mockResolvedValueOnce({});
+  mock.active = true; mock.create.mockReset(); mock.create.mockRejectedValueOnce(new Error("network")).mockResolvedValueOnce(confirmedPost);
   const host = document.createElement("div"); document.body.append(host); const root = createRoot(host);
   try {
     await act(async () => root.render(<QueryClientProvider client={new QueryClient()}><PostComposerProvider><PostComposer /><ComposeTrigger placement="mobile" /></PostComposerProvider></QueryClientProvider>));
@@ -52,7 +108,7 @@ test("dialog retry preserves an uncertain submission across both entry points", 
 });
 
 test("definite initial rejection unlocks the original draft for editing", async () => {
-  mock.active = true; mock.create.mockReset(); mock.create.mockRejectedValueOnce(new ApiClientError("VALIDATION_ERROR", 400, "safe")).mockResolvedValueOnce({});
+  mock.active = true; mock.create.mockReset(); mock.create.mockRejectedValueOnce(new ApiClientError("VALIDATION_ERROR", 400, "safe")).mockResolvedValueOnce(confirmedPost);
   const host = document.createElement("div"); document.body.append(host); const root = createRoot(host);
   try {
     await act(async () => root.render(<QueryClientProvider client={new QueryClient()}><PostComposer /></QueryClientProvider>));
@@ -69,7 +125,7 @@ test("definite initial rejection unlocks the original draft for editing", async 
 });
 
 test("composer retries an ambiguous submission with the original content and key", async () => {
-  mock.active = true; mock.create.mockReset(); mock.create.mockRejectedValueOnce(new Error("network")).mockResolvedValueOnce({});
+  mock.active = true; mock.create.mockReset(); mock.create.mockRejectedValueOnce(new Error("network")).mockResolvedValueOnce(confirmedPost);
   const host = document.createElement("div"); document.body.append(host); const root = createRoot(host);
   try {
     await act(async () => root.render(<QueryClientProvider client={new QueryClient()}><PostComposer /></QueryClientProvider>));
@@ -85,7 +141,7 @@ test("composer retries an ambiguous submission with the original content and key
 });
 
 test("a rejection after an ambiguous attempt keeps the original key locked", async () => {
-  mock.active = true; mock.create.mockReset(); mock.create.mockRejectedValueOnce(new ApiClientError("NETWORK_ERROR", null, "safe")).mockRejectedValueOnce(new ApiClientError("UNAUTHORIZED", 401, "safe")).mockResolvedValueOnce({});
+  mock.active = true; mock.create.mockReset(); mock.create.mockRejectedValueOnce(new ApiClientError("NETWORK_ERROR", null, "safe")).mockRejectedValueOnce(new ApiClientError("UNAUTHORIZED", 401, "safe")).mockResolvedValueOnce(confirmedPost);
   const host = document.createElement("div"); document.body.append(host); const root = createRoot(host);
   try {
     await act(async () => root.render(<QueryClientProvider client={new QueryClient()}><PostComposer /></QueryClientProvider>));

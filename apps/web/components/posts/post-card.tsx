@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { deletePost } from "@/lib/posts";
 import { queryKeys } from "@/lib/query-keys";
 import { sessionMutationCallbacks, sessionMutationOptions } from "@/lib/session-mutation";
+import { reconcileFeed, removeFeedPost } from "@/lib/feed-cache";
 
 function RelativeTime({ value }: { value: string }) {
   const [now, setNow] = useState<number | null>(null);
@@ -32,7 +33,7 @@ export function PostCard({ post, viewerId }: { post: Post; viewerId: string }) {
     if (!session || !session.isActive() || busy.current) return;
     busy.current = true; setError(false);
     mutation.mutate(post.id, sessionMutationCallbacks<undefined, Error, string, unknown>(lease, {
-      onSuccess: (effects) => { effects.commit(() => { busy.current = false; setOpen(false); void cache.invalidateQueries({ queryKey: queryKeys.posts(viewerId, post.author.id) }); return undefined; }); },
+      onSuccess: (effects) => { effects.commit(() => { busy.current = false; setOpen(false); void cache.cancelQueries({ queryKey: queryKeys.feed(viewerId), exact: true }); removeFeedPost(cache, viewerId, post.id); reconcileFeed(cache, viewerId); void cache.invalidateQueries({ queryKey: queryKeys.posts(viewerId, post.author.id) }); return undefined; }); },
       onError: (effects) => { effects.commit(() => { busy.current = false; setError(true); return undefined; }); },
     }));
   }

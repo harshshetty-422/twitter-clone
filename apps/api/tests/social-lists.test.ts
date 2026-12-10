@@ -65,6 +65,11 @@ test("social lists use stable directional pagination and viewer-relative relatio
     mode = "empty"; assert.deepEqual((await (await call(`/api/profiles/owner/${direction}`)).json()).data, { items: [], nextCursor: null });
   }
   for (const path of ["/api/profiles/Bad!/followers", "/api/profiles/owner/following?cursor=invalid", "/api/profiles/owner/followers?cursor=a&cursor=b", "/api/profiles/owner/followers?limit=20"]) assert.equal((await call(path)).status, 400);
+  for (const direction of ["followers", "following"]) for (const invalid of ["2025-02-29T12:00:00Z", "2026-04-31T12:00:00Z", "2026-01-01T00:00:00+16:00"]) {
+    const cursor = Buffer.from(JSON.stringify({ createdAt: invalid, id: ids[0] })).toString("base64url");
+    const response = await call(`/api/profiles/owner/${direction}?cursor=${cursor}`);
+    assert.equal(response.status, 400); assert.deepEqual(await response.json(), { error: { code: "INVALID_REQUEST", message: "Invalid request" } });
+  }
   assert.equal((await call("/api/profiles/owner/followers", false)).status, 401);
   mode = "onboarding"; assert.equal((await call("/api/profiles/owner/followers")).status, 403);
   mode = "missing"; assert.equal((await call("/api/profiles/owner/followers")).status, 404);

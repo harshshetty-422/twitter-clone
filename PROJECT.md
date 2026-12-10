@@ -85,9 +85,11 @@ Follow guided AI development:
 
 Plan → Build → Test → Understand → Document → Commit
 
+Use one consolidated implementation and verification cycle per feature, prioritizing mandatory MVP completion and deployment. Defer non-blocking refinements without reducing required features or security. Preserve technical decisions and implementation rationale in project documentation. Detailed codebase learning and mentor preparation follow development and deployment.
+
 ChatGPT acts as architect, planner, mentor and reviewer; Codex is the primary implementation assistant, GitHub Copilot the secondary assistant and Google Antigravity the backup. Use these within the zero-additional-expenditure constraint.
 
-Phase 5 decisions expand the planned MVP: verified email/password authentication, Google OAuth and shared profile onboarding; profile and social lists; accessible post image handling and post details; and persistent, filterable notifications. Authentication, profile retrieval/editing, Step 6.5 text posts and Step 6.6 follow/unfollow with social lists are complete within documented verification limits. Step 6.7 Home Feed is next. Avatar management, post images, feed, likes, replies and notifications remain required. This checkpoint is not public-deployment acceptance. See ARCHITECTURE.md for security boundaries and DECISIONS.md for outstanding details. The MVP exclusions above remain in effect.
+Phase 5 decisions expand the planned MVP: verified email/password authentication, Google OAuth and shared profile onboarding; profile and social lists; accessible post image handling and post details; and persistent, filterable notifications. Authentication, profile retrieval/editing, Step 6.5 text posts, Step 6.6 follow/unfollow and Phase 6.7 Home Feed are complete within documented verification limits. Step 6.8 Likes is next. Avatar management, post images, likes, replies and notifications remain required. This checkpoint is not public-deployment acceptance. See ARCHITECTURE.md for security boundaries and DECISIONS.md for outstanding details. The MVP exclusions above remain in effect.
 
 Implement one approved feature at a time. Research and compare the five major choices before feature coding. Deploy during week one and repeatedly thereafter.
 

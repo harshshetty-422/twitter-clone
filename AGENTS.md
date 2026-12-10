@@ -50,6 +50,8 @@ Do not introduce unapproved dependencies, frameworks, architectural changes or p
 ## 4. Development Workflow
 Follow Plan → Build → Test → Understand → Document → Commit; commit only with explicit approval.
 
+Use one consolidated implementation and verification cycle per feature. Prioritize mandatory MVP completion and deployment, deferring non-blocking refinements while preserving security, verification and approved technical decisions. Record implementation rationale for handover. Conduct detailed codebase learning and mentor preparation after development and deployment; concise explanations remain part of each handover.
+
 For every task:
 1. Read the project context.
 2. Inspect relevant files.
@@ -99,7 +101,7 @@ For every task:
 - Verify responsive mobile and desktop behavior, keyboard operation and visible focus states.
 
 ## 9. Learning Requirements
-After each implementation, explain:
+After each implementation, provide a concise handover covering the changed files, purpose, integration and important decisions. Defer detailed codebase walkthroughs and mentor preparation until after development and deployment. When a detailed explanation is requested, cover:
 - Which files were created or modified.
 - What each file does.
 - How the implementation works.

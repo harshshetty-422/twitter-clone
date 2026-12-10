@@ -11,6 +11,7 @@ import { sessionMutationCallbacks, sessionMutationOptions } from "@/lib/session-
 import type { Post } from "@twitter-clone/shared";
 import { useShellAccount } from "@/components/shell/account-context";
 import { Avatar } from "@/components/ui/avatar";
+import { insertConfirmedFeedPost, reconcileFeed } from "@/lib/feed-cache";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 type Submission = { content: string; key: string };
@@ -28,7 +29,7 @@ function useComposerState() {
     const submission = attempt ?? { content, key: crypto.randomUUID() };
     busy.current = true; setAttempt(submission); setFailed(false); setMessage("");
     mutation.mutate(submission, sessionMutationCallbacks<Post, Error, Submission, unknown>(lease, {
-      onSuccess: (effects) => { effects.commit(() => { busy.current = false; uncertain.current = false; setContent(""); setAttempt(null); setFailed(false); setMessage("Your post was published."); setOpen(false); setConfirmDiscard(false); void cache.invalidateQueries({ queryKey: queryKeys.posts(session.userId, session.userId) }); return undefined; }); },
+      onSuccess: (effects, post) => { effects.commit(() => { busy.current = false; uncertain.current = false; setContent(""); setAttempt(null); setFailed(false); setMessage("Your post was published."); setOpen(false); setConfirmDiscard(false); void cache.cancelQueries({ queryKey: queryKeys.feed(session.userId), exact: true }); insertConfirmedFeedPost(cache, session.userId, post); reconcileFeed(cache, session.userId); void cache.invalidateQueries({ queryKey: queryKeys.posts(session.userId, session.userId) }); return undefined; }); },
       onError: (effects, error) => { effects.commit(() => { busy.current = false; if (!uncertain.current && isDefinitePostRejection(error)) { setAttempt(null); setFailed(true); setMessage("Your post was not submitted. Your draft is available to edit; check your session or the post and try again."); } else { uncertain.current = true; setFailed(true); setMessage("The result is uncertain. Retry this same post to avoid a duplicate. Before leaving or reloading, check your profile; this retry key will be lost."); } return undefined; }); },
     }));
   }

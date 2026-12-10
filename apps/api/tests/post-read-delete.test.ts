@@ -49,6 +49,11 @@ test("profile post pagination and owner deletion", async (t) => {
   mode = "onboarding"; assert.equal((await call("/api/profiles/alice/posts")).status, 403); assert.equal((await call(`/api/posts/${id}`, "DELETE")).status, 403);
   mode = "page";
   for (const path of ["/api/profiles/Bad!/posts", "/api/profiles/alice/posts?cursor=invalid", "/api/profiles/alice/posts?cursor=a&cursor=b", "/api/profiles/alice/posts?limit=999"]) assert.equal((await call(path)).status, 400);
+  for (const time of ["2025-02-29T12:00:00Z", "2026-04-31T12:00:00Z", "2026-01-01T00:00:00+16:00"]) {
+    const cursor = Buffer.from(JSON.stringify({ createdAt: time, id })).toString("base64url");
+    const response = await call(`/api/profiles/alice/posts?cursor=${cursor}`);
+    assert.equal(response.status, 400); assert.deepEqual(await response.json(), { error: { code: "INVALID_REQUEST", message: "Invalid request" } });
+  }
   assert.equal((await call("/api/posts/not-a-uuid", "DELETE")).status, 400);
   const first = await call("/api/profiles/alice/posts"); assert.equal(first.status, 200);
   const firstBody = await first.json(); assert.equal(firstBody.data.items.length, 20);

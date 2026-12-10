@@ -9,6 +9,8 @@ import { setFollowing } from "@/lib/social";
 import { fetchProfile } from "@/lib/profile";
 import { reconcileFollowCaches, updateFollowCaches } from "@/lib/social-cache";
 import { sessionMutationOptions } from "@/lib/session-mutation";
+import { reconcileFeed } from "@/lib/feed-cache";
+import { queryKeys } from "@/lib/query-keys";
 
 // Serialize follow mutations within a session to prevent overlapping rollbacks.
 const busySessions = new WeakSet<object>();
@@ -28,7 +30,7 @@ export function FollowButton({ viewerId, targetId, username, isFollowing }: { vi
   }, {
     onMutate: (effects, desired) => {
       let applied = false;
-      effects.commit(() => { for (const type of ["profile", "followers", "following"]) void cache.cancelQueries({ queryKey: ["user", viewerId, type] }); updateFollowCaches(cache, viewerId, targetId, desired); applied = true; return undefined; });
+      effects.commit(() => { for (const type of ["profile", "followers", "following"]) void cache.cancelQueries({ queryKey: ["user", viewerId, type] }); void cache.cancelQueries({ queryKey: queryKeys.feed(viewerId), exact: true }); updateFollowCaches(cache, viewerId, targetId, desired); applied = true; return undefined; });
       return { applied };
     },
     onSuccess: (effects, updated) => { effects.commit(() => { cache.setQueryData(["user", viewerId, "profile", updated.username], updated); setOpen(false); setError(false); return undefined; }); },
@@ -41,7 +43,7 @@ export function FollowButton({ viewerId, targetId, username, isFollowing }: { vi
         effects.commit(() => { if (actual.isFollowing === desired) updateFollowCaches(cache, viewerId, targetId, desired); cache.setQueryData(["user", viewerId, "profile", actual.username], actual); setUncertain(false); return undefined; });
       } catch { /* Keep the control locked until the page is reloaded. */ }
     },
-    onSettled: (effects) => { effects.commit(() => { if (session) busySessions.delete(session); reconcileFollowCaches(cache, viewerId); return undefined; }); },
+    onSettled: (effects) => { effects.commit(() => { if (session) busySessions.delete(session); reconcileFollowCaches(cache, viewerId); reconcileFeed(cache, viewerId); return undefined; }); },
   }));
   function submit(desired: boolean) {
     if (!session || !session.isActive()) return;
