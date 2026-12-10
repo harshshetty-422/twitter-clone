@@ -10,7 +10,7 @@ The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Exp
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Step 6.9 — Replies is complete for MVP development within documented limits; Step 6.10 — Core Integration is next. This is not public-deployment acceptance.
+Current milestone: Step 6.10 — Core Integration and Phase 6 are complete for MVP development within documented limits. The user confirms all five final integration acceptance checks passed. Media management is next. This is not public-deployment acceptance. Automated regression passed 255/255 across backend, frontend Node, mounted Chromium and Storybook; typecheck, lint, production build and diff checks passed. These checks were not rerun during this documentation update.
 
 The user reports the Replies migration was applied to test and main, isolated rollback verification passed and all five live acceptance checks passed. Main preflight output was not explicitly supplied. Actual concurrent database transactions and live multi-page reply pagination remain unverified; notification integrity was checked in isolation, while timing-dependent recovery and account isolation were simulated. Durable idempotency and migration-history reconciliation remain deferred. See PROGRESS.md.
 

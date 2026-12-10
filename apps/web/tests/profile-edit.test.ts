@@ -54,6 +54,27 @@ test("profile update replaces old key, populates new key and refreshes shell", (
   assert.deepEqual(calls, ["/profile/new_name", "refresh"]); cache.clear();
 });
 
+test("profile updates reconcile author references across viewer-scoped content without changing other accounts", () => {
+  const viewer = "11111111-1111-4111-8111-111111111111", other = "22222222-2222-4222-8222-222222222222";
+  const original = { id: viewer, username: "alex", displayName: "Alex", bio: null, avatarUrl: null, followerCount: 0, followingCount: 0, isFollowing: false };
+  const updated = { ...original, username: "renamed", displayName: "New Name" };
+  const post = { id: "post", content: "hello", createdAt: "2026-01-01T00:00:00Z", likeCount: 1, isLiked: true, replyCount: 1, author: { id: viewer, username: "alex", displayName: "Alex", avatarUrl: null } };
+  const cache = createQueryClient(); const page = { pages: [{ items: [post], nextCursor: "cursor" }], pageParams: [null] };
+  cache.setQueryData(queryKeys.feed(viewer), page); cache.setQueryData(queryKeys.posts(viewer, viewer), page); cache.setQueryData(queryKeys.post(viewer, post.id), post);
+  cache.setQueryData(queryKeys.replies(viewer, post.id), { pages: [{ items: [{ id: "reply", author: post.author }], nextCursor: null }], pageParams: [null] });
+  cache.setQueryData(queryKeys.followers(viewer, other), { pages: [{ items: [{ ...post.author, isFollowing: false, followsYou: true }], nextCursor: null }], pageParams: [null] });
+  cache.setQueryData(queryKeys.feed(other), page);
+  applyProfileUpdate(cache, { replace: () => {}, refresh: () => {} }, original, updated);
+  const feed = cache.getQueryData<typeof page>(queryKeys.feed(viewer))!;
+  assert.equal(feed.pages[0]!.items[0]!.author.username, "renamed"); assert.equal(feed.pages[0]!.items[0]!.isLiked, true);
+  assert.equal(feed.pages[0]!.nextCursor, "cursor"); assert.deepEqual(feed.pageParams, [null]);
+  assert.equal(cache.getQueryData<typeof post>(queryKeys.post(viewer, post.id))!.author.displayName, "New Name");
+  assert.equal(cache.getQueryData<typeof page>(queryKeys.feed(other))!.pages[0]!.items[0]!.author.username, "alex");
+  assert.equal(cache.getQueryData<{ pages: { items: { author: { username: string } }[] }[] }>(queryKeys.replies(viewer, post.id))!.pages[0]!.items[0]!.author.username, "renamed");
+  assert.equal(cache.getQueryData<{ pages: { items: { username: string }[] }[] }>(queryKeys.followers(viewer, other))!.pages[0]!.items[0]!.username, "renamed");
+  cache.clear();
+});
+
 test("profile mutation ignores completion after logout or account switch", async () => {
   for (const nextUser of [null, "user-b"]) {
     const profile = { id: "11111111-1111-4111-8111-111111111111", username: "alex", displayName: "Alex", bio: null, avatarUrl: null, followerCount: 0, followingCount: 0, isFollowing: false };

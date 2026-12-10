@@ -1,5 +1,7 @@
 # Technical Decision Log
 
+Phase 6 and Step 6.10 Core Integration are complete for MVP development within documented limits. The user confirms five final manual acceptance checks passed; automated regression passed 255/255. Media management is the next development milestone. This does not constitute deployment acceptance; existing deferred security and verification requirements remain in effect.
+
 Step 6.9 is complete for MVP development within documented limits: reuse reply RLS, the chronological index and notification trigger. A security-invoker RPC batches exact reply counts, and a caller-owned unique key follows existing post idempotency. The user reports migration application to test and main, isolated rollback verification and five live acceptance checks passed; main preflight output was not explicitly supplied. Actual concurrent database transactions and live multi-page pagination remain unverified; notification integrity was checked in isolation, and timing-dependent recovery and account isolation were simulated. The user accepts that replay after deletion can recreate either a post or a reply; durable idempotency is deferred. Migration history remains unreconciled. See PROGRESS.md.
 
 ## 1. Database — Supabase PostgreSQL
