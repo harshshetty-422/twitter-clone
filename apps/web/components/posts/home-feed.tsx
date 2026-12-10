@@ -1,21 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { usePrivateSession } from "@/components/query-provider";
 import { Button } from "@/components/ui/button";
 import { fetchFeed } from "@/lib/posts";
 import { queryKeys } from "@/lib/query-keys";
+import { postFocusRefetch } from "@/lib/like-cache";
 import { PostCard } from "./post-card";
 import { PostsLoading } from "./post-skeleton";
 
 export function HomeFeed() {
   const session = usePrivateSession();
+  const cache = useQueryClient();
   const viewerId = session?.userId ?? "";
   const enabled = !!session && session.isActive();
   const sentinel = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
   const query = useInfiniteQuery({ queryKey: queryKeys.feed(viewerId), enabled,
+    refetchOnWindowFocus: () => postFocusRefetch(cache, viewerId),
     initialPageParam: null as string | null,
     queryFn: ({ pageParam, signal }) => {
       if (!session || session.userId !== viewerId || !session.isActive()) throw new Error("Session unavailable");

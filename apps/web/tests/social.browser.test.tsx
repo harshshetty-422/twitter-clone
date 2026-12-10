@@ -4,15 +4,17 @@ import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-quer
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-const mocks = vi.hoisted(() => ({ change: vi.fn(), page: vi.fn(), profile: vi.fn() }));
+const mocks = vi.hoisted(() => ({ change: vi.fn(), page: vi.fn(), profile: vi.fn(), like: vi.fn(), likeState: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({ auth: { onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }) } }) }));
 vi.mock("@/lib/social", async (original) => ({ ...(await original<typeof import("../lib/social")>()), setFollowing: mocks.change, fetchSocialPage: mocks.page }));
 vi.mock("@/lib/profile", async (original) => ({ ...(await original<typeof import("../lib/profile")>()), fetchProfile: mocks.profile }));
+vi.mock("@/lib/posts", async (original) => ({ ...(await original<typeof import("../lib/posts")>()), setLike: mocks.like, fetchLikeState: mocks.likeState }));
 import { QueryProvider, usePrivateSession } from "../components/query-provider";
 import { FollowButton } from "../components/profile/follow-button";
 import { SocialList } from "../components/profile/social-list";
 import { queryKeys } from "../lib/query-keys";
+import { PostCard } from "../components/posts/post-card";
 
 const viewer = "11111111-1111-4111-8111-111111111111";
 const target = "22222222-2222-4222-8222-222222222222";
@@ -117,4 +119,24 @@ test("late reconciliation cannot update the next account cache", async () => {
   expect(nextCache.getQueryData(queryKeys.profile(viewer, "alex"))).toBeUndefined();
   expect(nextCache.getQueryData(queryKeys.feed(nextViewer))).toEqual(feedMarker);
   expect(nextCache.getQueryState(queryKeys.feed(nextViewer))?.isInvalidated).toBe(false);
+});
+
+test.each(["logout", "switch"])("pending like cannot alter a later session after %s", async (transition) => {
+  let resolve!: (value: { likeCount: number; isLiked: boolean }) => void;
+  mocks.like.mockReset(); mocks.like.mockReturnValue(new Promise((done) => { resolve = done; }));
+  const post = { id: target, content: "fixture", createdAt: "2026-01-01T00:00:00Z", likeCount: 0, isLiked: false, author: { id: target, username: "alex", displayName: "Alex", avatarUrl: null } };
+  const feed = { pages: [{ items: [post], nextCursor: null }], pageParams: [null] };
+  function LikeHarness() { const cache = useQueryClient(); const session = usePrivateSession(); useEffect(() => { captured = cache; cache.setQueryData(queryKeys.feed(viewer), feed); }, [cache]); return <><button onClick={() => session?.deactivate()}>End session</button><PostCard post={post} viewerId={viewer} /></>; }
+  await act(async () => root.render(<QueryProvider key="like" userId={viewer}><LikeHarness /></QueryProvider>));
+  await userEvent.click(button("Like post")); await vi.waitFor(() => expect(mocks.like).toHaveBeenCalledOnce());
+  await act(async () => { button("End session").click(); });
+  let nextCache: QueryClient | undefined; const nextViewer = "33333333-3333-4333-8333-333333333333";
+  function Next() { const client = useQueryClient(); useEffect(() => { nextCache = client; }, [client]); return <p>Next session</p>; }
+  if (transition === "switch") {
+    await act(async () => root.render(<QueryProvider key="next" userId={nextViewer}><Next /></QueryProvider>));
+    nextCache!.setQueryData(queryKeys.feed(nextViewer), feed);
+  }
+  await act(async () => { resolve({ likeCount: 50, isLiked: true }); });
+  expect(captured.getQueryData(queryKeys.feed(viewer))).toBeUndefined();
+  if (nextCache) { expect(nextCache.getQueryData(queryKeys.feed(nextViewer))).toEqual(feed); expect(nextCache.getQueryState(queryKeys.feed(nextViewer))?.isInvalidated).toBe(false); }
 });

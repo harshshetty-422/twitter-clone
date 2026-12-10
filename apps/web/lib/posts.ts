@@ -1,10 +1,11 @@
 import { z } from "zod";
-import type { ApiPaginated, Post } from "@twitter-clone/shared";
+import type { ApiPaginated, LikeState, Post } from "@twitter-clone/shared";
 import type { createApiClient } from "@/lib/api-client";
 import { ApiClientError } from "@/lib/api-client";
 
 const authorSchema = z.object({ id: z.string().uuid(), username: z.string().regex(/^[a-z0-9_]{3,15}$/), displayName: z.string().min(1), avatarUrl: z.string().url().refine((v) => /^https?:/i.test(v)).nullable() }).strict();
-const postSchema = z.object({ id: z.string().uuid(), content: z.string(), createdAt: z.string().refine((v) => Number.isFinite(Date.parse(v))), author: authorSchema }).strict();
+const postSchema = z.object({ id: z.string().uuid(), content: z.string(), createdAt: z.string().refine((v) => Number.isFinite(Date.parse(v))), likeCount: z.number().int().nonnegative().safe(), isLiked: z.boolean(), author: authorSchema }).strict();
+const likeSchema = z.object({ likeCount: z.number().int().nonnegative().safe(), isLiked: z.boolean() }).strict();
 const pageSchema = z.object({ items: z.array(postSchema), nextCursor: z.string().min(1).max(512).nullable() }).strict();
 const feedPageSchema = pageSchema.extend({ items: z.array(postSchema).max(20) });
 type Page = ApiPaginated<Post>["data"];
@@ -22,6 +23,12 @@ export function isDefinitePostRejection(error: unknown): boolean {
     (error.status === 413 && error.code === "PAYLOAD_TOO_LARGE");
 }
 type Api = ReturnType<typeof createApiClient>;
+export function fetchLikeState(api: Api, id: string) {
+  return api.request(`/api/posts/${encodeURIComponent(id)}/like`, (v): v is LikeState => likeSchema.safeParse(v).success);
+}
+export function setLike(api: Api, id: string, liked: boolean) {
+  return api.request(`/api/posts/${encodeURIComponent(id)}/like`, (v): v is LikeState => likeSchema.safeParse(v).success, { method: liked ? "PUT" : "DELETE" });
+}
 export function fetchFeed(api: Api, cursor: string | null, signal: AbortSignal) {
   return api.request(`/api/feed${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`, isFeedPage, { signal });
 }

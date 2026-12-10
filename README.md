@@ -10,7 +10,9 @@ The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Exp
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Phase 6.7 — Home Feed is complete within documented limits; Step 6.8 — Likes is next. This is acceptance for continued development, not public deployment.
+Current milestone: Step 6.8 — Likes is complete for MVP development within documented limits; Step 6.9 — Replies is next. This is not public-deployment acceptance.
+
+The user confirms the Likes migration was applied to test and main, isolated SQL verification passed with rollback, main preflight passed 5/5, and manual Likes acceptance passed including cross-tab synchronization, counts and keyboard accessibility. Automated mutation regression passed 33/33. Live interrupted-mutation and pending-account-switch scenarios and duplicate-notification verification remain pending, as does migration-history reconciliation. The final PostCard visual refinements have automated coverage but await separate manual acceptance. Profile pinning is deferred for separate planning. See PROGRESS.md for provenance and remaining limitations.
 
 Home shows chronological own and followed posts with cursor-based infinite scrolling, a Load more fallback, and session-scoped cache reconciliation after posting, deletion and follow changes. The user reports 34/34 frontend checks and five final cache checks passed. Backend regression passed 52/52, the production build passed, and the previously recorded mounted tests passed 25/25 and cache tests 2/2. User-reported live results were not independently rerun here.
 

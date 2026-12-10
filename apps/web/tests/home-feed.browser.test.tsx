@@ -1,21 +1,48 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-const mock = vi.hoisted(() => ({ fetch: vi.fn(), userId: "11111111-1111-4111-8111-111111111111", active: true, observer: null as IntersectionObserverCallback | null }));
+const mock = vi.hoisted(() => ({ fetch: vi.fn(), profileFetch: vi.fn(), userId: "11111111-1111-4111-8111-111111111111", active: true, observer: null as IntersectionObserverCallback | null }));
 vi.mock("@/components/query-provider", () => ({ usePrivateSession: () => ({ userId: mock.userId, isActive: () => mock.active, api: {} }) }));
-vi.mock("@/lib/posts", async (original) => ({ ...(await original<typeof import("../lib/posts")>()), fetchFeed: mock.fetch }));
-vi.mock("@/components/posts/post-card", () => ({ PostCard: ({ post }: { post: { content: string } }) => <article>{post.content}</article> }));
+vi.mock("@/lib/posts", async (original) => ({ ...(await original<typeof import("../lib/posts")>()), fetchFeed: mock.fetch, fetchPosts: mock.profileFetch }));
+vi.mock("@/components/posts/post-card", () => ({ PostCard: ({ post }: { post: { content: string; likeCount?: number; isLiked?: boolean } }) => <article>{post.content}{post.likeCount !== undefined && <span>{` ${post.likeCount} ${post.isLiked ? "liked" : "unliked"}`}</span>}</article> }));
 import { HomeFeed } from "../components/posts/home-feed";
+import { ProfilePosts } from "../components/posts/profile-posts";
+import { likeMutationKey } from "../lib/like-cache";
 
 const post = (id: string) => ({ id, content: id, createdAt: "2026-01-01T00:00:00Z", author: { id: mock.userId, username: "alice", displayName: "Alice", avatarUrl: null } });
 class Observer {
   constructor(callback: IntersectionObserverCallback) { mock.observer = callback; }
   observe() {} disconnect() {} unobserve() {} takeRecords() { return []; }
 }
-afterEach(() => { vi.unstubAllGlobals(); mock.fetch.mockReset(); mock.active = true; mock.userId = "11111111-1111-4111-8111-111111111111"; mock.observer = null; });
+afterEach(() => { focusManager.setFocused(undefined); vi.unstubAllGlobals(); mock.fetch.mockReset(); mock.profileFetch.mockReset(); mock.active = true; mock.userId = "11111111-1111-4111-8111-111111111111"; mock.observer = null; });
+
+test("returning to the tab refetches fresh Home and Profile posts but waits for a pending like", async () => {
+  vi.stubGlobal("IntersectionObserver", undefined);
+  let remote = "before";
+  mock.fetch.mockImplementation(async () => ({ items: [{ ...post(remote), likeCount: remote === "before" ? 0 : 3, isLiked: remote !== "before" }], nextCursor: null }));
+  mock.profileFetch.mockImplementation(async () => ({ items: [{ ...post(remote), likeCount: remote === "before" ? 0 : 3, isLiked: remote !== "before" }], nextCursor: null }));
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host);
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } });
+  try {
+    await act(async () => root.render(<QueryClientProvider client={client}><HomeFeed /><ProfilePosts viewerId={mock.userId} profileId={mock.userId} username="alice" /></QueryClientProvider>));
+    await vi.waitFor(() => expect(host.querySelectorAll("article")).toHaveLength(2));
+    remote = "changed in another tab";
+    await act(async () => { focusManager.setFocused(false); focusManager.setFocused(true); });
+    await vi.waitFor(() => expect(host.textContent?.match(/changed in another tab/g)).toHaveLength(2));
+    expect(host.textContent?.match(/3 liked/g)).toHaveLength(2);
+    const calls = [mock.fetch.mock.calls.length, mock.profileFetch.mock.calls.length];
+    let resolve!: () => void;
+    const mutation = client.getMutationCache().build(client, { mutationKey: likeMutationKey(mock.userId), mutationFn: () => new Promise<void>((done) => { resolve = done; }) });
+    const pending = mutation.execute(undefined);
+    await vi.waitFor(() => expect(client.isMutating({ mutationKey: likeMutationKey(mock.userId) })).toBe(1));
+    await act(async () => { focusManager.setFocused(false); focusManager.setFocused(true); });
+    expect([mock.fetch.mock.calls.length, mock.profileFetch.mock.calls.length]).toEqual(calls);
+    await act(async () => { resolve(); await pending; });
+  } finally { await act(async () => root.unmount()); client.clear(); host.remove(); }
+});
 
 test("pagination retains ordered unique posts, prevents overlap, and retries a failed page", async () => {
   vi.stubGlobal("IntersectionObserver", Observer);

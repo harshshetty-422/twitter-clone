@@ -6,6 +6,7 @@ import { requireAuth } from "../middleware/auth.js";
 import { requireOnboarding } from "../middleware/onboarding.js";
 import { sendApiError } from "../middleware/errors.js";
 import { cursorSchema, decodeCursor } from "../lib/cursor.js";
+import { getLikeSummaries } from "../lib/likes.js";
 
 // Matches onboarding's exact lowercase ASCII username rule.
 const usernameSchema = z.string().regex(/^[a-z0-9_]{3,15}$(?![\s\S])/);
@@ -150,7 +151,9 @@ export function createProfilesRouter(auth: RequestHandler = requireAuth) {
     if (result.error || !rows.success || rows.data.length > pageSize + 1) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
     const page = rows.data.slice(0, pageSize);
     const last = page[page.length - 1];
-    const body: ApiPaginated<Post> = { data: { items: page.map((post) => ({ id: post.id, content: post.content, createdAt: post.created_at,
+    const likes = await getLikeSummaries(supabase, page.map((post) => post.id));
+    if (!likes) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
+    const body: ApiPaginated<Post> = { data: { items: page.map((post) => ({ id: post.id, content: post.content, createdAt: post.created_at, ...likes.get(post.id)!,
       author: { id: author.data.id, username: author.data.username, displayName: author.data.display_name, avatarUrl: author.data.avatar_url } })),
       nextCursor: rows.data.length > pageSize && last ? Buffer.from(JSON.stringify({ createdAt: last.created_at, id: last.id })).toString("base64url") : null } };
     response.json(body);

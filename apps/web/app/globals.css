@@ -6,6 +6,7 @@
 
 @theme inline {
   --color-brand: var(--brand);
+  --color-like: var(--like);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -83,6 +84,7 @@
 
 :root {
   --brand: #1d9bf0;
+  --like: #f91880;
   --background: #ffffff;
   --foreground: #0f1419;
   --card: #ffffff;

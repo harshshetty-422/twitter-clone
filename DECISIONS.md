@@ -2,6 +2,8 @@
 
 ## 1. Database — Supabase PostgreSQL
 
+Step 6.8 accepted for MVP development: reuse the existing likes table, composite key, RLS and like notification trigger. A bounded security-invoker batch summary RPC avoids N+1 exact counts and Data API row-limit truncation. The user confirms its migration was applied to test and main, isolated verification passed with rollback, main preflight passed 5/5 and manual Likes acceptance passed. PUT/DELETE are idempotent, with GET for authoritative recovery after uncertain outcomes. No service-role access is used. The UI serializes like operations per session cache and locks on failed recovery until reload. Simulated mutation regression passed 33/33; live interrupted-mutation/account-switch and duplicate-notification verification remain deferred. Migration history remains unreconciled. Profile pinning is a deferred enhancement requiring separate planning.
+
 **Chosen:** Supabase PostgreSQL
 
 **Rejected:** Neon PostgreSQL and MongoDB Atlas.
@@ -231,4 +233,4 @@ The user reports 46/46 live/manual checks across follow/unfollow, lists, viewer-
 
 ### Step 6.7 — Home feed direction
 
-Approved: a dynamic chronological feed of the viewer and followed accounts, a caller-scoped security-invoker RPC and global chronological index, `GET /api/feed` using the existing paginated Post contract, and viewer-scoped cache synchronization with authoritative follow reconciliation. The user reports the migration was applied and security verified on the main database, live API verification passed 16/16 with fixture cleanup and relationship restoration, frontend acceptance passed 34/34, and all five final cache checks passed. Backend regression passed 52/52; prior mounted tests passed 25/25 and cache tests 2/2. Phase 6.7 is complete and Step 6.8 Likes is next. Live multi-page HTTP pagination, migration-history reconciliation, production-scale performance and two frontend lint warnings remain pending. User-reported checks were not independently rerun during this documentation task.
+Approved: a dynamic chronological feed of the viewer and followed accounts, a caller-scoped security-invoker RPC and global chronological index, `GET /api/feed` using the existing paginated Post contract, and viewer-scoped cache synchronization with authoritative follow reconciliation. The user reports the migration was applied and security verified on the main database, live API verification passed 16/16 with fixture cleanup and relationship restoration, frontend acceptance passed 34/34, and all five final cache checks passed. Backend regression passed 52/52; prior mounted tests passed 25/25 and cache tests 2/2. Phase 6.7 is complete and Step 6.8 Likes followed. Live multi-page HTTP pagination, migration-history reconciliation, production-scale performance and two frontend lint warnings remain pending. User-reported checks were not independently rerun during this documentation task.

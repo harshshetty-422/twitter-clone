@@ -25,8 +25,12 @@ export interface Post {
   id: string;
   content: string;
   createdAt: string;
+  likeCount: number;
+  isLiked: boolean;
   author: { id: string; username: string; displayName: string; avatarUrl: string | null };
 }
+
+export type LikeState = { likeCount: number; isLiked: boolean };
 
 export type ProfileResponse = {
   id: string;

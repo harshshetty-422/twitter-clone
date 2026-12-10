@@ -18,6 +18,7 @@ test("profile post pagination and owner deletion", async (t) => {
   const fetcher: typeof fetch = async (input, init) => {
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
     if (url.pathname.endsWith("/user")) return Response.json({ id: user, email: "test@example.invalid", email_confirmed_at: "date", is_anonymous: false });
+    if (url.pathname.endsWith("/rpc/post_like_summaries")) return Response.json(JSON.parse(String(init?.body)).p_post_ids.map((id: string) => ({ post_id: id, like_count: 0, is_liked: false })));
     if (url.pathname.endsWith("/profiles")) {
       if (url.searchParams.get("select") === "id") return Response.json(mode === "onboarding" ? [] : [{ id: user }]);
       if (mode === "profile-error") return Response.json({ message: "private" }, { status: 500 });
@@ -57,7 +58,7 @@ test("profile post pagination and owner deletion", async (t) => {
   assert.equal((await call("/api/posts/not-a-uuid", "DELETE")).status, 400);
   const first = await call("/api/profiles/alice/posts"); assert.equal(first.status, 200);
   const firstBody = await first.json(); assert.equal(firstBody.data.items.length, 20);
-  assert.deepEqual(firstBody.data.items[0], { id: rows[0]!.id, content: "post 0", createdAt: timestamp, author: { id: user, username: "alice", displayName: "Alice", avatarUrl: null } });
+  assert.deepEqual(firstBody.data.items[0], { id: rows[0]!.id, content: "post 0", createdAt: timestamp, likeCount: 0, isLiked: false, author: { id: user, username: "alice", displayName: "Alice", avatarUrl: null } });
   const cursor = firstBody.data.nextCursor; assert.ok(cursor);
   mode = "second"; const second = await call(`/api/profiles/alice/posts?cursor=${cursor}`); const secondBody = await second.json();
   assert.equal(second.status, 200); assert.equal(secondBody.data.items[0].id, rows[20]!.id); assert.equal(secondBody.data.nextCursor, null);

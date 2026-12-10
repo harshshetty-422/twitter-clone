@@ -45,3 +45,6 @@ next-env.d.ts
 storybook-static/
 .storybook/cache/
 node_modules/.cache/storybook/
+
+# Generated Vitest artifacts
+.vitest/

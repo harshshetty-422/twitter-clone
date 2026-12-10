@@ -4,15 +4,109 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-const mock = vi.hoisted(() => ({ create: vi.fn(), remove: vi.fn(), active: true }));
+const mock = vi.hoisted(() => ({ create: vi.fn(), remove: vi.fn(), like: vi.fn(), likeState: vi.fn(), active: true }));
 vi.mock("@/components/query-provider", () => ({ usePrivateSession: () => ({ userId: "11111111-1111-4111-8111-111111111111", isActive: () => mock.active, api: {} }) }));
-vi.mock("@/lib/posts", async (original) => ({ ...(await original<typeof import("../lib/posts")>()), createPost: mock.create, deletePost: mock.remove }));
+vi.mock("@/lib/posts", async (original) => ({ ...(await original<typeof import("../lib/posts")>()), createPost: mock.create, deletePost: mock.remove, setLike: mock.like, fetchLikeState: mock.likeState }));
 import { PostComposer, PostComposerProvider } from "../components/posts/post-composer";
 import { ComposeTrigger } from "../components/posts/compose-trigger";
 import { PostCard } from "../components/posts/post-card";
 import { ApiClientError } from "../lib/api-client";
 import { queryKeys } from "../lib/query-keys";
-const confirmedPost = { id: "22222222-2222-4222-8222-222222222222", content: "hello", createdAt: "2026-01-01T00:00:00Z", author: { id: "11111111-1111-4111-8111-111111111111", username: "alice", displayName: "Alice", avatarUrl: null } };
+const confirmedPost = { id: "22222222-2222-4222-8222-222222222222", content: "hello", createdAt: "2026-01-01T00:00:00Z", likeCount: 0, isLiked: false, author: { id: "11111111-1111-4111-8111-111111111111", username: "alice", displayName: "Alice", avatarUrl: null } };
+
+test("like and unlike share a fixed 22px heart and reject duplicate clicks while pending", async () => {
+  mock.active = true; mock.like.mockReset(); let resolve!: (value: { likeCount: number; isLiked: boolean }) => void;
+  mock.like.mockReturnValueOnce(new Promise((done) => { resolve = done; })).mockResolvedValueOnce({ likeCount: 0, isLiked: false });
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host); const client = new QueryClient(); const viewer = confirmedPost.author.id;
+  const initial = { pages: [{ items: [confirmedPost], nextCursor: null }], pageParams: [null] }; client.setQueryData(queryKeys.feed(viewer), initial);
+  try {
+    await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={confirmedPost} viewerId={viewer} /></QueryClientProvider>));
+    const heart = host.querySelector("svg")!; const geometry = heart.querySelector("path")!.getAttribute("d");
+    expect(heart.getAttribute("width")).toBe("22"); expect(heart.getAttribute("height")).toBe("22"); expect(heart.getAttribute("fill")).toBe("none");
+    await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Like post"]')!);
+    await vi.waitFor(() => expect(host.querySelector('[aria-label="Unlike post"]')).not.toBeNull());
+    await act(async () => { host.querySelector<HTMLButtonElement>('[aria-label="Unlike post"]')!.click(); });
+    expect(mock.like).toHaveBeenCalledTimes(1); expect(heart.getAttribute("fill")).toBe("currentColor"); expect(heart.querySelector("path")!.getAttribute("d")).toBe(geometry);
+    await act(async () => { resolve({ likeCount: 1, isLiked: true }); });
+    await vi.waitFor(() => expect(client.getQueryData<typeof initial>(queryKeys.feed(viewer))?.pages[0]?.items[0]?.isLiked).toBe(true));
+    await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={{ ...confirmedPost, likeCount: 1, isLiked: true }} viewerId={viewer} /></QueryClientProvider>));
+    await vi.waitFor(() => expect(host.querySelector<HTMLButtonElement>('[aria-label="Unlike post"]')?.disabled).toBe(false));
+    await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Unlike post"]')!);
+    await vi.waitFor(() => expect(client.getQueryData<typeof initial>(queryKeys.feed(viewer))?.pages[0]?.items[0]?.isLiked).toBe(false));
+    expect(mock.like.mock.calls.map((call) => call[2])).toEqual([true, false]);
+  } finally { await act(async () => root.unmount()); client.clear(); host.remove(); }
+});
+
+test("confirmed rejection rolls back before authoritative recovery", async () => {
+  mock.active = true; mock.like.mockReset(); mock.likeState.mockReset();
+  let recover!: (value: { likeCount: number; isLiked: boolean }) => void;
+  mock.like.mockRejectedValueOnce(new ApiClientError("FORBIDDEN", 403, "safe"));
+  mock.likeState.mockReturnValueOnce(new Promise((done) => { recover = done; }));
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host); const client = new QueryClient(); const viewer = confirmedPost.author.id;
+  const initial = { pages: [{ items: [confirmedPost], nextCursor: null }], pageParams: [null] }; client.setQueryData(queryKeys.feed(viewer), initial);
+  try {
+    await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={confirmedPost} viewerId={viewer} /></QueryClientProvider>));
+    await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Like post"]')!);
+    await vi.waitFor(() => expect(mock.likeState).toHaveBeenCalledOnce());
+    expect(client.getQueryData(queryKeys.feed(viewer))).toEqual(initial);
+    await act(async () => { recover({ likeCount: 0, isLiked: false }); });
+    await vi.waitFor(() => expect(host.textContent).toContain("Like status refreshed"));
+  } finally { await act(async () => root.unmount()); client.clear(); host.remove(); }
+});
+
+test("likes update feed and profile optimistically and reconcile an ambiguous result", async () => {
+  mock.active = true; mock.like.mockReset(); mock.likeState.mockReset();
+  let serverCommitted = false;
+  let reject!: (error: Error) => void; mock.like.mockReturnValue(new Promise((_resolve, fail) => { reject = fail; }));
+  mock.likeState.mockImplementation(async () => { expect(serverCommitted).toBe(true); return { likeCount: 2, isLiked: true }; });
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host); const client = new QueryClient(); const viewer = confirmedPost.author.id;
+  const initial = { pages: [{ items: [confirmedPost], nextCursor: "opaque" }], pageParams: [null] };
+  client.setQueryData(queryKeys.feed(viewer), initial); client.setQueryData([...queryKeys.posts(viewer, viewer), "alice"], initial);
+  try {
+    await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={confirmedPost} viewerId={viewer} /></QueryClientProvider>));
+    await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Like post"]')!);
+    await vi.waitFor(() => expect(host.querySelector('[aria-label="Unlike post"]')).not.toBeNull());
+    expect(client.getQueryData<typeof initial>(queryKeys.feed(viewer))?.pages[0]?.items[0]?.likeCount).toBe(1);
+    expect(client.getQueryData<typeof initial>([...queryKeys.posts(viewer, viewer), "alice"])?.pages[0]?.items[0]?.isLiked).toBe(true);
+    await act(async () => { serverCommitted = true; reject(new Error("response lost after server commit")); });
+    await vi.waitFor(() => expect(mock.likeState).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(client.getQueryData<typeof initial>(queryKeys.feed(viewer))?.pages[0]?.items[0]?.likeCount).toBe(2));
+    expect(client.getQueryData<typeof initial>(queryKeys.feed(viewer))?.pageParams).toEqual([null]);
+  } finally { await act(async () => root.unmount()); client.clear(); host.remove(); }
+});
+
+test("late like response after session deactivation cannot change feed cache", async () => {
+  mock.active = true; mock.like.mockReset(); let resolve!: (value: { likeCount: number; isLiked: boolean }) => void;
+  mock.like.mockReturnValue(new Promise((done) => { resolve = done; }));
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host); const client = new QueryClient(); const viewer = confirmedPost.author.id;
+  const initial = { pages: [{ items: [confirmedPost], nextCursor: null }], pageParams: [null] }; client.setQueryData(queryKeys.feed(viewer), initial);
+  try {
+    await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={confirmedPost} viewerId={viewer} /></QueryClientProvider>));
+    await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Like post"]')!);
+    await vi.waitFor(() => expect(mock.like).toHaveBeenCalledOnce());
+    mock.active = false; client.setQueryData(queryKeys.feed(viewer), initial);
+    await act(async () => { resolve({ likeCount: 10, isLiked: true }); });
+    expect(client.getQueryData(queryKeys.feed(viewer))).toEqual(initial);
+  } finally { await act(async () => root.unmount()); client.clear(); host.remove(); mock.active = true; }
+});
+
+test("confirmed like uses server count; failed recovery locks retry", async () => {
+  mock.active = true; mock.like.mockReset(); mock.likeState.mockReset();
+  mock.like.mockResolvedValueOnce({ likeCount: 5, isLiked: true }).mockRejectedValueOnce(new Error("network"));
+  mock.likeState.mockRejectedValueOnce(new Error("offline"));
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host); const client = new QueryClient(); const viewer = confirmedPost.author.id;
+  const initial = { pages: [{ items: [confirmedPost], nextCursor: null }], pageParams: [null] }; client.setQueryData(queryKeys.feed(viewer), initial);
+  try {
+    await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={confirmedPost} viewerId={viewer} /></QueryClientProvider>));
+    await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Like post"]')!);
+    await vi.waitFor(() => expect(client.getQueryData<typeof initial>(queryKeys.feed(viewer))?.pages[0]?.items[0]?.likeCount).toBe(5));
+    // Mimic the list re-render after the cache updates.
+    await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={{ ...confirmedPost, likeCount: 5, isLiked: true }} viewerId={viewer} /></QueryClientProvider>));
+    await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Unlike post"]')!);
+    await vi.waitFor(() => expect(host.textContent).toContain("Reload to try again"));
+    expect(host.querySelector<HTMLButtonElement>('[aria-label="Unlike post"]')?.disabled).toBe(true);
+  } finally { await act(async () => root.unmount()); client.clear(); host.remove(); }
+});
 
 test("confirmed creation updates only the viewer feed and preserves pagination", async () => {
   mock.active = true; mock.create.mockReset(); mock.create.mockResolvedValue(confirmedPost);
@@ -35,7 +129,7 @@ test("successful deletion removes a post from every feed page and invalidates pr
   client.setQueryData(queryKeys.feed(viewer), { pages: [{ items: [confirmedPost], nextCursor: "opaque" }, { items: [confirmedPost], nextCursor: null }], pageParams: [null, "opaque"] });
   try {
     await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={confirmedPost} viewerId={viewer} /></QueryClientProvider>));
-    await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Post actions"]')!);
+    await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="More"]')!);
     await userEvent.click(Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find((item) => item.textContent?.includes("Delete post"))!);
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
     await userEvent.click(Array.from(dialog.querySelectorAll("button")).find((item) => item.textContent === "Delete post")!);
@@ -55,7 +149,7 @@ test("failed and late deletion never modify feed cache", async () => {
     const initial = { pages: [{ items: [confirmedPost], nextCursor: null }], pageParams: [null] }; client.setQueryData(queryKeys.feed(viewer), initial);
     try {
       await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={confirmedPost} viewerId={viewer} /></QueryClientProvider>));
-      await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Post actions"]')!);
+      await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="More"]')!);
       await userEvent.click(Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find((item) => item.textContent?.includes("Delete post"))!);
       const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
       await userEvent.click(Array.from(dialog.querySelectorAll("button")).find((item) => item.textContent === "Delete post")!);

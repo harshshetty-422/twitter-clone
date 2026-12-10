@@ -17,6 +17,7 @@ test("feed authenticates, validates, maps and paginates caller-scoped RPC result
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
     if (url.pathname.endsWith("/user")) return Response.json({ id: user, email: "a@example.invalid", email_confirmed_at: mode === "unverified" ? null : "date", is_anonymous: false });
     if (url.pathname.endsWith("/profiles")) return Response.json(mode === "onboarding" ? [] : [{ id: user }]);
+    if (url.pathname.endsWith("/rpc/post_like_summaries")) return Response.json(JSON.parse(String(init?.body)).p_post_ids.map((id: string) => ({ post_id: id, like_count: 0, is_liked: false })));
     assert.equal(url.pathname, "/rest/v1/rpc/home_feed");
     assert.equal(new Headers(init?.headers).get("authorization"), "Bearer valid.valid.valid");
     rpcCalls++; rpcBody = JSON.parse(String(init?.body));
@@ -44,7 +45,7 @@ test("feed authenticates, validates, maps and paginates caller-scoped RPC result
   assert.equal(rpcCalls, 0);
   const first = await call(); assert.equal(first.status, 200); assert.equal(first.headers.get("cache-control"), "private, no-store");
   const body = await first.json(); assert.equal(body.data.items.length, 20);
-  assert.deepEqual(body.data.items[0], { id: rows[0]!.id, content: "post 0", createdAt: timestamp, author: { id: user, username: "alice", displayName: "Alice", avatarUrl: null } });
+  assert.deepEqual(body.data.items[0], { id: rows[0]!.id, content: "post 0", createdAt: timestamp, likeCount: 0, isLiked: false, author: { id: user, username: "alice", displayName: "Alice", avatarUrl: null } });
   assert.deepEqual(rpcBody, { p_created_at: null, p_id: null });
   const cursor = body.data.nextCursor; assert.deepEqual(JSON.parse(Buffer.from(cursor,"base64url").toString()), { createdAt: timestamp, id: rows[19]!.id });
   mode = "second"; const second = await (await call(`/api/feed?cursor=${cursor}`)).json();

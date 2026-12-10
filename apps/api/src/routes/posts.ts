@@ -4,6 +4,7 @@ import type { ApiSuccess, Post } from "@twitter-clone/shared";
 import { requireAuth } from "../middleware/auth.js";
 import { requireOnboarding } from "../middleware/onboarding.js";
 import { sendApiError } from "../middleware/errors.js";
+import { getLikeSummaries } from "../lib/likes.js";
 
 const whitespaceOnly = /^[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*$/u;
 const contentSchema = z.string().refine((value) => {
@@ -42,9 +43,31 @@ export function createPostsRouter(auth: RequestHandler = requireAuth) {
     const result = await supabase.from("profiles").select("id, username, display_name, avatar_url").eq("id", userId).maybeSingle();
     const author = authorSchema.safeParse(result.data);
     if (result.error || !author.success || author.data.id !== userId) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
-    const payload: ApiSuccess<Post> = { data: { id: post.data.id, content: post.data.content, createdAt: post.data.created_at,
+    const likes = await getLikeSummaries(supabase, [post.data.id]);
+    if (!likes) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
+    const payload: ApiSuccess<Post> = { data: { id: post.data.id, content: post.data.content, createdAt: post.data.created_at, ...likes.get(post.data.id)!,
       author: { id: author.data.id, username: author.data.username, displayName: author.data.display_name, avatarUrl: author.data.avatar_url } } };
     response.status(201).json(payload);
+  });
+  router.all("/:id/like", auth, requireOnboarding, async (request, response) => {
+    if (!["GET", "PUT", "DELETE"].includes(request.method)) { sendApiError(response, "NOT_FOUND"); return; }
+    const id = z.string().uuid().safeParse(request.params.id);
+    if (!id.success || Object.keys(request.query).length) { sendApiError(response, "INVALID_REQUEST"); return; }
+    const postId = id.data.toLowerCase();
+    if (request.body !== undefined && !z.object({}).strict().safeParse(request.body).success) { sendApiError(response, "VALIDATION_ERROR"); return; }
+    const { supabase, userId } = request.auth!;
+    const post = await supabase.from("posts").select("id").eq("id", postId).maybeSingle();
+    if (post.error) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
+    if (!post.data) { sendApiError(response, "NOT_FOUND"); return; }
+    if (request.method !== "GET") {
+      const changed = request.method === "PUT"
+        ? await supabase.from("likes").upsert({ user_id: userId, post_id: postId }, { onConflict: "user_id,post_id", ignoreDuplicates: true })
+        : await supabase.from("likes").delete().eq("user_id", userId).eq("post_id", postId);
+      if (changed.error) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
+    }
+    const likes = await getLikeSummaries(supabase, [postId]);
+    if (!likes) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
+    response.json({ data: likes.get(postId)! });
   });
   router.delete("/:id", auth, requireOnboarding, async (request, response) => {
     const id = z.string().uuid().safeParse(request.params.id);
