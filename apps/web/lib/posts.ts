@@ -1,10 +1,12 @@
 import { z } from "zod";
-import type { ApiPaginated, LikeState, Post } from "@twitter-clone/shared";
+import type { ApiPaginated, LikeState, Post, Reply } from "@twitter-clone/shared";
 import type { createApiClient } from "@/lib/api-client";
 import { ApiClientError } from "@/lib/api-client";
 
 const authorSchema = z.object({ id: z.string().uuid(), username: z.string().regex(/^[a-z0-9_]{3,15}$/), displayName: z.string().min(1), avatarUrl: z.string().url().refine((v) => /^https?:/i.test(v)).nullable() }).strict();
-const postSchema = z.object({ id: z.string().uuid(), content: z.string(), createdAt: z.string().refine((v) => Number.isFinite(Date.parse(v))), likeCount: z.number().int().nonnegative().safe(), isLiked: z.boolean(), author: authorSchema }).strict();
+const postSchema = z.object({ id: z.string().uuid(), content: z.string(), createdAt: z.string().refine((v) => Number.isFinite(Date.parse(v))), likeCount: z.number().int().nonnegative().safe(), isLiked: z.boolean(), replyCount: z.number().int().nonnegative().safe(), author: authorSchema }).strict();
+const replySchema = z.object({ id: z.string().uuid(), postId: z.string().uuid(), content: z.string(), createdAt: z.string().refine((v) => Number.isFinite(Date.parse(v))), author: authorSchema }).strict();
+const replyPageSchema = z.object({ items: z.array(replySchema).max(20), nextCursor: z.string().min(1).max(512).nullable() }).strict();
 const likeSchema = z.object({ likeCount: z.number().int().nonnegative().safe(), isLiked: z.boolean() }).strict();
 const pageSchema = z.object({ items: z.array(postSchema), nextCursor: z.string().min(1).max(512).nullable() }).strict();
 const feedPageSchema = pageSchema.extend({ items: z.array(postSchema).max(20) });
@@ -23,6 +25,18 @@ export function isDefinitePostRejection(error: unknown): boolean {
     (error.status === 413 && error.code === "PAYLOAD_TOO_LARGE");
 }
 type Api = ReturnType<typeof createApiClient>;
+export function fetchPost(api: Api, id: string, signal: AbortSignal) {
+  return api.request(`/api/posts/${encodeURIComponent(id)}`, isPost, { signal });
+}
+export function fetchReplies(api: Api, id: string, cursor: string | null, signal: AbortSignal) {
+  return api.request(`/api/posts/${encodeURIComponent(id)}/replies${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`, (value): value is ApiPaginated<Reply>["data"] => replyPageSchema.safeParse(value).success, { signal });
+}
+export function createReply(api: Api, id: string, content: string, key: string) {
+  return api.request(`/api/posts/${encodeURIComponent(id)}/replies`, (value): value is Reply => replySchema.safeParse(value).success, { method: "POST", body: { content }, idempotencyKey: key });
+}
+export function deleteReply(api: Api, id: string) {
+  return api.request(`/api/replies/${encodeURIComponent(id)}`, (value): value is undefined => value === undefined, { method: "DELETE", expectNoContent: true });
+}
 export function fetchLikeState(api: Api, id: string) {
   return api.request(`/api/posts/${encodeURIComponent(id)}/like`, (v): v is LikeState => likeSchema.safeParse(v).success);
 }

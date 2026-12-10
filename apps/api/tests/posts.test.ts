@@ -18,6 +18,7 @@ test("post creation validates, authenticates and resolves idempotent writes", as
     const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
     const headers = new Headers(init?.headers);
     if (url.pathname.endsWith("/rpc/post_like_summaries")) return Response.json([{ post_id: postId, like_count: 0, is_liked: false }]);
+    if (url.pathname.endsWith("/rpc/post_reply_counts")) return Response.json([{ post_id: postId, reply_count: 0 }]);
     if (url.pathname.endsWith("/user")) {
       if (headers.get("authorization")?.includes("invalid")) return Response.json({}, { status: 401 });
       return Response.json({ id: user, email: "test@example.invalid", email_confirmed_at: "date", is_anonymous: false });
@@ -59,7 +60,7 @@ test("post creation validates, authenticates and resolves idempotent writes", as
   assert.equal((await call({ content: "hello" }, "valid.valid.valid", "")).status, 400);
   assert.equal(writes, 0);
   const created = await call({ content: "😀".repeat(280) }); assert.equal(created.status, 201);
-  const expected = { data: { id: postId, content: "😀".repeat(280), createdAt: "2026-01-01T00:00:00Z", likeCount: 0, isLiked: false, author: { id: user, username: "test_user", displayName: "Test", avatarUrl: null } } };
+  const expected = { data: { id: postId, content: "😀".repeat(280), createdAt: "2026-01-01T00:00:00Z", likeCount: 0, isLiked: false, replyCount: 0, author: { id: user, username: "test_user", displayName: "Test", avatarUrl: null } } };
   assert.deepEqual(await created.json(), expected);
   const replay = await call({ content: "😀".repeat(280) }); assert.equal(replay.status, 201); assert.deepEqual(await replay.json(), expected);
   const conflict = await call({ content: "different" }); assert.equal(conflict.status, 409);

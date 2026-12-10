@@ -5,6 +5,7 @@ import { requireAuth } from "../middleware/auth.js";
 import { requireOnboarding } from "../middleware/onboarding.js";
 import { sendApiError } from "../middleware/errors.js";
 import { getLikeSummaries } from "../lib/likes.js";
+import { getReplyCounts } from "../lib/reply-counts.js";
 
 const whitespaceOnly = /^[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*$/u;
 const contentSchema = z.string().refine((value) => {
@@ -43,11 +44,29 @@ export function createPostsRouter(auth: RequestHandler = requireAuth) {
     const result = await supabase.from("profiles").select("id, username, display_name, avatar_url").eq("id", userId).maybeSingle();
     const author = authorSchema.safeParse(result.data);
     if (result.error || !author.success || author.data.id !== userId) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
-    const likes = await getLikeSummaries(supabase, [post.data.id]);
-    if (!likes) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
-    const payload: ApiSuccess<Post> = { data: { id: post.data.id, content: post.data.content, createdAt: post.data.created_at, ...likes.get(post.data.id)!,
+    const [likes, counts] = await Promise.all([getLikeSummaries(supabase, [post.data.id]), getReplyCounts(supabase, [post.data.id])]);
+    if (!likes || !counts) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
+    const payload: ApiSuccess<Post> = { data: { id: post.data.id, content: post.data.content, createdAt: post.data.created_at, ...likes.get(post.data.id)!, replyCount: counts.get(post.data.id)!,
       author: { id: author.data.id, username: author.data.username, displayName: author.data.display_name, avatarUrl: author.data.avatar_url } } };
     response.status(201).json(payload);
+  });
+  router.get("/:id", auth, requireOnboarding, async (request, response) => {
+    const id = z.string().uuid().safeParse(request.params.id);
+    if (!id.success || Object.keys(request.query).length) { sendApiError(response, "INVALID_REQUEST"); return; }
+    const supabase = request.auth!.supabase;
+    const result = await supabase.from("posts").select("id, user_id, content, created_at").eq("id", id.data.toLowerCase()).maybeSingle();
+    if (result.error) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
+    if (!result.data) { sendApiError(response, "NOT_FOUND"); return; }
+    const post = rowSchema.safeParse(result.data);
+    if (!post.success) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
+    const [profile, likes, counts] = await Promise.all([
+      supabase.from("profiles").select("id, username, display_name, avatar_url").eq("id", post.data.user_id).maybeSingle(),
+      getLikeSummaries(supabase, [post.data.id]), getReplyCounts(supabase, [post.data.id]),
+    ]);
+    const author = authorSchema.safeParse(profile.data);
+    if (profile.error || !author.success || author.data.id !== post.data.user_id || !likes || !counts) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
+    const payload: ApiSuccess<Post> = { data: { id: post.data.id, content: post.data.content, createdAt: post.data.created_at, ...likes.get(post.data.id)!, replyCount: counts.get(post.data.id)!, author: { id: author.data.id, username: author.data.username, displayName: author.data.display_name, avatarUrl: author.data.avatar_url } } };
+    response.json(payload);
   });
   router.all("/:id/like", auth, requireOnboarding, async (request, response) => {
     if (!["GET", "PUT", "DELETE"].includes(request.method)) { sendApiError(response, "NOT_FOUND"); return; }

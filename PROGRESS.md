@@ -2,7 +2,10 @@
 
 ## 1. Current Status
 
-- Step 6.8 Likes is complete for MVP development; Step 6.9 Replies is next. The user confirms the Likes migration was applied to test and main projects, isolated SQL verification passed with rollback, main preflight passed 5/5, and manual Likes acceptance covered real cross-tab synchronization, count accuracy, heart appearance and keyboard accessibility. These results were not independently rerun in this documentation task. Automated mutation tests passed 33/33; the latest PostCard Storybook and mounted post tests passed 4/4 and 16/16 respectively. Final PostCard visual refinements have not received separate manual acceptance. Live interrupted-mutation and pending-mutation account-switch scenarios remain unverified (simulated tests passed); live duplicate-notification verification and migration-history reconciliation remain pending. Profile pinning is a deferred enhancement requiring separate planning. This is not deployment acceptance.
+- Step 6.9 Replies is complete for MVP development; Step 6.10 Core Integration is next. The API provides caller-scoped reply creation, listing and deletion, individual posts and bounded reply counts. The protected detail page provides reply composition, pagination and owner deletion; viewer-scoped invalidation reconciles post and reply queries. The user reports the reply migration was applied to both test and main projects and the isolated `supabase/tests/replies_verification.sql` passed with rollback. Main database preflight output was not explicitly supplied. The user reports all five live acceptance checks passed: Home and Profile loading, creation and count synchronization, owner-only deletion and reconciliation, two-tab synchronization, and responsive keyboard use in both themes. These user-reported results were not independently rerun during documentation finalization.
+- Focused mocked backend tests passed 3/3 and mounted Chromium tests passed 29/29; previous production build, typecheck, lint and diff checks passed. Actual concurrent database transactions and live multi-page reply pagination remain unverified. Notification integrity was verified in the isolated database, not main. Timing-dependent recovery and account isolation have simulated coverage. Delayed replay after deletion can recreate a post or reply; durable idempotency is deferred for both. Migration-history reconciliation and two existing lint warnings remain. The original PDF brief has not been independently verified; `PROJECT_BRIEF.md` is the working reference. This is not deployment acceptance.
+
+- Step 6.8 Likes is complete for MVP development. The user confirms the Likes migration was applied to test and main projects, isolated SQL verification passed with rollback, main preflight passed 5/5, and manual Likes acceptance covered real cross-tab synchronization, count accuracy, heart appearance and keyboard accessibility. These results were not independently rerun in this documentation task. Automated mutation tests passed 33/33; the latest PostCard Storybook and mounted post tests passed 4/4 and 16/16 respectively. Final PostCard visual refinements have not received separate manual acceptance. Live interrupted-mutation and pending-mutation account-switch scenarios remain unverified (simulated tests passed); live duplicate-notification verification and migration-history reconciliation remain pending. Profile pinning is a deferred enhancement requiring separate planning. This is not deployment acceptance.
 
 - Shared PostCard visual refinement implemented locally: full-width bottom dividers replace top dividers, token-based neutral hover respects hover-capable devices and reduced motion, and the owner control has brand-tinted hover and the accessible name “More”. The tooltip was removed at the user's request. Focused PostCard Storybook Chromium tests passed 4/4, including single and adjacent dividers, light/dark hover, keyboard menu operation and focus; mounted post mutation tests passed 16/16. Workspace typecheck passed. Live touch, reduced-motion and responsive visual acceptance remain pending; existing Likes migration status and prior verification limitations are unchanged.
 
@@ -23,7 +26,7 @@
 - Earlier Step 6.7.2 draft status is superseded by the user-reported acceptance above. See `supabase/FEED_VERIFICATION.md`.
 
 - Current phase: Phase 6 core application features; Phase 5 implementation is complete and conditionally accepted, with deployment and verification work outstanding.
-- Implementation status: Steps 6.5 through 6.8 are complete for MVP development within documented limits; Step 6.9 Replies is next. The full pgTAP suite remains deferred. This checkpoint is not deployment acceptance.
+- Implementation status: Steps 6.5 through 6.9 are complete for MVP development within documented limits; Step 6.10 Core Integration is next. The full pgTAP suite remains deferred. This checkpoint is not deployment acceptance.
 - Deployment status: Public Storybook deployed (`https://twitter-clone-storybook.vercel.app`); main application frontend and backend deployment remain pending.
 - Development approach: Guided AI development
 
@@ -68,7 +71,8 @@
 - [x] Step 6.7.5: Home Feed cache synchronization — accepted after user-reported manual verification.
 - [x] Step 6.7: Home Feed — complete within documented limits.
 - [x] Step 6.8: Likes — complete for MVP development within documented limits.
-- [ ] Step 6.9: Replies — next.
+- [x] Step 6.9: Replies — complete for MVP development within documented limits.
+- [ ] Step 6.10: Core Integration — next.
 - [x] Codex environment setup — complete.
 
 - [x] Select technology stack
@@ -292,7 +296,7 @@ Step 6.5 text posts are complete for continued development, not public deploymen
 
 ## 7. Next Action
 
-Next: Step 6.9 Replies, subject to its approved scope. Live interrupted-like and pending-account-switch scenarios, duplicate-like notification verification, multi-page HTTP pagination and production-scale performance testing remain pending. Profile pinning is deferred for separate planning. The 70-assertion pgTAP suite remains deferred to an isolated disposable database: its fixed fixtures and broad queries are unsafe for the populated project. Migration-history reconciliation remains outstanding; do not reapply the initial migration. Deferred security and verification work remains:
+Next: Step 6.10 Core Integration. Live interrupted-like and pending-account-switch scenarios, duplicate-like notification verification, multi-page HTTP pagination and production-scale performance testing remain pending. Reply-specific limitations are recorded in Current Status. Profile pinning is deferred for separate planning. The 70-assertion pgTAP suite remains deferred to an isolated disposable database: its fixed fixtures and broad queries are unsafe for the populated project. Migration-history reconciliation remains outstanding; do not reapply the initial migration. Deferred security and verification work remains:
 
 - Verify live multi-page social-list pagination with suitable disposable data, and physical-device keyboard and safe-area behavior. Drafts and idempotency keys remain in memory and are lost on reload or shell destruction. Existing Avatar/navigation lint warnings and Storybook warnings remain.
 - During relevant feature milestones: test live ownership and authorization for remaining features including likes, replies and notifications, plus media authorization and cleanup retries, resource authorization, and caller-scoped backend onboarding using disposable data. Profile and follow-specific two-account checks are user-reported as passed within their documented scope.

@@ -124,7 +124,7 @@ test("late reconciliation cannot update the next account cache", async () => {
 test.each(["logout", "switch"])("pending like cannot alter a later session after %s", async (transition) => {
   let resolve!: (value: { likeCount: number; isLiked: boolean }) => void;
   mocks.like.mockReset(); mocks.like.mockReturnValue(new Promise((done) => { resolve = done; }));
-  const post = { id: target, content: "fixture", createdAt: "2026-01-01T00:00:00Z", likeCount: 0, isLiked: false, author: { id: target, username: "alex", displayName: "Alex", avatarUrl: null } };
+  const post = { id: target, content: "fixture", createdAt: "2026-01-01T00:00:00Z", likeCount: 0, isLiked: false, replyCount: 0, author: { id: target, username: "alex", displayName: "Alex", avatarUrl: null } };
   const feed = { pages: [{ items: [post], nextCursor: null }], pageParams: [null] };
   function LikeHarness() { const cache = useQueryClient(); const session = usePrivateSession(); useEffect(() => { captured = cache; cache.setQueryData(queryKeys.feed(viewer), feed); }, [cache]); return <><button onClick={() => session?.deactivate()}>End session</button><PostCard post={post} viewerId={viewer} /></>; }
   await act(async () => root.render(<QueryProvider key="like" userId={viewer}><LikeHarness /></QueryProvider>));

@@ -7,7 +7,7 @@ import { queryKeys } from "../lib/query-keys";
 
 test("feed cache preserves chronological microsecond order, cursors and viewer isolation", () => {
   const client = new QueryClient(); const viewer = "viewer"; const other = "other";
-  const post = (id: string, createdAt: string): Post => ({ id, createdAt, content: id, likeCount: 0, isLiked: false, author: { id: viewer, username: "alice", displayName: "Alice", avatarUrl: null } });
+  const post = (id: string, createdAt: string): Post => ({ id, createdAt, content: id, likeCount: 0, isLiked: false, replyCount: 0, author: { id: viewer, username: "alice", displayName: "Alice", avatarUrl: null } });
   const pages = { pages: [{ items: [post("b", "2026-01-01T00:00:00.123456Z")], nextCursor: "opaque-1" }, { items: [post("a", "2025-12-31T19:00:00.123455-05:00")], nextCursor: "opaque-2" }], pageParams: [null, "opaque-1"] };
   client.setQueryData(queryKeys.feed(viewer), pages); client.setQueryData(queryKeys.feed(other), pages);
   const inserted = post("c", "2026-01-01T05:30:00.123456+05:30");

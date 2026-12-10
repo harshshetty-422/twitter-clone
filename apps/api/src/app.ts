@@ -4,6 +4,7 @@ import { createProfilesRouter } from "./routes/profiles.js";
 import { restrictedCors } from "./middleware/cors.js";
 import { createPostsRouter } from "./routes/posts.js";
 import { createFeedRouter } from "./routes/feed.js";
+import { createRepliesRouter } from "./routes/replies.js";
 
 export const app = express();
 
@@ -15,6 +16,7 @@ app.get("/health", (_request: Request, response: Response) => {
 });
 
 app.use("/api/profiles", createProfilesRouter());
+app.use("/api", createRepliesRouter());
 app.use("/api/posts", createPostsRouter());
 app.use("/api/feed", createFeedRouter());
 

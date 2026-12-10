@@ -27,7 +27,16 @@ export interface Post {
   createdAt: string;
   likeCount: number;
   isLiked: boolean;
+  replyCount: number;
   author: { id: string; username: string; displayName: string; avatarUrl: string | null };
+}
+
+export interface Reply {
+  id: string;
+  postId: string;
+  content: string;
+  createdAt: string;
+  author: Post["author"];
 }
 
 export type LikeState = { likeCount: number; isLiked: boolean };

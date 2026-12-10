@@ -12,7 +12,7 @@ import { ComposeTrigger } from "../components/posts/compose-trigger";
 import { PostCard } from "../components/posts/post-card";
 import { ApiClientError } from "../lib/api-client";
 import { queryKeys } from "../lib/query-keys";
-const confirmedPost = { id: "22222222-2222-4222-8222-222222222222", content: "hello", createdAt: "2026-01-01T00:00:00Z", likeCount: 0, isLiked: false, author: { id: "11111111-1111-4111-8111-111111111111", username: "alice", displayName: "Alice", avatarUrl: null } };
+const confirmedPost = { id: "22222222-2222-4222-8222-222222222222", content: "hello", createdAt: "2026-01-01T00:00:00Z", likeCount: 0, isLiked: false, replyCount: 0, author: { id: "11111111-1111-4111-8111-111111111111", username: "alice", displayName: "Alice", avatarUrl: null } };
 
 test("like and unlike share a fixed 22px heart and reject duplicate clicks while pending", async () => {
   mock.active = true; mock.like.mockReset(); let resolve!: (value: { likeCount: number; isLiked: boolean }) => void;
@@ -21,7 +21,7 @@ test("like and unlike share a fixed 22px heart and reject duplicate clicks while
   const initial = { pages: [{ items: [confirmedPost], nextCursor: null }], pageParams: [null] }; client.setQueryData(queryKeys.feed(viewer), initial);
   try {
     await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={confirmedPost} viewerId={viewer} /></QueryClientProvider>));
-    const heart = host.querySelector("svg")!; const geometry = heart.querySelector("path")!.getAttribute("d");
+    const heart = host.querySelector('[aria-label="Like post"] svg')!; const geometry = heart.querySelector("path")!.getAttribute("d");
     expect(heart.getAttribute("width")).toBe("22"); expect(heart.getAttribute("height")).toBe("22"); expect(heart.getAttribute("fill")).toBe("none");
     await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Like post"]')!);
     await vi.waitFor(() => expect(host.querySelector('[aria-label="Unlike post"]')).not.toBeNull());

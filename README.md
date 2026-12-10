@@ -10,7 +10,9 @@ The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Exp
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Step 6.8 — Likes is complete for MVP development within documented limits; Step 6.9 — Replies is next. This is not public-deployment acceptance.
+Current milestone: Step 6.9 — Replies is complete for MVP development within documented limits; Step 6.10 — Core Integration is next. This is not public-deployment acceptance.
+
+The user reports the Replies migration was applied to test and main, isolated rollback verification passed and all five live acceptance checks passed. Main preflight output was not explicitly supplied. Actual concurrent database transactions and live multi-page reply pagination remain unverified; notification integrity was checked in isolation, while timing-dependent recovery and account isolation were simulated. Durable idempotency and migration-history reconciliation remain deferred. See PROGRESS.md.
 
 The user confirms the Likes migration was applied to test and main, isolated SQL verification passed with rollback, main preflight passed 5/5, and manual Likes acceptance passed including cross-tab synchronization, counts and keyboard accessibility. Automated mutation regression passed 33/33. Live interrupted-mutation and pending-account-switch scenarios and duplicate-notification verification remain pending, as does migration-history reconciliation. The final PostCard visual refinements have automated coverage but await separate manual acceptance. Profile pinning is deferred for separate planning. See PROGRESS.md for provenance and remaining limitations.
 
@@ -70,7 +72,7 @@ Design System Component Batches 1–3 (13 reusable UI components), application-l
 - User authentication (implemented; production configuration and deferred verification remain)
 - User profiles (retrieval, text-field editing and text posts implemented; avatar management pending)
 - Text and image posts
-- Likes and replies
+- Likes and replies (implemented; verification limits remain)
 - Follow and unfollow (implemented; live multi-page list verification remains pending)
 - Personalized feed
 - Real-time notifications
