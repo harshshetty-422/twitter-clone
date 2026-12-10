@@ -12,6 +12,15 @@ export type ApiError = {
 
 export type ApiPaginated<T> = ApiSuccess<{ items: T[]; nextCursor: string | null }>;
 
+export type SocialListItem = {
+  id: string;
+  username: string;
+  displayName: string;
+  avatarUrl: string | null;
+  isFollowing: boolean;
+  followsYou: boolean;
+};
+
 export interface Post {
   id: string;
   content: string;
@@ -27,4 +36,5 @@ export type ProfileResponse = {
   avatarUrl: string | null;
   followerCount: number;
   followingCount: number;
+  isFollowing: boolean;
 };

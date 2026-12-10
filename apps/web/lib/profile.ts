@@ -12,6 +12,7 @@ export const profileResponseSchema = z.object({
   avatarUrl: z.string().url().refine((value) => { try { return ["https:", "http:"].includes(new URL(value).protocol); } catch { return false; } }).nullable(),
   followerCount: z.number().int().nonnegative().safe(),
   followingCount: z.number().int().nonnegative().safe(),
+  isFollowing: z.boolean(),
 }).strict();
 
 export function isProfileResponse(value: unknown): value is ProfileResponse {

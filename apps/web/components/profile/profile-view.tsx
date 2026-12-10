@@ -11,15 +11,15 @@ function ProfileHeader({ name = "Profile" }: { name?: string }) {
 }
 
 export function ProfileView({ profile, viewerId, editControl, posts, hidden = false }: { profile: ProfileResponse; viewerId: string; editControl?: ReactNode; posts?: ReactNode; hidden?: boolean }) {
-  const owner = profile.id === viewerId;
+  void viewerId;
   return <main hidden={hidden} id={hidden ? undefined : "main-content"} tabIndex={-1} className="min-h-screen outline-none">
     <ProfileHeader name={profile.displayName} />
     <div aria-hidden="true" className="h-32 bg-secondary sm:h-48" />
     <section className="px-page-gutter pb-6 sm:px-page-gutter-md" aria-label="Profile details">
-      <div className="-mt-12 flex items-end justify-between gap-3 sm:-mt-16"><Avatar name={profile.displayName} src={profile.avatarUrl ?? undefined} size="lg" className="size-24 text-3xl ring-4 ring-background sm:size-32" />{owner && <div className="pb-1">{editControl}</div>}</div>
+      <div className="-mt-12 flex items-end justify-between gap-3 sm:-mt-16"><Avatar name={profile.displayName} src={profile.avatarUrl ?? undefined} size="lg" className="size-24 text-3xl ring-4 ring-background sm:size-32" /><div className="pb-1">{editControl}</div></div>
       <h2 className="mt-3 break-words text-xl font-bold">{profile.displayName}</h2><p className="break-all text-muted-foreground">@{profile.username}</p>
       {profile.bio && <p className="mt-4 whitespace-pre-wrap break-words">{profile.bio}</p>}
-      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm"><p><strong>{profile.followingCount}</strong> <span className="text-muted-foreground">Following</span></p><p><strong>{profile.followerCount}</strong> <span className="text-muted-foreground">Followers</span></p></div>
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">{([ ["following", profile.followingCount, "Following"], ["followers", profile.followerCount, "Followers"] ] as const).map(([path, count, label]) => <Link key={path} href={`/profile/${encodeURIComponent(profile.username)}/${path}`} className="rounded-sm hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interaction-focus"><strong>{count}</strong> <span className="text-muted-foreground">{label}</span></Link>)}</div>
     </section>
     <section aria-labelledby="posts-title"><h2 id="posts-title" className="w-fit border-b-4 border-primary px-5 py-3 font-bold">Posts</h2>{posts}</section>
   </main>;

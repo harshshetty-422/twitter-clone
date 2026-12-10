@@ -24,7 +24,7 @@ import { ApiClientError } from "../lib/api-client";
 import { queryKeys } from "../lib/query-keys";
 import { sessionMutationOptions } from "../lib/session-mutation";
 
-const a: ProfileResponse = { id: "11111111-1111-4111-8111-111111111111", username: "alex", displayName: "Alex", bio: null, avatarUrl: null, followerCount: 0, followingCount: 0 };
+const a: ProfileResponse = { id: "11111111-1111-4111-8111-111111111111", username: "alex", displayName: "Alex", bio: null, avatarUrl: null, followerCount: 0, followingCount: 0, isFollowing: false };
 const b: ProfileResponse = { ...a, id: "22222222-2222-4222-8222-222222222222", username: "sam", displayName: "Sam" };
 let root: Root; let host: HTMLDivElement; let cache: QueryClient;
 let asyncGate: Promise<void>; let callbackStarted: () => void;

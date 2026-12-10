@@ -11,7 +11,7 @@ import { createApiClient, ApiClientError } from "../lib/api-client";
 import type { createClient } from "../lib/supabase/client";
 
 test("profile editing validates Unicode and sends only changed fields", () => {
-  const profile = { id: "11111111-1111-4111-8111-111111111111", username: "alex", displayName: "Alex", bio: "Hello", avatarUrl: null, followerCount: 0, followingCount: 0 };
+  const profile = { id: "11111111-1111-4111-8111-111111111111", username: "alex", displayName: "Alex", bio: "Hello", avatarUrl: null, followerCount: 0, followingCount: 0, isFollowing: false };
   assert.deepEqual(changedProfileFields(profile, profileValues(profile)), {});
   assert.deepEqual(changedProfileFields(profile, { ...profileValues(profile), displayName: "New" }), { displayName: "New" });
   assert.deepEqual(changedProfileFields(profile, { ...profileValues(profile), username: "new_name", bio: "\u0085\u2003" }), { username: "new_name", bio: null });
@@ -34,7 +34,7 @@ test("profile update forwards only patch data and rejects an unexpected owner", 
   const oldUrl = process.env.NEXT_PUBLIC_API_URL; const oldFetch = globalThis.fetch;
   process.env.NEXT_PUBLIC_API_URL = "https://api.example.test";
   const viewer = "11111111-1111-4111-8111-111111111111";
-  const profile = { id: viewer, username: "alex", displayName: "Alex", bio: null, avatarUrl: null, followerCount: 0, followingCount: 0 };
+  const profile = { id: viewer, username: "alex", displayName: "Alex", bio: null, avatarUrl: null, followerCount: 0, followingCount: 0, isFollowing: false };
   const supabase = { auth: { getSession: async () => ({ data: { session: { user: { id: viewer }, access_token: "fake.token.value" } }, error: null }) } } as unknown as ReturnType<typeof createClient>;
   try {
     globalThis.fetch = async (url, init) => { assert.equal(String(url), "https://api.example.test/api/profiles/me"); assert.equal(init?.method, "PATCH"); assert.deepEqual(JSON.parse(String(init?.body)), { displayName: "Alex" }); return Response.json({ data: profile }); };
@@ -45,7 +45,7 @@ test("profile update forwards only patch data and rejects an unexpected owner", 
 });
 
 test("profile update replaces old key, populates new key and refreshes shell", () => {
-  const profile = { id: "11111111-1111-4111-8111-111111111111", username: "alex", displayName: "Alex", bio: null, avatarUrl: null, followerCount: 0, followingCount: 0 };
+  const profile = { id: "11111111-1111-4111-8111-111111111111", username: "alex", displayName: "Alex", bio: null, avatarUrl: null, followerCount: 0, followingCount: 0, isFollowing: false };
   const cache = createQueryClient(); cache.setQueryData(queryKeys.profile(profile.id, "alex"), profile);
   const calls: string[] = []; const router = { replace: (path: string) => calls.push(path), refresh: () => calls.push("refresh") };
   const updated = { ...profile, username: "new_name" }; applyProfileUpdate(cache, router, profile, updated);
@@ -56,7 +56,7 @@ test("profile update replaces old key, populates new key and refreshes shell", (
 
 test("profile mutation ignores completion after logout or account switch", async () => {
   for (const nextUser of [null, "user-b"]) {
-    const profile = { id: "11111111-1111-4111-8111-111111111111", username: "alex", displayName: "Alex", bio: null, avatarUrl: null, followerCount: 0, followingCount: 0 };
+    const profile = { id: "11111111-1111-4111-8111-111111111111", username: "alex", displayName: "Alex", bio: null, avatarUrl: null, followerCount: 0, followingCount: 0, isFollowing: false };
     const cache = createQueryClient(); const session = createPrivateQuerySession(profile.id, cache, () => {}); let resolve!: (value: typeof profile) => void;
     const pending = new Promise<typeof profile>((done) => { resolve = done; }); const calls: string[] = [];
     const router = { replace: (path: string) => calls.push(path), refresh: () => calls.push("refresh") };

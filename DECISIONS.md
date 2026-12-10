@@ -155,7 +155,7 @@ Hard deletion uses appropriate cascades. Track and retry Cloudinary cleanup for 
 
 **Remaining for later feature and deployment work:**
 
-- Verify RLS and ownership for posts, likes, follows, replies and notifications through their feature integrations; retain live backend onboarding/resource authorization checks that are still outstanding.
+- Verify remaining RLS and ownership for likes, replies and notifications through their feature integrations; profile, post and follow checks have user-reported results within their documented scope. Retain outstanding live backend onboarding/resource authorization checks.
 - Design authorized media metadata handling and cleanup retries.
 - Before public deployment, establish and verify rate limiting, HTTPS, production CORS, provider configuration and authentication URL/body log redaction; reconcile migration history without reapplying the migration.
 
@@ -193,7 +193,7 @@ The following infrastructure assumptions require deployment testing:
 
 The following implementation decisions remain pending:
 
-- Remaining feature-specific RLS and ownership for likes, follows, replies and notifications, plus media authorization; profile and text-post checks are user-reported as passed within their documented scope.
+- Remaining feature-specific RLS and ownership for likes, replies and notifications, plus media authorization; profile, text-post and follow checks are user-reported as passed within their documented scope.
 - Exact session-refresh timing, broader PKCE and valid-user backend authorization testing, and free SMTP.
 - Authorized Supabase account eligibility confirmation.
 - Media cleanup retry and secure live notification delivery mechanisms.
@@ -217,6 +217,14 @@ The API must require a UUID idempotency key and derive `user_id` only from the v
 
 Known limits: direct authenticated Data API clients must provide some key because of the new check, but can intentionally use different keys for duplicate content. Deleting a post removes its key; replay after deletion can create another post. Existing null-key rows are not updated by the migration; a future update to one would fail the unvalidated check until its key is populated. No service-role access, security-definer function or table is approved. Migration-history reconciliation remains pending; never reapply the initial migration.
 
-Step 6.5 completion: the API, text composer and profile list use this decision with viewer-scoped session guards. Initial confirmed pre-write rejections unlock the draft; an ambiguous attempt and its subsequent retries retain their original in-memory key and content. Navigation or reload loses that key; offline-paused mutations currently display “Posting”. The user reports successful reconnection, creation API 9/9, retrieval/deletion API 14/14, frontend functionality 26/26, final UI 7/7, interaction styling 7/7 and test-data cleanup for both accounts. These reports are distinct from automated checks. Media and cleanup, full isolated pgTAP, migration-history reconciliation and deployment security remain outstanding. Step 6.6 follow/unfollow is next.
+Step 6.5 completion: the API, text composer and profile list use this decision with viewer-scoped session guards. Initial confirmed pre-write rejections unlock the draft; an ambiguous attempt and its subsequent retries retain their original in-memory key and content. Reload or shell destruction loses that key; offline-paused mutations currently display “Posting”. The user reports successful reconnection, creation API 9/9, retrieval/deletion API 14/14, frontend functionality 26/26, final UI 7/7, interaction styling 7/7 and test-data cleanup for both accounts. These reports are distinct from automated checks. Media and cleanup, full isolated pgTAP, migration-history reconciliation and deployment security remain outstanding. Step 6.6 is now complete; Step 6.7 Home Feed is next.
 
 Final handover automated verification: frontend Node 41/41 with the test-only resolver, mounted browser 20/20, Storybook 84/84 and backend 47/47; workspace lint, typecheck, API/web production builds, Storybook build and diff checks passed. Existing lint and Storybook warnings remain. The user additionally confirms deletion confirmation; no live acceptance was independently rerun in this documentation task.
+
+### Step 6.6 — Follow system and responsive shell
+
+Accepted for MVP development: reuse the existing composite follow key, grants, RLS and notification trigger without a migration or service-role client. Follow and unfollow are idempotent, use the verified caller and return refreshed profile state. Social lists use 20-item timestamp/related-ID cursor pages with batched viewer-relative relationship lookups. The frontend uses viewer-scoped caches, optimistic updates, guarded rollback and authoritative recovery; failed recovery locks the control until reload. The unfollow dialog restores focus.
+
+The approved shell keeps mobile content full width below 768px, a flexible timeline with compact sidebar at 768–1023px, and a 600px desktop timeline at 1024px and above. Home provides the mobile account drawer and floating composer; sidebar compose controls and the inline composer share the same session-scoped draft, mutation and idempotency key. Draft discard is confirmed and ambiguous submissions retain the retry key until discarded, retried or the shell is destroyed.
+
+The user reports 46/46 live/manual checks across follow/unfollow, lists, viewer-relative indicators and responsive/drawer/composer/theme/keyboard behavior. Targeted automated Test E passed backend 50/50, mounted Chromium 32/32, focused frontend Node 7/7 and Storybook 94/94, plus workspace typecheck, lint and diff checks. Its 47-row pagination and failure/session tests used synthetic mocks, not live multi-page Supabase data; these earlier results were not rerun during documentation finalization. Defer live multi-page pagination, physical-device virtual-keyboard/safe-area checks, and remaining deployment and feature security checks. Drafts and keys remain in memory; existing lint and Storybook warnings remain. Step 6.7 Home Feed is next; no deployment acceptance is implied.

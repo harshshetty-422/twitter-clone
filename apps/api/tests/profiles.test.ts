@@ -30,6 +30,7 @@ test("profile API uses verified caller and exact RLS-scoped counts", async (t) =
       if (mode === "missing") return Response.json([]);
       return Response.json([{ id: mode === "bad-data" ? "invalid" : profileId, username: "other_user", display_name: "Other User", bio: null, avatar_url: null, avatar_public_id: "do-not-expose" }]);
     }
+    if (init?.method !== "HEAD") return Response.json([]);
     if (mode === "count-fail") return new Response(null, { status: 503 });
     if (mode === "count-missing") return new Response(null, { status: 200 });
     const followers = url.searchParams.has("following_id");
@@ -45,12 +46,12 @@ test("profile API uses verified caller and exact RLS-scoped counts", async (t) =
   t.after(async () => { server.close(); await once(server, "close"); });
   const call = (username: string, token = "valid.valid.valid") => fetch(`${origin}/api/profiles/${username}`, { headers: { authorization: `Bearer ${token}` } });
   const response = await call("other_user"); assert.equal(response.status, 200); assert.equal(response.headers.get("cache-control"), "private, no-store");
-  assert.deepEqual(await response.json(), { data: { id: profileId, username: "other_user", displayName: "Other User", bio: null, avatarUrl: null, followerCount: 3, followingCount: 5 } });
+  assert.deepEqual(await response.json(), { data: { id: profileId, username: "other_user", displayName: "Other User", bio: null, avatarUrl: null, followerCount: 3, followingCount: 5, isFollowing: false } });
   assert.ok(seen.every((entry) => entry.token === "Bearer valid.valid.valid"));
   assert.ok(seen.some((entry) => entry.select === "id,username,display_name,bio,avatar_url" && entry.filter === "eq.other_user"));
-  const counts = seen.filter((entry) => entry.path.endsWith("/follows")); assert.equal(counts.length, 2);
+  const counts = seen.filter((entry) => entry.path.endsWith("/follows") && entry.method === "HEAD"); assert.equal(counts.length, 2);
   assert.ok(counts.every((entry) => entry.method === "HEAD" && entry.prefer?.includes("count=exact") && entry.filter === `eq.${profileId}`));
-  mode = "zero"; assert.deepEqual((await (await call("other_user")).json()).data, { id: profileId, username: "other_user", displayName: "Other User", bio: null, avatarUrl: null, followerCount: 0, followingCount: 0 });
+  mode = "zero"; assert.deepEqual((await (await call("other_user")).json()).data, { id: profileId, username: "other_user", displayName: "Other User", bio: null, avatarUrl: null, followerCount: 0, followingCount: 0, isFollowing: false });
   for (const [result, status, code, message] of [
     [await fetch(`${origin}/api/profiles/other_user`), 401, "UNAUTHORIZED", "Authentication required"],
     [await call("other_user", "invalid.invalid.invalid"), 401, "UNAUTHORIZED", "Authentication required"],

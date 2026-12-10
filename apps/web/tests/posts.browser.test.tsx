@@ -7,8 +7,49 @@ import { userEvent } from "vitest/browser";
 const mock = vi.hoisted(() => ({ create: vi.fn(), active: true }));
 vi.mock("@/components/query-provider", () => ({ usePrivateSession: () => ({ userId: "11111111-1111-4111-8111-111111111111", isActive: () => mock.active, api: {} }) }));
 vi.mock("@/lib/posts", async (original) => ({ ...(await original<typeof import("../lib/posts")>()), createPost: mock.create }));
-import { PostComposer } from "../components/posts/post-composer";
+import { PostComposer, PostComposerProvider } from "../components/posts/post-composer";
+import { ComposeTrigger } from "../components/posts/compose-trigger";
 import { ApiClientError } from "../lib/api-client";
+
+test("shared composer keeps a draft, confirms discard and closes after success", async () => {
+  mock.active = true; mock.create.mockReset(); mock.create.mockResolvedValue({});
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host);
+  try {
+    await act(async () => root.render(<QueryClientProvider client={new QueryClient()}><PostComposerProvider><PostComposer /><ComposeTrigger placement="mobile" /></PostComposerProvider></QueryClientProvider>));
+    await userEvent.fill(host.querySelector("textarea")!, "shared draft");
+    const trigger = host.querySelector<HTMLButtonElement>('[aria-label="Compose post"]')!;
+    await act(async () => { trigger.click(); });
+    let dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(dialog.querySelector("textarea")?.value).toBe("shared draft");
+    await userEvent.click(dialog.querySelector<HTMLButtonElement>('[aria-label="Close compose dialog"]')!);
+    const confirm = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]')).find((element) => element.textContent?.includes("Discard post?"))!;
+    await userEvent.click(Array.from(confirm.querySelectorAll("button")).find((button) => button.textContent === "Keep writing")!);
+    dialog = Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"]')).find((element) => element.textContent?.includes("Compose post"))!;
+    expect(dialog.querySelector("textarea")?.value).toBe("shared draft");
+    await userEvent.click(dialog.querySelector<HTMLButtonElement>('button[type="submit"]')!);
+    await vi.waitFor(() => expect(mock.create).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+    expect(host.querySelector("textarea")?.value).toBe("");
+  } finally { await act(async () => root.unmount()); host.remove(); }
+});
+
+test("dialog retry preserves an uncertain submission across both entry points", async () => {
+  mock.active = true; mock.create.mockReset(); mock.create.mockRejectedValueOnce(new Error("network")).mockResolvedValueOnce({});
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host);
+  try {
+    await act(async () => root.render(<QueryClientProvider client={new QueryClient()}><PostComposerProvider><PostComposer /><ComposeTrigger placement="mobile" /></PostComposerProvider></QueryClientProvider>));
+    await userEvent.fill(host.querySelector("textarea")!, "uncertain draft");
+    await act(async () => { host.querySelector<HTMLButtonElement>('[aria-label="Compose post"]')!.click(); });
+    const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+    await userEvent.click(dialog.querySelector<HTMLButtonElement>('button[type="submit"]')!);
+    await vi.waitFor(() => expect(dialog.textContent).toContain("result is uncertain"));
+    expect(host.querySelector("textarea")?.disabled).toBe(true);
+    await userEvent.click(dialog.querySelector<HTMLButtonElement>('button[type="submit"]')!);
+    await vi.waitFor(() => expect(mock.create).toHaveBeenCalledTimes(2));
+    expect(mock.create.mock.calls[0]?.slice(1)).toEqual(mock.create.mock.calls[1]?.slice(1));
+    await vi.waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+  } finally { await act(async () => root.unmount()); host.remove(); }
+});
 
 test("definite initial rejection unlocks the original draft for editing", async () => {
   mock.active = true; mock.create.mockReset(); mock.create.mockRejectedValueOnce(new ApiClientError("VALIDATION_ERROR", 400, "safe")).mockResolvedValueOnce({});
