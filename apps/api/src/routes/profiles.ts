@@ -12,7 +12,7 @@ import { getReplyCounts } from "../lib/reply-counts.js";
 // Matches onboarding's exact lowercase ASCII username rule.
 const usernameSchema = z.string().regex(/^[a-z0-9_]{3,15}$(?![\s\S])/);
 const profileSchema = z.object({ id: z.string().uuid(), username: usernameSchema, display_name: z.string(), bio: z.string().nullable(), avatar_url: z.string().nullable() });
-const postRowSchema = z.object({ id: z.string().uuid(), content: z.string(), created_at: cursorSchema.shape.createdAt });
+const postRowSchema = z.object({ id: z.string().uuid(), content: z.string(), created_at: cursorSchema.shape.createdAt, image_url: z.string().url().nullable().optional(), image_alt_text: z.string().nullable().optional() });
 const socialProfileSchema = z.object({ id: z.string().uuid(), username: usernameSchema, display_name: z.string(), avatar_url: z.string().nullable() });
 const followRowSchema = z.object({ follower_id: z.string().uuid(), following_id: z.string().uuid(), created_at: cursorSchema.shape.createdAt });
 const followPairSchema = z.object({ follower_id: z.string().uuid(), following_id: z.string().uuid() });
@@ -31,7 +31,7 @@ const updateSchema = z.object({
   bio: z.string().refine((value) => validText(value, 160)).nullable().transform((value) => value !== null && whitespaceOnly.test(value) ? null : value).optional(),
 }).strict().refine((value) => Object.keys(value).length > 0);
 
-async function sendProfile(response: Response, supabase: SupabaseClient, data: unknown, viewerId: string, afterUpdate = false) {
+export async function sendProfile(response: Response, supabase: SupabaseClient, data: unknown, viewerId: string, afterUpdate = false) {
   const unavailable = () => {
     if (!afterUpdate) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
     const body: ApiError = { error: { code: "SERVICE_UNAVAILABLE", message: "The update may have succeeded, but the profile could not be refreshed." } };
@@ -144,7 +144,7 @@ export function createProfilesRouter(auth: RequestHandler = requireAuth) {
     if (!profile.data) { sendApiError(response, "NOT_FOUND"); return; }
     const author = profileSchema.safeParse(profile.data);
     if (!author.success) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
-    let query = supabase.from("posts").select("id, content, created_at").eq("user_id", author.data.id)
+    let query = supabase.from("posts").select("id, content, created_at, image_url, image_alt_text").eq("user_id", author.data.id)
       .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(pageSize + 1);
     if (cursor) query = query.or(`created_at.lt.${cursor.createdAt},and(created_at.eq.${cursor.createdAt},id.lt.${cursor.id})`);
     const result = await query;
@@ -155,7 +155,7 @@ export function createProfilesRouter(auth: RequestHandler = requireAuth) {
     const ids = page.map((post) => post.id);
     const [likes, counts] = await Promise.all([getLikeSummaries(supabase, ids), getReplyCounts(supabase, ids)]);
     if (!likes || !counts) { sendApiError(response, "SERVICE_UNAVAILABLE"); return; }
-    const body: ApiPaginated<Post> = { data: { items: page.map((post) => ({ id: post.id, content: post.content, createdAt: post.created_at, ...likes.get(post.id)!, replyCount: counts.get(post.id)!,
+    const body: ApiPaginated<Post> = { data: { items: page.map((post) => ({ id: post.id, content: post.content, createdAt: post.created_at, ...likes.get(post.id)!, replyCount: counts.get(post.id)!, ...(post.image_url ? { image: { url: post.image_url, altText: post.image_alt_text ?? null } } : {}),
       author: { id: author.data.id, username: author.data.username, displayName: author.data.display_name, avatarUrl: author.data.avatar_url } })),
       nextCursor: rows.data.length > pageSize && last ? Buffer.from(JSON.stringify({ createdAt: last.created_at, id: last.id })).toString("base64url") : null } };
     response.json(body);

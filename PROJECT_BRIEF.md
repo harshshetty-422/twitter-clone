@@ -1,6 +1,6 @@
 # Twitter Clone MVP — requirements reference
 
-**Implementation handover (not a change to the brief):** Steps 6.5 through 6.9 are complete for MVP development within documented limits; Step 6.10 Core Integration is next. Image posts and the other outstanding mandatory MVP features remain required. The original PDF remains authoritative and has not been independently verified in this environment.
+**Implementation handover (not a change to the brief):** Phase 7 media implementation and verification are complete based on the recorded and user-reported checks. Commit and push remain pending approval. Phase 8, real-time notifications using Socket.io, is the next implementation milestone. The original PDF remains authoritative and has not been independently verified in this environment.
 
 Paraphrased from the official brief dated November 30, 2026. The original PDF remains authoritative.
 

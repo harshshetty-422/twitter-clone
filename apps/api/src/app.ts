@@ -5,6 +5,8 @@ import { restrictedCors } from "./middleware/cors.js";
 import { createPostsRouter } from "./routes/posts.js";
 import { createFeedRouter } from "./routes/feed.js";
 import { createRepliesRouter } from "./routes/replies.js";
+import { createAvatarRouter } from "./routes/avatar.js";
+import { createMediaRouter } from "./routes/media.js";
 
 export const app = express();
 
@@ -15,6 +17,8 @@ app.get("/health", (_request: Request, response: Response) => {
   response.status(200).json({ status: "ok", service: "twitter-clone-api" });
 });
 
+app.use("/api/profiles", createAvatarRouter());
+app.use("/api/media", createMediaRouter());
 app.use("/api/profiles", createProfilesRouter());
 app.use("/api", createRepliesRouter());
 app.use("/api/posts", createPostsRouter());

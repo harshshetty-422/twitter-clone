@@ -4,7 +4,7 @@ import type { createApiClient } from "@/lib/api-client";
 import { ApiClientError } from "@/lib/api-client";
 
 const authorSchema = z.object({ id: z.string().uuid(), username: z.string().regex(/^[a-z0-9_]{3,15}$/), displayName: z.string().min(1), avatarUrl: z.string().url().refine((v) => /^https?:/i.test(v)).nullable() }).strict();
-const postSchema = z.object({ id: z.string().uuid(), content: z.string(), createdAt: z.string().refine((v) => Number.isFinite(Date.parse(v))), likeCount: z.number().int().nonnegative().safe(), isLiked: z.boolean(), replyCount: z.number().int().nonnegative().safe(), author: authorSchema }).strict();
+const postSchema = z.object({ id: z.string().uuid(), content: z.string(), createdAt: z.string().refine((v) => Number.isFinite(Date.parse(v))), likeCount: z.number().int().nonnegative().safe(), isLiked: z.boolean(), replyCount: z.number().int().nonnegative().safe(), image: z.object({ url: z.string().url().refine((v) => /^https?:/i.test(v)), altText: z.string().nullable() }).strict().optional(), author: authorSchema }).strict();
 const replySchema = z.object({ id: z.string().uuid(), postId: z.string().uuid(), content: z.string(), createdAt: z.string().refine((v) => Number.isFinite(Date.parse(v))), author: authorSchema }).strict();
 const replyPageSchema = z.object({ items: z.array(replySchema).max(20), nextCursor: z.string().min(1).max(512).nullable() }).strict();
 const likeSchema = z.object({ likeCount: z.number().int().nonnegative().safe(), isLiked: z.boolean() }).strict();
@@ -49,8 +49,12 @@ export function fetchFeed(api: Api, cursor: string | null, signal: AbortSignal) 
 export function fetchPosts(api: Api, username: string, cursor: string | null, signal: AbortSignal) {
   return api.request(`/api/profiles/${encodeURIComponent(username)}/posts${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`, isPostPage, { signal });
 }
-export function createPost(api: Api, content: string, key: string) {
-  return api.request("/api/posts", isPost, { method: "POST", body: { content }, idempotencyKey: key });
+export function uploadPostImage(api: Api, file: File, key: string) {
+  const body = new FormData(); body.append("file", file);
+  return api.request("/api/media/post-images", (value): value is { id: string } => z.object({ id: z.string().uuid() }).strict().safeParse(value).success, { method: "POST", body, idempotencyKey: key });
+}
+export function createPost(api: Api, content: string, key: string, mediaId?: string, imageAltText?: string | null) {
+  return api.request("/api/posts", isPost, { method: "POST", body: { content, ...(mediaId ? { mediaId, imageAltText: imageAltText ?? null } : {}) }, idempotencyKey: key });
 }
 export function deletePost(api: Api, id: string) {
   return api.request(`/api/posts/${encodeURIComponent(id)}`, (value): value is undefined => value === undefined, { method: "DELETE", expectNoContent: true });

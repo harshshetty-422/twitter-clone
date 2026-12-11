@@ -4,14 +4,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-const mock = vi.hoisted(() => ({ create: vi.fn(), remove: vi.fn(), like: vi.fn(), likeState: vi.fn(), active: true }));
+const mock = vi.hoisted(() => ({ create: vi.fn(), upload: vi.fn(), remove: vi.fn(), like: vi.fn(), likeState: vi.fn(), active: true }));
 vi.mock("@/components/query-provider", () => ({ usePrivateSession: () => ({ userId: "11111111-1111-4111-8111-111111111111", isActive: () => mock.active, api: {} }) }));
-vi.mock("@/lib/posts", async (original) => ({ ...(await original<typeof import("../lib/posts")>()), createPost: mock.create, deletePost: mock.remove, setLike: mock.like, fetchLikeState: mock.likeState }));
+vi.mock("@/lib/posts", async (original) => ({ ...(await original<typeof import("../lib/posts")>()), createPost: mock.create, uploadPostImage: mock.upload, deletePost: mock.remove, setLike: mock.like, fetchLikeState: mock.likeState }));
 import { PostComposer, PostComposerProvider } from "../components/posts/post-composer";
 import { ComposeTrigger } from "../components/posts/compose-trigger";
 import { PostCard } from "../components/posts/post-card";
 import { ApiClientError } from "../lib/api-client";
 import { queryKeys } from "../lib/query-keys";
+async function pngFixture() { const canvas = document.createElement("canvas"); canvas.width = 2; canvas.height = 2; const blob = await new Promise<Blob>((resolve) => canvas.toBlob((value) => resolve(value!), "image/png")); return new File([blob], "photo.png", { type: "image/png" }); }
 const confirmedPost = { id: "22222222-2222-4222-8222-222222222222", content: "hello", createdAt: "2026-01-01T00:00:00Z", likeCount: 0, isLiked: false, replyCount: 0, author: { id: "11111111-1111-4111-8111-111111111111", username: "alice", displayName: "Alice", avatarUrl: null } };
 
 test("like and unlike share a fixed 22px heart and reject duplicate clicks while pending", async () => {
@@ -303,4 +304,81 @@ test("pending submission is disabled and late rejection after deactivation has n
     expect(host.textContent).not.toContain("draft is available");
     expect(host.textContent).not.toContain("result is uncertain");
   } finally { await act(async () => root.unmount()); host.remove(); mock.active = true; }
+});
+
+
+test("image-only post retries creation with the same uploaded asset and operation key", async () => {
+  mock.active = true; mock.upload.mockReset().mockResolvedValue({ id: "44444444-4444-4444-8444-444444444444" });
+  mock.create.mockReset().mockRejectedValueOnce(new Error("network")).mockResolvedValueOnce({ ...confirmedPost, content: "", image: { url: "https://example.com/image.png", altText: "A view" } });
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host); const client = new QueryClient();
+  try {
+    await act(async () => root.render(<QueryClientProvider client={client}><PostComposer /></QueryClientProvider>));
+    const input = host.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const transfer = new DataTransfer(); transfer.items.add(await pngFixture());
+    await act(async () => { input.files = transfer.files; input.dispatchEvent(new Event("change", { bubbles: true })); });
+    await vi.waitFor(() => expect(host.querySelector('img[alt="Selected image preview"]')).not.toBeNull());
+    await userEvent.fill(host.querySelector<HTMLTextAreaElement>('textarea[id$="-alt"]')!, "A view");
+    await userEvent.click(host.querySelector('button[type="submit"]')!);
+    await vi.waitFor(() => expect(host.textContent).toContain("Retry post"));
+    await userEvent.click(host.querySelector('button[type="submit"]')!);
+    await vi.waitFor(() => expect(host.textContent).toContain("Your post was published"));
+    expect(mock.upload).toHaveBeenCalledTimes(1); expect(mock.create).toHaveBeenCalledTimes(2);
+    expect(mock.create.mock.calls[0]![2]).toBe(mock.create.mock.calls[1]![2]);
+    expect(mock.create.mock.calls[1]!.slice(1)).toEqual(["", mock.create.mock.calls[0]![2], "44444444-4444-4444-8444-444444444444", "A view"]);
+  } finally { await act(async () => root.unmount()); client.clear(); host.remove(); }
+});
+
+test("post image renders accessible alternative text and graceful failure", async () => {
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host); const client = new QueryClient();
+  try {
+    await act(async () => root.render(<QueryClientProvider client={client}><PostCard post={{ ...confirmedPost, image: { url: "https://example.com/image.png", altText: "A view" } }} viewerId={confirmedPost.author.id} /></QueryClientProvider>));
+    const image = host.querySelector<HTMLImageElement>('img[alt="A view"]')!; expect(image).not.toBeNull();
+    await act(async () => image.dispatchEvent(new Event("error"))); expect(host.textContent).toContain("Image unavailable");
+  } finally { await act(async () => root.unmount()); client.clear(); host.remove(); }
+});
+
+
+test("composer rejects unsupported and oversized images and allows preview removal", async () => {
+  const host = document.createElement("div"); document.body.append(host); const root = createRoot(host); const client = new QueryClient();
+  try {
+    await act(async () => root.render(<QueryClientProvider client={client}><PostComposer /></QueryClientProvider>));
+    const input = host.querySelector<HTMLInputElement>('input[type="file"]')!;
+    async function select(file: File) { const transfer = new DataTransfer(); transfer.items.add(file); await act(async () => { input.files = transfer.files; input.dispatchEvent(new Event("change", { bubbles: true })); }); }
+    await select(new File(["x"], "bad.gif", { type: "image/gif" })); expect(host.textContent).toContain("Choose a JPEG");
+    await select(new File([new Uint8Array(5 * 1024 * 1024 + 1)], "big.png", { type: "image/png" })); expect(host.textContent).toContain("up to 5 MiB");
+    await select(await pngFixture()); await vi.waitFor(() => expect(host.querySelector('img[alt="Selected image preview"]')).not.toBeNull());
+    await userEvent.click(Array.from(host.querySelectorAll("button")).find((button) => button.textContent === "Remove image")!);
+    expect(host.querySelector('img[alt="Selected image preview"]')).toBeNull();
+  } finally { await act(async () => root.unmount()); client.clear(); host.remove(); }
+});
+
+
+test("image preparation downsizes high-resolution JPEG within axis and pixel limits", async () => {
+  const { prepareImage } = await import("../lib/prepare-image");
+  const canvas = document.createElement("canvas"); canvas.width = 5692; canvas.height = 3795;
+  const blob = await new Promise<Blob>((resolve) => canvas.toBlob((value) => resolve(value!), "image/jpeg", 0.7));
+  const image = new File([blob], "photo.jpg", { type: "image/jpeg" }); const result = await prepareImage(image, "post");
+  const bitmap = await createImageBitmap(result); expect(bitmap.width).toBeLessThanOrEqual(4096); expect(bitmap.height).toBeLessThanOrEqual(4096); expect(bitmap.width * bitmap.height).toBeLessThanOrEqual(16_000_000);
+  expect(Math.abs(bitmap.width / bitmap.height - 5692 / 3795)).toBeLessThan(0.002); expect(result.size).toBeLessThanOrEqual(5_242_880); bitmap.close(); canvas.width = 0; canvas.height = 0;
+});
+
+test("image preparation preserves compliant images and rejects invalid, animated and over-limit input", async () => {
+  const { prepareImage, inspectImage } = await import("../lib/prepare-image");
+  const file = await pngFixture(); expect(await prepareImage(file, "post")).toBe(file);
+  await expect(prepareImage(new File(["bad"], "bad.png", { type: "image/png" }), "post")).rejects.toThrow();
+  await expect(prepareImage(new File([new Uint8Array(2_097_153)], "large.png", { type: "image/png" }), "avatar")).rejects.toThrow(/2 MiB/);
+  const bytes = new Uint8Array(await file.arrayBuffer()); const animation = new Uint8Array(bytes.length + 12); animation.set(bytes.subarray(0, 33)); animation.set([0,0,0,0,97,99,84,76,0,0,0,0], 33); animation.set(bytes.subarray(33),45);
+  expect(() => inspectImage(animation, "image/png")).toThrow(/Animated/);
+});
+
+
+test("image preparation rejects a resized output over the upload limit", async () => {
+  const { prepareImage } = await import("../lib/prepare-image");
+  const canvas = document.createElement("canvas"); canvas.width = 4100; canvas.height = 32;
+  const blob = await new Promise<Blob>((resolve) => canvas.toBlob((value) => resolve(value!), "image/jpeg"));
+  const original = HTMLCanvasElement.prototype.toBlob;
+  try {
+    HTMLCanvasElement.prototype.toBlob = function (callback) { callback(new Blob([new Uint8Array(5_242_881)], { type: "image/jpeg" })); };
+    await expect(prepareImage(new File([blob], "wide.jpg", { type: "image/jpeg" }), "post")).rejects.toThrow(/resized image exceeds/);
+  } finally { HTMLCanvasElement.prototype.toBlob = original; canvas.width = 0; canvas.height = 0; }
 });

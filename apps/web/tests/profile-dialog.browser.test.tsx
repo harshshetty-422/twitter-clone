@@ -197,3 +197,39 @@ for (const transition of ["logout", "switch"] as const) for (const outcome of ["
     if (transition === "switch") { expect(document.body.textContent).toContain("Signed in: sam"); expect(cache.getQueryData(queryKeys.profile(b.id, b.username))).toEqual(b); }
   });
 }
+
+
+test("profile preview shows draft without saving and returns to editing", async () => {
+  await openAndEdit("Display name", "Draft name");
+  await userEvent.click(button("Preview")); expect(document.body.textContent).toContain("Draft name");
+  expect(document.body.textContent).toContain("Previewing unsaved profile details"); expect(mocks.update).not.toHaveBeenCalled();
+  await userEvent.click(Array.from(document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')).find((item) => item.textContent === "Edit")!); expect(document.querySelector<HTMLInputElement>('input[name="displayName"]')?.value).toBe("Draft name");
+  await userEvent.click(document.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!); expect(mocks.update).not.toHaveBeenCalled();
+});
+
+
+test("profile preview keeps the photo draft and hides editing controls", async () => {
+  await userEvent.click(button("Edit profile"));
+  const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+  const avatar = dialog.querySelector<HTMLElement>('[data-slot="avatar"]')!;
+  expect(avatar.className).toContain("aspect-square"); expect(avatar.parentElement?.className).toContain("sm:size-28");
+  const canvas = document.createElement("canvas"); canvas.width = 2; canvas.height = 2;
+  const blob = await new Promise<Blob>((resolve) => canvas.toBlob((value) => resolve(value!), "image/png"));
+  await userEvent.upload(dialog.querySelector<HTMLInputElement>('input[type="file"]')!, new File([blob], "photo.png", { type: "image/png" }));
+  await vi.waitFor(() => expect(Array.from(dialog.querySelectorAll("button")).some((item) => item.textContent === "Save photo")).toBe(true));
+  await userEvent.click(button("Preview"));
+  expect(dialog.querySelector('input[type="file"]')).toBeNull(); expect(dialog.textContent).not.toContain("Save photo"); expect(mocks.update).not.toHaveBeenCalled();
+  await userEvent.click(Array.from(dialog.querySelectorAll("button")).find((item) => item.textContent === "Edit")!);
+  expect(Array.from(dialog.querySelectorAll("button")).some((item) => item.textContent === "Save photo")).toBe(true);
+  await userEvent.click(Array.from(dialog.querySelectorAll("button")).find((item) => item.textContent?.includes("Cancel selection"))!);
+  expect(dialog.textContent).not.toContain("Save photo");
+});
+
+test("profile dialog keeps its header fixed above a scrollable body", async () => {
+  await userEvent.click(button("Edit profile"));
+  const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+  const header = dialog.querySelector<HTMLElement>('[data-slot="dialog-header"]')!;
+  const body = header.nextElementSibling as HTMLElement;
+  expect(dialog.className).toContain("flex-col"); expect(header.className).toContain("shrink-0"); expect(body.className).toContain("overflow-y-auto");
+  expect(dialog.querySelector('textarea[name="bio"]')).not.toBeNull();
+});

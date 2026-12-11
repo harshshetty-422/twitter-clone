@@ -19,6 +19,9 @@ test("only known pre-insertion errors are definite rejections", () => {
 test("post and page response validation rejects malformed public data", () => {
   const post = { id: "11111111-1111-4111-8111-111111111111", content: "hello", createdAt: "2026-01-01T12:00:00Z", likeCount: 0, isLiked: false, replyCount: 0, author: { id: "22222222-2222-4222-8222-222222222222", username: "alex", displayName: "Alex", avatarUrl: null } };
   assert.equal(isPost(post), true);
+  assert.equal(isPost({ ...post, content: "", image: { url: "https://example.com/photo.png", altText: null } }), true);
+  assert.equal(isFeedPage({ items: [{ ...post, image: { url: "https://example.com/photo.png", altText: "A view" } }], nextCursor: null }), true);
+  assert.equal(isPost({ ...post, image: { url: "javascript:alert(1)", altText: null } }), false);
   assert.equal(isPost({ ...post, idempotencyKey: "private" }), false);
   assert.equal(isPost({ ...post, createdAt: "bad" }), false);
   assert.equal(isPost({ ...post, replyCount: -1 }), false);

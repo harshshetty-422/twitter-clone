@@ -36,7 +36,7 @@ test("profile post pagination and owner deletion", async (t) => {
     assert.equal(url.searchParams.get("user_id"), `eq.${user}`);
     assert.equal(url.searchParams.get("order"), "created_at.desc,id.desc");
     assert.equal(url.searchParams.get("limit"), "21");
-    return Response.json(mode === "page" ? rows : mode === "second" ? [rows[20]] : []);
+    return Response.json(mode === "image" ? [{ ...rows[0], image_url: "https://res.cloudinary.com/example/image.png", image_alt_text: "photo" }] : mode === "page" ? rows : mode === "second" ? [rows[20]] : []);
   };
   const config = { url: "https://example.test", publishableKey: "sb_publishable_test" };
   const auth = createAuthMiddleware({ getConfig: () => config, createClient: (settings, token) => createRequestSupabaseClient(settings, token, fetcher) });
@@ -60,6 +60,7 @@ test("profile post pagination and owner deletion", async (t) => {
   const first = await call("/api/profiles/alice/posts"); assert.equal(first.status, 200);
   const firstBody = await first.json(); assert.equal(firstBody.data.items.length, 20);
   assert.deepEqual(firstBody.data.items[0], { id: rows[0]!.id, content: "post 0", createdAt: timestamp, likeCount: 0, isLiked: false, replyCount: 0, author: { id: user, username: "alice", displayName: "Alice", avatarUrl: null } });
+  mode = "image"; const withImage = await (await call("/api/profiles/alice/posts")).json(); assert.deepEqual(withImage.data.items[0].image, { url: "https://res.cloudinary.com/example/image.png", altText: "photo" }); mode = "page";
   const cursor = firstBody.data.nextCursor; assert.ok(cursor);
   mode = "second"; const second = await call(`/api/profiles/alice/posts?cursor=${cursor}`); const secondBody = await second.json();
   assert.equal(second.status, 200); assert.equal(secondBody.data.items[0].id, rows[20]!.id); assert.equal(secondBody.data.nextCursor, null);

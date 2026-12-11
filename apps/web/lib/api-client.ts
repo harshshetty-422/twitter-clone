@@ -61,14 +61,14 @@ export function createApiClient(expectedUserId: string, supabase?: SessionClient
       cancelled(options.signal);
       if (!isActive()) throw new ApiClientError("CANCELLED", null, "Request cancelled.");
       if (!token) throw new ApiClientError("AUTH_REQUIRED", 401, "Authentication required.");
-      let body: string | undefined;
+      let body: string | FormData | undefined;
       if (options.body !== undefined) {
-        try { body = JSON.stringify(options.body); } catch { throw new ApiClientError("INVALID_REQUEST", null, "Request body is invalid."); }
+        try { body = options.body instanceof FormData ? options.body : JSON.stringify(options.body); } catch { throw new ApiClientError("INVALID_REQUEST", null, "Request body is invalid."); }
         if (body === undefined) throw new ApiClientError("INVALID_REQUEST", null, "Request body is invalid.");
       }
       let response: Response;
       try {
-        response = await fetch(url, { method: options.method ?? "GET", headers: { Authorization: `Bearer ${token}`, Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...(options.idempotencyKey ? { "Idempotency-Key": options.idempotencyKey } : {}) }, body, signal: options.signal, redirect: "error", cache: "no-store", credentials: "omit" });
+        response = await fetch(url, { method: options.method ?? "GET", headers: { Authorization: `Bearer ${token}`, Accept: "application/json", ...(body === undefined || body instanceof FormData ? {} : { "Content-Type": "application/json" }), ...(options.idempotencyKey ? { "Idempotency-Key": options.idempotencyKey } : {}) }, body, signal: options.signal, redirect: "error", cache: "no-store", credentials: "omit" });
       } catch {
         cancelled(options.signal);
         throw new ApiClientError("NETWORK_ERROR", null, "Unable to reach the API.");

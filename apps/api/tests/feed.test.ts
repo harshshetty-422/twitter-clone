@@ -19,6 +19,7 @@ test("feed authenticates, validates, maps and paginates caller-scoped RPC result
     if (url.pathname.endsWith("/profiles")) return Response.json(mode === "onboarding" ? [] : [{ id: user }]);
     if (url.pathname.endsWith("/rpc/post_like_summaries")) return Response.json(JSON.parse(String(init?.body)).p_post_ids.map((id: string) => ({ post_id: id, like_count: 0, is_liked: false })));
     if (url.pathname.endsWith("/rpc/post_reply_counts")) return Response.json(JSON.parse(String(init?.body)).p_post_ids.map((id: string) => ({ post_id: id, reply_count: 0 })));
+    if (url.pathname.endsWith("/rpc/post_image_summaries")) return Response.json(mode === "image" ? [{ post_id: rows[0]!.id, image_url: "https://res.cloudinary.com/example/image.png", image_alt_text: "photo" }] : []);
     assert.equal(url.pathname, "/rest/v1/rpc/home_feed");
     assert.equal(new Headers(init?.headers).get("authorization"), "Bearer valid.valid.valid");
     rpcCalls++; rpcBody = JSON.parse(String(init?.body));
@@ -48,6 +49,7 @@ test("feed authenticates, validates, maps and paginates caller-scoped RPC result
   const body = await first.json(); assert.equal(body.data.items.length, 20);
   assert.deepEqual(body.data.items[0], { id: rows[0]!.id, content: "post 0", createdAt: timestamp, likeCount: 0, isLiked: false, replyCount: 0, author: { id: user, username: "alice", displayName: "Alice", avatarUrl: null } });
   assert.deepEqual(rpcBody, { p_created_at: null, p_id: null });
+  mode = "image"; const withImage = await (await call()).json(); assert.deepEqual(withImage.data.items[0].image, { url: "https://res.cloudinary.com/example/image.png", altText: "photo" }); mode = "page";
   const cursor = body.data.nextCursor; assert.deepEqual(JSON.parse(Buffer.from(cursor,"base64url").toString()), { createdAt: timestamp, id: rows[19]!.id });
   mode = "second"; const second = await (await call(`/api/feed?cursor=${cursor}`)).json();
   assert.equal(second.data.items[0].id, rows[20]!.id); assert.equal(second.data.nextCursor, null);

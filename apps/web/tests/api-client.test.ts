@@ -27,6 +27,10 @@ test("authenticated API client validates responses and confines credentials", as
     assert.equal(new Headers(lastInit?.headers).get("content-type"), "application/json");
     await client.request("/api/posts", isText, { method: "POST", body: { content: "hello" }, idempotencyKey: "key-123" });
     assert.equal(new Headers(lastInit?.headers).get("idempotency-key"), "key-123");
+    const image = new FormData(); image.append("file", new Blob(["image"], { type: "image/png" }), "avatar.png");
+    await client.request("/api/profiles/me/avatar", isText, { method: "POST", body: image, idempotencyKey: "avatar-key" });
+    assert.equal(lastInit?.body, image); assert.equal(new Headers(lastInit?.headers).get("content-type"), null);
+    assert.equal(new Headers(lastInit?.headers).get("authorization"), "Bearer second.token.value");
     globalThis.fetch = async () => new Response(null, { status: 204 });
     assert.equal(await client.request("/api/posts/id", (value): value is undefined => value === undefined, { method: "DELETE", expectNoContent: true }), undefined);
     await fails(client.request("/api/posts/id", isText, { method: "DELETE" }), "INVALID_RESPONSE", 204);

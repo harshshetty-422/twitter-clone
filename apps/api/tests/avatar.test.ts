@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer } from "node:http";
+import test from "node:test";
+import express, { type RequestHandler } from "express";
+import sharp from "sharp";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { createMediaDatabase } from "../src/lib/media-database.js";
+import { createAvatarRouter } from "../src/routes/avatar.js";
+
+test("avatar endpoint authenticates, serializes upload ownership, and retains prior avatar on provider failure", async (t) => {
+  const id = "11111111-1111-4111-8111-111111111111"; let avatar: string | null = "https://example.test/old"; let uploads = 0; let owns = true; let fail = false; let completed = false;
+  let pause = false; let release!: () => void; let started!: () => void;
+  const uploadStarted = new Promise<void>((resolve) => { started = resolve; });
+  const uploadRelease = new Promise<void>((resolve) => { release = resolve; });
+  const supabase = { rpc: async (_name: string, args: { p_asset: string | null }) => { avatar = args.p_asset ? "https://example.test/new" : null; return { error: null }; }, from: (table: string) => ({ select: () => ({ eq: () => table === "profiles" ? { maybeSingle: async () => ({ data: { id, username: "alex", display_name: "Alex", bio: null, avatar_url: avatar }, error: null }) } : { count: 0, error: null } }) }) } as unknown as SupabaseClient;
+  const auth: RequestHandler = (req, res, next) => { if (req.get("authorization") !== "Bearer test") { res.status(401).end(); return; } req.auth = { userId: id, emailVerified: true, supabase }; next(); };
+  const db = { createAvatarIntent: async () => ({ asset_id: id, state: completed ? "cleanup_pending" : "uploading", owns_upload: owns, lease_ms: 100000, operation_complete: completed }), complete: async () => true } as unknown as ReturnType<typeof createMediaDatabase>;
+  const deps = { database: () => db, publicId: () => "id", upload: async () => { uploads++; if (fail) throw new Error("provider secret"); if (pause) { started(); await uploadRelease; } return { publicId: "id", assetId: "asset", secureUrl: "https://example.test/new", checksum: "x", format: "png", width: 1, height: 1, bytes: 1 }; } };
+  const app = express(); app.use("/api/profiles", createAvatarRouter(auth, (_req, _res, next) => next(), deps));
+  const server = createServer(app).listen(0, "127.0.0.1"); await once(server, "listening"); t.after(() => { server.closeAllConnections(); server.close(); });
+  const address = server.address(); assert.ok(address && typeof address !== "string"); const url = `http://127.0.0.1:${address.port}/api/profiles/me/avatar`;
+  const image = await sharp({ create: { width: 1, height: 1, channels: 3, background: "red" } }).png().toBuffer();
+  const call = (authenticated = true) => { const body = new FormData(); body.append("file", new Blob([new Uint8Array(image)]), "x.png"); return fetch(url, { method: "POST", headers: { ...(authenticated ? { authorization: "Bearer test" } : {}), "idempotency-key": id }, body }); };
+  assert.equal((await call(false)).status, 401); assert.equal(uploads, 0);
+  fail = true; const error = await call(); assert.equal(error.status, 503); assert.equal(avatar, "https://example.test/old"); assert.equal((await error.text()).includes("provider secret"), false);
+  fail = false; owns = false; assert.equal((await call()).status, 503); assert.equal(uploads, 1);
+  owns = true; assert.equal((await call()).status, 200); assert.equal(avatar, "https://example.test/new");
+  completed = true; assert.equal((await call()).status, 200); assert.equal(uploads, 2);
+  completed = false; pause = true; const inFlight = call(); await uploadStarted; owns = false;
+  assert.equal((await call()).status, 503); assert.equal(uploads, 3); release(); assert.equal((await inFlight).status, 200);
+  const removal = await fetch(url, { method: "DELETE", headers: { authorization: "Bearer test", "idempotency-key": id } }); assert.equal(removal.status, 200); assert.equal(avatar, null);
+});

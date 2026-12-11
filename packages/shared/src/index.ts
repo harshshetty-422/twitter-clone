@@ -28,6 +28,7 @@ export interface Post {
   likeCount: number;
   isLiked: boolean;
   replyCount: number;
+  image?: { url: string; altText: string | null };
   author: { id: string; username: string; displayName: string; avatarUrl: string | null };
 }
 

@@ -6,11 +6,19 @@ A full-stack Twitter-inspired social media application built using TypeScript an
 
 ## Project Status
 
+Phase 7 media implementation and verification are complete. Avatar upload, replacement and removal; post images with previews, alt text and image-only posts; client-side resizing; the static-banner profile editor; transactional ownership and idempotency; and automatic durable cleanup are implemented. The user reports restricted-role and both TLS legs verified, Cloudinary asset-state checks 16/16, and cleanup recovery after restart. Commit and push remain pending approval. Phase 8 real-time notifications using Socket.io is next; this is not public-deployment acceptance.
+
+The user reports final automated regression of 302/302: backend 89/89, Storybook 100/100, frontend browser integration 66/66 and standalone frontend 47/47. Workspace typecheck, production build, Storybook build and diff check passed; ESLint reported zero errors and four warnings. Manual avatar, post image, profile editor, resizing, duplicate submission and network recovery checks passed. These results were supplied by the user and were not rerun during this documentation task.
+
+Render sleep delays cleanup; Cloudinary's 60-second timeout measures socket inactivity, not total elapsed time; uncertain uploads require repeated reconciliation; and frontend retry keys do not survive reload. Supabase migration history requires reconciliation before automated migration deployment. Lint and Storybook bundling warnings and responsive testing scripts are deferred to Phase 9. Preserve free-tier operation and complete detailed learning after development and deployment.
+
 The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Express TypeScript API, shared package and Supabase migration directory are scaffolded.
 
 shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variables. The centralized Twitter-inspired light/dark design tokens preserve Geist typography and define semantic colors, spacing, radius and shadows.
 
-Current milestone: Step 6.10 — Core Integration and Phase 6 are complete for MVP development within documented limits. The user confirms all five final integration acceptance checks passed. Media management is next. This is not public-deployment acceptance. Automated regression passed 255/255 across backend, frontend Node, mounted Chromium and Storybook; typecheck, lint, production build and diff checks passed. These checks were not rerun during this documentation update.
+### Earlier feature checkpoints
+
+The following records are historical checkpoints; the current Phase 7 status above supersedes their then-pending media work.
 
 The user reports the Replies migration was applied to test and main, isolated rollback verification passed and all five live acceptance checks passed. Main preflight output was not explicitly supplied. Actual concurrent database transactions and live multi-page reply pagination remain unverified; notification integrity was checked in isolation, while timing-dependent recovery and account isolation were simulated. Durable idempotency and migration-history reconciliation remain deferred. See PROGRESS.md.
 
@@ -30,9 +38,9 @@ Step 6.6 live/manual acceptance is user-performed: profile follow/unfollow 10/10
 
 Text posts: authenticated, onboarded callers can create via `POST /api/posts`, retrieve profile posts via `GET /api/profiles/:username/posts`, and delete their own via `DELETE /api/posts/:id`. Creation uses a per-user UUID idempotency key and atomic database conflict handling; exact replays return the existing post and mismatched content returns 409. Profile posts use stable timestamp/ID cursor pagination and viewer-scoped, deduplicated infinite queries. The composer keeps the same in-memory key for uncertain retries and unlocks its draft on confirmed initial pre-write rejection. Reloading loses that key; offline-paused mutations currently display “Posting”. The user reports successful reconnection and deletion confirmation.
 
-User-reported acceptance: creation API 9/9, retrieval/deletion API 14/14, frontend functionality 26/26, final UI 7/7 and global interaction styling 7/7. Test data for both accounts was cleaned up. These are not independently rerun live checks. The approved classic Twitter-inspired shell, account menu, loading skeletons and light/dark interaction tokens are implemented. Media uploads and Cloudinary cleanup remain pending.
+User-reported acceptance: creation API 9/9, retrieval/deletion API 14/14, frontend functionality 26/26, final UI 7/7 and global interaction styling 7/7. Test data for both accounts was cleaned up. These are not independently rerun live checks. The approved classic Twitter-inspired shell, account menu, loading skeletons and light/dark interaction tokens are implemented. At that earlier checkpoint media uploads and Cloudinary cleanup were pending.
 
-Final automated verification independently run for this handover: frontend Node 41/41 with the documented test-only resolver, mounted browser 20/20, Storybook 84/84 and backend 47/47; workspace lint, typecheck, API/web production builds, Storybook build and `git diff --check` passed. Existing Avatar and intentional navigation lint warnings, Storybook build warnings and mocked refresh-token diagnostics remain. Full pgTAP requires an isolated database; migration-history reconciliation, deployed security checks and independent verification of the original PDF remain outstanding.
+At the earlier Step 6.5 handover, independently run verification was: frontend Node 41/41 with the documented test-only resolver, mounted browser 20/20, Storybook 84/84 and backend 47/47; workspace lint, typecheck, API/web production builds, Storybook build and `git diff --check` passed. Existing Avatar and intentional navigation lint warnings, Storybook build warnings and mocked refresh-token diagnostics remain. Full pgTAP requires an isolated database; migration-history reconciliation, deployed security checks and independent verification of the original PDF remain outstanding.
 
 The user reports successful live authentication, independent logout isolation and overnight session persistence beyond the configured access-token lifetime; exact renewal timing was not inspected. Profile-specific two-account RLS checks passed 22/22 as user-reported. Own-post creation/deletion was also user-confirmed; the temporary RLS harness was removed. The user previously reported all 52 pgTAP assertions passed using simulated roles. Step 6.2 regression passed 20 frontend, 9 backend and 64 Storybook tests, lint, typecheck, both production builds and diff checks. The Avatar lint warning and Storybook module-directive/plugin-timing warnings remain.
 
@@ -122,6 +130,8 @@ PostgreSQL -> Express -> Socket.io -> Frontend: live notifications
 | README.md | Project overview and setup |
 
 ## Local Development
+
+The optional media database provider uses the Supabase shared **session** pooler (`5432`), a restricted `media_backend` login and an explicit CA certificate. Set `MEDIA_DATABASE_URL` without a password or query parameters, `MEDIA_DATABASE_PASSWORD`, and `MEDIA_DATABASE_CA` (PEM contents) in the local process environment. All three must be present; missing or invalid configuration fails closed when media access is requested. The pool is bounded; when Cloudinary and restricted database settings are present, the in-process cleanup worker runs at startup and after each 15-minute delay. Never put these values in frontend variables or commit them. The connection check in `apps/api/src/scripts/verify-media-db.ts` is read-only and checks only selected privileges, not the complete role audit.
 
 ### Prerequisites
 
@@ -215,12 +225,24 @@ Set-Location ../..
 
 To run only the login/logout test, replace `tests/*.test.ts` with `tests/login-logout.test.ts`. Run the Next.js build separately to verify application bundling.
 
-```text
+From the repository root, run the backend, Storybook and workspace checks:
+
+```powershell
+npm run test --workspace apps/api
+npm run test-storybook
 npm run typecheck
 npm run lint
 npm run build
 npm run build-storybook
-npm run test-storybook
+git diff --check
+```
+
+Run the browser integration suite from `apps/web` (Playwright Chromium is required):
+
+```powershell
+Set-Location apps/web
+npx vitest --project=profile-integration --run
+Set-Location ../..
 ```
 
 ## Development Methodology
