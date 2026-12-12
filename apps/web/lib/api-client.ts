@@ -17,7 +17,7 @@ type Options<TBody> = { method?: Method; body?: TBody; signal?: AbortSignal; ide
 type SessionClient = Pick<ReturnType<typeof createClient>, "auth">;
 const knownCodes = new Set<string>(["INVALID_REQUEST", "VALIDATION_ERROR", "UNAUTHORIZED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "PAYLOAD_TOO_LARGE", "RATE_LIMITED", "INTERNAL_ERROR", "SERVICE_UNAVAILABLE"]);
 
-function apiOrigin(): string {
+export function apiOrigin(): string {
   try {
     const url = new URL(process.env.NEXT_PUBLIC_API_URL ?? "");
     const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);

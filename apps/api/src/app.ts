@@ -7,6 +7,7 @@ import { createFeedRouter } from "./routes/feed.js";
 import { createRepliesRouter } from "./routes/replies.js";
 import { createAvatarRouter } from "./routes/avatar.js";
 import { createMediaRouter } from "./routes/media.js";
+import { createNotificationsRouter } from "./routes/notifications.js";
 
 export const app = express();
 
@@ -23,6 +24,7 @@ app.use("/api/profiles", createProfilesRouter());
 app.use("/api", createRepliesRouter());
 app.use("/api/posts", createPostsRouter());
 app.use("/api/feed", createFeedRouter());
+app.use("/api/notifications", createNotificationsRouter());
 
 app.use((_request, response) => { sendApiError(response, "NOT_FOUND"); });
 app.use(handleApiError);

@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { useUnreadNotificationCount } from "@/components/notifications/use-notifications";
 
-type NavigationItem = { label: string; icon: "home" | "notifications" | "profile"; available: boolean };
+type NavigationItem = { label: string; icon: "home" | "notifications" | "profile" };
 const items: NavigationItem[] = [
-  { label: "Home", icon: "home", available: true },
-  { label: "Notifications", icon: "notifications", available: false },
-  { label: "Profile", icon: "profile", available: false },
+  { label: "Home", icon: "home" },
+  { label: "Notifications", icon: "notifications" },
+  { label: "Profile", icon: "profile" },
 ];
 
 function NavigationIcon({ icon }: { icon: NavigationItem["icon"] }) {
@@ -18,17 +20,20 @@ function NavigationIcon({ icon }: { icon: NavigationItem["icon"] }) {
 }
 
 export function ShellNavigation({ placement, username }: { placement: "desktop" | "mobile"; username: string }) {
+  const count = useUnreadNotificationCount();
+  return <ShellNavigationView placement={placement} username={username} unreadCount={count.isError ? undefined : count.data?.count} />;
+}
+
+export function ShellNavigationView({ placement, username, unreadCount }: { placement: "desktop" | "mobile"; username: string; unreadCount?: number }) {
   const mobile = placement === "mobile";
   const pathname = usePathname();
   return <nav aria-label={mobile ? "Mobile navigation" : "Primary navigation"}>
     <ul className={cn(mobile ? "flex items-center justify-around gap-1" : "grid gap-1")}>
-      {items.map((item) => <li key={item.label} className={mobile ? "flex-1" : undefined}>
-        {item.available || item.icon === "profile" ? <Link href={item.icon === "profile" ? `/profile/${encodeURIComponent(username)}` : "/"} aria-current={pathname === (item.icon === "profile" ? `/profile/${encodeURIComponent(username)}` : "/") ? "page" : undefined} className={cn("flex w-fit items-center gap-5 rounded-pill text-foreground transition-colors hover:bg-interaction-hover active:bg-interaction-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interaction-focus aria-[current=page]:font-bold", mobile ? "mx-auto min-h-14 justify-center px-4" : "min-h-12 px-4")}>
-          <NavigationIcon icon={item.icon} /><span className={mobile ? "sr-only" : "sr-only text-xl xl:not-sr-only"}>{item.label}</span>
-        </Link> : <button type="button" disabled aria-label={`${item.label} (coming soon)`} className={cn("flex w-full cursor-not-allowed items-center gap-5 rounded-pill text-muted-foreground opacity-60", mobile ? "min-h-14 justify-center px-2" : "min-h-12 px-4 text-left")}>
-          <NavigationIcon icon={item.icon} /><span className={mobile ? "sr-only" : "sr-only text-xl xl:not-sr-only"}>{item.label}</span>
-        </button>}
-      </li>)}
+      {items.map((item) => { const href = item.icon === "profile" ? `/profile/${encodeURIComponent(username)}` : item.icon === "notifications" ? "/notifications" : "/"; const count = item.icon === "notifications" ? unreadCount : undefined; return <li key={item.label} className={mobile ? "flex-1" : undefined}>
+        <Link href={href} aria-label={count && count > 0 ? `Notifications, ${count} unread` : item.label} aria-current={pathname === href ? "page" : undefined} className={cn("flex w-fit items-center gap-5 rounded-pill text-foreground transition-colors hover:bg-interaction-hover active:bg-interaction-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-interaction-focus aria-[current=page]:font-bold", mobile ? "mx-auto min-h-14 justify-center px-4" : "min-h-12 px-4")}>
+          <span className="relative"><NavigationIcon icon={item.icon} />{count !== undefined && count > 0 && <Badge aria-hidden="true" className="absolute -right-3 -top-2 min-h-5 px-1.5 py-0 text-xs">{count > 99 ? "99+" : count}</Badge>}</span><span className={mobile ? "sr-only" : "sr-only text-xl xl:not-sr-only"}>{item.label}</span>
+        </Link>
+      </li>; })}
     </ul>
   </nav>;
 }

@@ -74,6 +74,13 @@ For every task:
 - Maintain consistent naming and folder conventions.
 - Add comments where logic is not self-explanatory.
 
+## 5.1 UI Design Guidelines
+- Use a smooth, modern, minimal Twitter-inspired interface with the approved brand blue, light/dark themes, Geist typography, Tailwind CSS, shadcn/ui and semantic tokens.
+- Avoid unnecessary decorative borders; prefer flat layouts, subtle structural separators and ghost-style secondary actions. Preserve functional boundaries where they aid usability or accessibility.
+- Prefer consistent outlined Lucide-style icons. The project currently uses inline SVGs; do not add a dependency without approval.
+- Use borderless media with smooth rounded clipping, consistent spacing and radii, subtle theme-aware hover states and short 150–200ms transitions that respect reduced motion.
+- Minimize shadows and decorative effects while preserving accessible contrast, visible keyboard focus and adequate touch targets.
+
 ## 6. Security
 - Never hardcode credentials or API keys.
 - Never expose credentials or secrets.

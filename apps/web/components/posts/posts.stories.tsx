@@ -8,7 +8,22 @@ import { page } from "vitest/browser";
 const post = { id: "11111111-1111-4111-8111-111111111111", content: "A little update from the project.\nThanks for reading!", createdAt: "2026-01-01T12:00:00Z", likeCount: 0, isLiked: false, replyCount: 0, author: { id: "22222222-2222-4222-8222-222222222222", username: "alex", displayName: "Alex Rivera", avatarUrl: null } };
 const meta = preview.meta({ title: "Posts/Post card", component: PostCard, decorators: [(Story) => <QueryClientProvider client={new QueryClient()}><Story /></QueryClientProvider>] });
 export const Owner = meta.story({ args: { post, viewerId: post.author.id }, play: async ({ canvas, userEvent }) => { await expect(getComputedStyle(canvas.getByRole("article")).borderBottomWidth).toBe("1px"); const actions = canvas.getByRole("button", { name: "More" }); actions.focus(); await expect(actions).toHaveFocus(); await expect(document.querySelector('[role="tooltip"]')).toBeNull(); await userEvent.keyboard("{Enter}"); const body = within(document.body); await userEvent.click(body.getByRole("menuitem", { name: "Delete post" })); await waitFor(() => expect(body.getByRole("dialog", { name: "Delete post?" })).toBeVisible()); await userEvent.click(body.getByRole("button", { name: "Cancel" })); await waitFor(() => expect(actions).toHaveFocus()); } });
-export const WithImage = meta.story({ args: { post: { ...post, image: { url: "https://example.invalid/post-image.png", altText: "A sample image" } }, viewerId: post.author.id }, play: async ({ canvas }) => { await expect(canvas.getByRole("article")).toBeVisible(); } });
+export const WithImage = meta.story({ args: { post: { ...post, image: { url: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='360'%3E%3Crect width='640' height='360' fill='%239ab'/%3E%3C/svg%3E", altText: "A sample image" } }, viewerId: post.author.id }, play: async ({ canvas, userEvent }) => {
+  const article = canvas.getByRole("article"); const image = canvas.getByRole("img", { name: "A sample image" }); const link = image.closest("a")!;
+  await expect(link).toHaveAttribute("href", `/post/${post.id}`); await expect(image).toHaveAttribute("loading", "lazy");
+  const root = document.documentElement; const wasDark = root.classList.contains("dark"); const originalWidth = article.style.width;
+  try {
+    for (const dark of [false, true]) for (const width of [320, 600]) {
+      root.classList.toggle("dark", dark); article.style.width = `${width}px`;
+      const mediaStyle = getComputedStyle(link); const imageStyle = getComputedStyle(image);
+      await expect(mediaStyle.borderTopWidth).toBe("0px"); await expect(mediaStyle.borderRadius).not.toBe("0px"); await expect(mediaStyle.overflow).toBe("hidden");
+      await expect(imageStyle.objectFit).toBe("contain"); await expect(image.getBoundingClientRect().width).toBeLessThanOrEqual(link.getBoundingClientRect().width);
+      await expect(article.scrollWidth).toBeLessThanOrEqual(article.clientWidth);
+    }
+    await userEvent.tab(); await userEvent.tab(); await userEvent.tab(); await expect(link).toHaveFocus();
+    await expect(getComputedStyle(link).boxShadow).not.toBe("none");
+  } finally { root.classList.toggle("dark", wasDark); article.style.width = originalWidth; }
+} });
 export const Visitor = meta.story({ args: { post, viewerId: "33333333-3333-4333-8333-333333333333" }, play: async ({ canvas }) => { await expect(canvas.queryByRole("button", { name: "More" })).not.toBeInTheDocument(); } });
 export const ComposerUnavailable = meta.story({ render: () => <PostComposer /> });
 export const TimelineDividers = meta.story({

@@ -42,6 +42,12 @@ export interface Reply {
 
 export type LikeState = { likeCount: number; isLiked: boolean };
 
+export type Notification = {
+  id: string; type: "follow" | "like" | "reply"; postId: string | null;
+  replyId: string | null; isRead: boolean; createdAt: string; actor: Post["author"];
+};
+export type UnreadNotificationCount = { count: number };
+
 export type ProfileResponse = {
   id: string;
   username: string;

@@ -6,7 +6,15 @@ A full-stack Twitter-inspired social media application built using TypeScript an
 
 ## Project Status
 
-Phase 7 media implementation and verification are complete. Avatar upload, replacement and removal; post images with previews, alt text and image-only posts; client-side resizing; the static-banner profile editor; transactional ownership and idempotency; and automatic durable cleanup are implemented. The user reports restricted-role and both TLS legs verified, Cloudinary asset-state checks 16/16, and cleanup recovery after restart. Commit and push remain pending approval. Phase 8 real-time notifications using Socket.io is next; this is not public-deployment acceptance.
+Phase 7 media is complete at commit `3be0051` (push user-reported). Phase 8 notifications and UI refinements are implementation-complete, uncommitted and ready for explicit commit approval. The owner reports main notification migration and listener role installed, Express subscribed, and 10/11 live verification categories passed; account isolation was verified in mocked mounted-browser tests only. This is not public-deployment acceptance.
+
+Notifications use persistent database records, post-commit LISTEN/NOTIFY hints, a restricted TLS-verified listener, authenticated recipient-specific Socket.io rooms and authoritative caller-scoped REST refetching. `/notifications` offers All/Unread filters, cursor pages, individual and bulk read actions, and responsive navigation badges. Session leases clear private caches and disconnect sockets on logout or account switch. Socket authentication rejection may remain disconnected until token refresh or provider remount; REST stays available.
+
+The notification UI uses outlined pink heart and blue follow/reply inline SVGs, clickable rows, equal-width tabs with a full-width 3px blue underline and a compact borderless read action. Post images are borderless with rounded clipping; visible keyboard focus is preserved. Post/reply previews and specific-reply navigation are not in the existing contract/routes. The design preference is minimal flat layouts, subtle separators and theme-aware hover, ghost secondary actions, outlined Lucide-style icons, consistent radii and 150–200ms reduced-motion-aware transitions; retain functional borders, contrast and touch targets. Lucide is not currently installed.
+
+The pre-refinement Phase 8 regression passed 331/331: backend 95, standalone frontend 53, mounted browser 73 and Storybook 110, versus the Phase 7 baseline of 302. Typecheck, lint, production build and Storybook build passed; four lint warnings remain. The full run preceded a test-only lint correction and affected checks were rerun. Post-refinement focused checks passed 20/20 separately: notification browser 5, post media browser 1 and Storybook 14; web typecheck, lint and diff checks passed. These runs were not repeated for this documentation update.
+
+Outstanding: live account-switch isolation, token-expiry recovery, application database-listener interruption/recovery, live notification pagination with sufficient records, deployed reconnection, physical-device verification and migration-history reconciliation. Proposed Phase 8.5 is a minimal responsive discovery sidebar with search, suggestions, existing follow/unfollow controls and profile navigation; it is not implemented and requires architecture review and scope confirmation after the mandatory MVP is deployed and working.
 
 The user reports final automated regression of 302/302: backend 89/89, Storybook 100/100, frontend browser integration 66/66 and standalone frontend 47/47. Workspace typecheck, production build, Storybook build and diff check passed; ESLint reported zero errors and four warnings. Manual avatar, post image, profile editor, resizing, duplicate submission and network recovery checks passed. These results were supplied by the user and were not rerun during this documentation task.
 
@@ -18,7 +26,7 @@ shadcn/ui is initialized in `apps/web` with the Radix Nova preset and CSS variab
 
 ### Earlier feature checkpoints
 
-The following records are historical checkpoints; the current Phase 7 status above supersedes their then-pending media work.
+The following records are historical checkpoints; the current Phase 8 status above supersedes their then-pending work.
 
 The user reports the Replies migration was applied to test and main, isolated rollback verification passed and all five live acceptance checks passed. Main preflight output was not explicitly supplied. Actual concurrent database transactions and live multi-page reply pagination remain unverified; notification integrity was checked in isolation, while timing-dependent recovery and account isolation were simulated. Durable idempotency and migration-history reconciliation remain deferred. See PROGRESS.md.
 
@@ -28,9 +36,9 @@ Home shows chronological own and followed posts with cursor-based infinite scrol
 
 The user reports the feed migration and security verification passed on the main database and live API checks passed 16/16, including identity, verified email, membership, response contract and no-store headers. Temporary posts, follow relationships and follow notifications were cleaned up and the original follow relationship restored. Backend mock tests passed 51/51 plus a separate cursor boundary test 1/1. Live results were not independently rerun in this documentation task. Live multi-page HTTP pagination, migration-history reconciliation, production-scale performance and two existing frontend lint warnings remain pending.
 
-The foundation provides shared API contracts, sanitized backend errors, an authenticated frontend API client and identity-scoped QueryClient and keys. Private mutations use the session-aware wrappers and `effects.commit` described in ARCHITECTURE.md. Profiles, text posts and follows use this foundation; other feature APIs and deployed CORS remain pending.
+The foundation provides shared API contracts, sanitized backend errors, an authenticated frontend API client and identity-scoped QueryClient and keys. Private mutations use the session-aware wrappers and `effects.commit` described in ARCHITECTURE.md. Deployed CORS verification remains pending.
 
-Follow system: authenticated, onboarded callers can follow/unfollow through `PUT`/`DELETE /api/profiles/:username/follow`, retrieve viewer-relative status and exact counts on profiles, and browse `GET /api/profiles/:username/followers` or `/following` using 20-item timestamp/ID cursor pages. Profile and list controls optimistically synchronize viewer-scoped caches, roll back on failure and reconcile against the server; a failed authoritative refresh locks the affected control until reload. Profile and list pages provide confirmation, loading, empty and error states. The existing follow notification trigger is used; notification UI and live Socket.io delivery remain future work.
+Follow system: authenticated, onboarded callers can follow/unfollow through `PUT`/`DELETE /api/profiles/:username/follow`, retrieve viewer-relative status and exact counts on profiles, and browse `GET /api/profiles/:username/followers` or `/following` using 20-item timestamp/ID cursor pages. Profile and list controls optimistically synchronize viewer-scoped caches, roll back on failure and reconcile against the server; a failed authoritative refresh locks the affected control until reload. Profile and list pages provide confirmation, loading, empty and error states. The existing follow notification trigger supplies persistent notifications.
 
 The shared shell uses full-width mobile content and bottom navigation below 768px, a flexible timeline beside the compact sidebar from 768–1023px, and a 600px timeline at 1024px and above. Home offers a mobile account drawer and floating compose control; tablet/desktop keep inline composition and sidebar controls. One session-scoped draft and mutation serve inline and responsive compose dialogs, with discard confirmation and focus handling. Drafts and retry keys are in memory and can be lost on reload or shell destruction.
 
@@ -44,7 +52,7 @@ At the earlier Step 6.5 handover, independently run verification was: frontend N
 
 The user reports successful live authentication, independent logout isolation and overnight session persistence beyond the configured access-token lifetime; exact renewal timing was not inspected. Profile-specific two-account RLS checks passed 22/22 as user-reported. Own-post creation/deletion was also user-confirmed; the temporary RLS harness was removed. The user previously reported all 52 pgTAP assertions passed using simulated roles. Step 6.2 regression passed 20 frontend, 9 backend and 64 Storybook tests, lint, typecheck, both production builds and diff checks. The Avatar lint warning and Storybook module-directive/plugin-timing warnings remain.
 
-The authenticated shell includes responsive navigation, theme and logout controls and a protected homepage. Profile navigation opens the verified account profile; Notifications remains disabled until implemented. The server-rendered verified caller profile supplies the account name, handle and avatar or initials without shared caching. The user confirms all seven corrective manual checks passed, separately from automated tests.
+The authenticated shell includes responsive navigation, theme and logout controls and a protected homepage. Profile navigation opens the verified account profile; Notifications opens the protected notification page. The server-rendered verified caller profile supplies the account name, handle and avatar or initials without shared caching. The user confirms all seven earlier corrective manual checks passed, separately from automated tests.
 
 The final Step 6.4 review found zero confirmed Critical or High defects. Step 6.4 adds GET /api/profiles/:username, PATCH /api/profiles/me, restricted exact-origin CORS, runtime ProfileResponse validation, viewer-scoped profile queries, a responsive profile page and owner-only text-field editing. Username changes navigate to the updated profile and refresh the server-rendered shell; stale-refetch recovery preserves the dialog while hiding stale profile content. At the Step 6.4 checkpoint, avatar management and profile posts remained future work; text profile posts are now implemented. The user confirms 11 read-only, 17 edit-profile and 22 two-account authorization checks; these are user-reported, not independently verified by this documentation update. Scenario A was accepted with verification limitations, Scenario B passed user verification, and Scenario C recovery passed as reported: two browser PATCH requests, one upstream write and one blocked replay; original profile values were restored. Temporary testing infrastructure was removed.\n\nFinal recorded regression passed frontend Node tests 38/38 in normal React mode and 24/24 in the supported React server-condition subset, configured Vitest 90/90 (14 mounted profile tests plus 76 Storybook tests), backend 45/45, lint, typecheck, API/web builds and Storybook build. Existing Avatar/full-page-navigation lint warnings, Storybook build warnings and expected mocked refresh-token diagnostics remain. Production rate limiting, HTTPS/CORS, OAuth/SMTP configuration, migration-history reconciliation and auth URL/body log redaction remain obligations. Authenticated direct Supabase reads can include avatar_public_id, although the Express response omits it; direct Data API writes can bypass app-level whitespace-only bio normalization. The ID is not an authentication credential. Revisit these boundaries with media/schema work if stricter controls are required. The original PDF brief was present but unavailable to existing PDF readers; requirements review relied on PROJECT_BRIEF.md and does not claim independent PDF verification.
 
@@ -75,15 +83,15 @@ Design System Component Batches 1–3 (13 reusable UI components), application-l
 - Vercel — Frontend (public Storybook deployed separately at https://twitter-clone-storybook.vercel.app; main Twitter app not yet deployed)
 - Render — Backend (not yet deployed)
 
-## Planned Features
+## MVP Feature Status
 
 - User authentication (implemented; production configuration and deferred verification remain)
-- User profiles (retrieval, text-field editing and text posts implemented; avatar management pending)
+- User profiles and avatar management
 - Text and image posts
 - Likes and replies (implemented; verification limits remain)
 - Follow and unfollow (implemented; live multi-page list verification remains pending)
 - Personalized feed
-- Real-time notifications
+- Real-time notifications (implemented; live and deployment verification limits remain)
 
 All eight feature areas must work on the deployed application: accounts, profiles, text/image posts, following, feed, likes, replies and real-time notifications.
 Direct messages, reposts, quote posts, hashtags, trends, search, video, bookmarks, verification, ads and recommendation algorithms are deferred.
@@ -130,6 +138,8 @@ PostgreSQL -> Express -> Socket.io -> Frontend: live notifications
 | README.md | Project overview and setup |
 
 ## Local Development
+
+The API notification listener uses `NOTIFICATION_DATABASE_URL`, `NOTIFICATION_DATABASE_PASSWORD` and `NOTIFICATION_DATABASE_CA`. Configure all three together: the URL identifies the restricted `notification_listener.<project-ref>` role on the Supabase shared session pooler at port 5432, without a password or query parameters; supply the password and CA separately as server-only environment values. The client connects to the existing `NEXT_PUBLIC_API_URL`. The listener reserves one connection separate from the media pool. See [listener setup and verification](supabase/NOTIFICATION_LISTENER_SETUP.md); never commit actual secrets.
 
 The optional media database provider uses the Supabase shared **session** pooler (`5432`), a restricted `media_backend` login and an explicit CA certificate. Set `MEDIA_DATABASE_URL` without a password or query parameters, `MEDIA_DATABASE_PASSWORD`, and `MEDIA_DATABASE_CA` (PEM contents) in the local process environment. All three must be present; missing or invalid configuration fails closed when media access is requested. The pool is bounded; when Cloudinary and restricted database settings are present, the in-process cleanup worker runs at startup and after each 15-minute delay. Never put these values in frontend variables or commit them. The connection check in `apps/api/src/scripts/verify-media-db.ts` is read-only and checks only selected privileges, not the complete role audit.
 

@@ -1,12 +1,18 @@
 # Technical Decision Log
 
+## Phase 8 notification decisions
+
+The approved implementation uses one dedicated, restricted TLS-verified Supabase session-pooler listener and transient PostgreSQL signals containing only recipient IDs. Socket.io emits empty invalidations to server-derived recipient rooms; caller-scoped REST and RLS remain authoritative. Listener outages require resynchronization, not event replay. The owner reports test and main migration/role installation, listener subscription and 10/11 live categories passed; account isolation has mocked mounted-browser coverage only. Live account switching, token expiry, database-listener interruption, sufficient-record pagination and deployed reconnection remain unverified. Phase 8 is implementation-complete and uncommitted. Phase 7 was committed at `3be0051`; its push is user-reported.
+
+The client uses one socket per active tab/provider, current-token handshakes, guarded session cleanup and first-page cache resets for signals. Authentication rejection can leave it disconnected until token refresh or provider remount; REST remains available. The design preference is a minimal Twitter-inspired interface: flat surfaces, subtle separators and hover states, ghost secondary controls, outlined Lucide-style icons, borderless rounded media and 150–200ms reduced-motion-aware transitions, while preserving focus, contrast and touch targets. The current repository uses inline SVGs rather than an installed Lucide package; no new dependency is approved by this preference.
+
 ## Phase 7 completion and decisions
 
 Use Cloudinary through backend-validated, signed media operations, transactional ownership and separate idempotency keys for uploads and posts. Retain the restricted PostgreSQL role, TLS-verified free shared session pooler and no routine service-role access. Avatar changes and profile text changes have separate save controls; the profile banner is static. The frontend prepares oversized still images within the existing upload limits, and the backend validates all uploads independently.
 
 Run bounded, non-overlapping cleanup inside Express rather than adding infrastructure. Database leases, recovery and retry backoff retain jobs across restarts; uncertain uploads require repeated reconciliation. Render sleeping delays processing. The owner accepts the Cloudinary SDK's 60-second socket inactivity timeout rather than an absolute deadline, and in-memory frontend retry keys are lost on reload.
 
-The user reports Phase 7 implementation and verification complete, including database/TLS and live Cloudinary checks; commit and push await explicit approval. Migration history must be reconciled before automated migration deployment. Phase 8 Socket.io notifications are next. Preserve the approved free-tier stack and defer detailed learning until after development and deployment.
+The user reports Phase 7 implementation and verification complete, including database/TLS and live Cloudinary checks; commit `3be0051` was pushed as reported. Migration history must be reconciled before automated migration deployment. Preserve the approved free-tier stack and defer detailed learning until after development and deployment.
 
 ## Earlier decisions and checkpoints
 
@@ -165,7 +171,7 @@ Avatar intentionally uses a native `<img>` so arbitrary image URLs, direct image
 
 Supabase Auth uses verified email/password, an eight-character minimum password and shared username/display-name onboarding. Google OAuth with PKCE is implemented and live-verified as reported by the user. Password recovery uses a fixed PKCE callback, a server-verified authenticated session and `updateUser`; the user explicitly approved allowing an ordinary verified session rather than recovery-only authorization. A successful update requests global sign-out and local cookie cleanup; the response distinguishes unconfirmed revocation. The PKCE code is single-use, but password-update authorization is not strictly single-use, concurrent submissions are not atomically prevented, and revoked access tokens can remain valid until expiry. The user confirms the localhost recovery redirect and reports successful recovery email, callback, password reset, old-password rejection and new-password login. Recovery-link reuse remains inconclusive; live cross-device revocation remains unverified. A subsequent recovery email was not received; a Supabase rate limit is suspected but not confirmed through logs. Remaining recovery tests are deferred to final authentication verification. Explicit query-cache clearing and socket disconnection on logout remain future requirements when those features are introduced. No tokens or credentials may be logged.
 
-Hard deletion uses appropriate cascades. Track and retry Cloudinary cleanup for deleted posts and replaced avatars; user-facing account deletion is deferred until the required MVP works. Partial unique indexes prevent duplicate notifications, with authenticated recipient-specific Socket.io delivery after commit and missed-event recovery. No Redis or paid infrastructure is approved. The Phase 7 media retry mechanism is implemented; secure live-event delivery remains Phase 8 work.
+Hard deletion uses appropriate cascades. Track and retry Cloudinary cleanup for deleted posts and replaced avatars; user-facing account deletion is deferred until the required MVP works. Partial unique indexes prevent duplicate notifications, with authenticated recipient-specific Socket.io delivery after commit and missed-event recovery. No Redis or paid infrastructure is approved. The Phase 7 media retry mechanism and Phase 8 change-signal delivery are implemented within their documented verification limits.
 
 **Remaining for later feature and deployment work:**
 

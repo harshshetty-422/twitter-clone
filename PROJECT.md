@@ -89,7 +89,9 @@ Use one consolidated implementation and verification cycle per feature, prioriti
 
 ChatGPT acts as architect, planner, mentor and reviewer; Codex is the primary implementation assistant, GitHub Copilot the secondary assistant and Google Antigravity the backup. Use these within the zero-additional-expenditure constraint.
 
-Phase 5 decisions expand the planned MVP: verified email/password authentication, Google OAuth and shared profile onboarding; profile and social lists; accessible post image handling and post details; and persistent, filterable notifications. Phase 7 media implementation and verification are complete within documented MVP limits; commit and push remain pending approval. Phase 8, real-time notifications using Socket.io, is the next implementation milestone. Profile pinning is a deferred enhancement requiring separate planning. This checkpoint is not public-deployment acceptance. See ARCHITECTURE.md for security boundaries and DECISIONS.md for outstanding details. The MVP exclusions above remain in effect.
+Phase 5 decisions expand the planned MVP: verified email/password authentication, Google OAuth and shared profile onboarding; profile and social lists; accessible post image handling and post details; and persistent, filterable notifications. Phase 7 is complete and committed at `3be0051`. Phase 8 notifications are implementation-complete and ready for an explicitly approved commit, with live and deployment limitations in PROGRESS.md. Profile pinning remains deferred. This is not public-deployment acceptance; the MVP exclusions above remain in effect.
+
+Proposed Phase 8.5 is user discovery and a responsive three-column right sidebar, including user search, who-to-follow suggestions, existing follow/unfollow integration and profile navigation. It is planned, not implemented; architecture review and scope confirmation are required, and discovery remains deferred until the mandatory MVP is deployed and working.
 
 Implement one approved feature at a time. Research and compare the five major choices before feature coding. Deploy during week one and repeatedly thereafter.
 
