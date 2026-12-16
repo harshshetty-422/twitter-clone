@@ -1,5 +1,13 @@
 # Technical Decision Log
 
+## Phase 9.1 authentication presentation
+
+**Decision:** Keep authentication behavior route-driven and retain the existing Supabase/Auth API and server-guard architecture. `/` is public only for signed-out visitors; protected home and onboarding decisions remain server-side. Auth URLs compose the existing forms in one responsive AuthShell: a Radix dialog on desktop/tablet and one full-screen presentation on mobile. Do not duplicate forms, use local dialog state as an alternate navigation source, or change authentication/security contracts for presentation work.
+
+**Reason:** URL state preserves direct access, refresh and browser history while one responsive composition prevents duplicate IDs, focus traps, portals and overlays. It also preserves account-scoped QueryProvider behavior for authenticated home.
+
+**Artwork decision:** Retain the approved supplied bird geometry and visual values unchanged. Lifecycle handling may register and clean up pointer, media-query, pageshow and requestAnimationFrame work so desktop illumination resumes after history restoration; touch and reduced-motion stay static. Public-use branding clearance or replacement is required before public deployment.
+
 ## Phase 8 notification decisions
 
 The approved implementation uses one dedicated, restricted TLS-verified Supabase session-pooler listener and transient PostgreSQL signals containing only recipient IDs. Socket.io emits empty invalidations to server-derived recipient rooms; caller-scoped REST and RLS remain authoritative. Listener outages require resynchronization, not event replay. The owner reports test and main migration/role installation, listener subscription and 10/11 live categories passed; account isolation has mocked mounted-browser coverage only. Live account switching, token expiry, database-listener interruption, sufficient-record pagination and deployed reconnection remain unverified. Phase 8 is implementation-complete and uncommitted. Phase 7 was committed at `3be0051`; its push is user-reported.

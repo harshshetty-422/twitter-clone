@@ -4,6 +4,12 @@ A full-stack Twitter-inspired social media application built using TypeScript an
 
 **Public Storybook:** https://twitter-clone-storybook.vercel.app
 
+## Phase 9.1 authentication experience
+
+Phase 9.1 is implementation-complete and uncommitted. The approved Twittr landing page now serves signed-out visitors at `/`; authenticated users retain the protected Home shell and incomplete users retain onboarding routing. Existing email/password, Google OAuth, confirmation, recovery/reset and onboarding logic is unchanged. Authentication URLs drive one desktop/tablet dialog or one mobile full-screen form, preserving direct navigation, history, keyboard behavior and form security controls. The supplied bird artwork retains its approved appearance; pointer illumination now restores safely after navigation and respects touch and reduced-motion fallbacks.
+
+User-reported manual acceptance passed visual/responsive 6/6 and functional authentication 11/11. Final automated verification passed frontend Node 53/53, backend 95/95, browser integration 77/77 and Storybook 128/128 (353 reported passes); workspace typecheck, production builds, Storybook production build and `git diff --check` passed. ESLint has four pre-existing warnings. This is not deployment acceptance: obtain public-use branding clearance or replace the supplied bird artwork before public release, then complete the documented production OAuth/SMTP, HTTPS/CORS, rate-limiting, log-redaction, migration and live-environment checks.
+
 ## Project Status
 
 Phase 7 media is complete at commit `3be0051` (push user-reported). Phase 8 notifications and UI refinements are implementation-complete, uncommitted and ready for explicit commit approval. The owner reports main notification migration and listener role installed, Express subscribed, and 10/11 live verification categories passed; account isolation was verified in mocked mounted-browser tests only. This is not public-deployment acceptance.

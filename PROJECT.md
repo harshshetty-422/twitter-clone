@@ -79,6 +79,10 @@ All eight feature areas must work in the deployed app. Direct messages, reposts,
 - Complete README and architecture documentation
 - Three-week delivery target and repeated deployments
 
+### Phase 9.1 authentication experience status
+
+The approved Twittr landing page and responsive authentication experience are implemented and manually accepted. Signed-out visitors receive a public landing page at `/`; authenticated users retain the protected home and incomplete users retain onboarding routing. Login, registration, Google OAuth, email confirmation, password recovery/reset and profile onboarding preserve their existing Supabase Auth, callback, validation and security behavior. Desktop authentication is route-driven in an accessible centered dialog, while mobile uses a single dedicated full-screen form. This implementation is complete but remains uncommitted and is not deployment acceptance. The supplied bird artwork is approved for local educational development only until public-use branding clearance or replacement is recorded.
+
 ## 5. Development Approach
 
 Follow guided AI development:

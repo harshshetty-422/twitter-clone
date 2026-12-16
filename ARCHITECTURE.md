@@ -1,5 +1,13 @@
 # System Architecture
 
+## Phase 9.1 authentication experience
+
+The root page now makes the authentication boundary explicit at request time. A signed-out request renders the public Twittr landing page without opening a dialog; an incomplete verified account redirects to onboarding; an authorized account receives the existing account-scoped QueryProvider and AppShell around Home. Other `(app)` routes retain their existing protected layout and server guards. No authentication API, backend token verification, Supabase session behavior, or identity-scoped cache convention changed.
+
+Authentication URLs remain the source of truth for presentation. `/login`, `/register`, `/forgot-password`, `/reset-password` and `/onboarding` share an AuthShell: desktop/tablet renders the route's existing form in one Radix dialog over the landing page, while mobile renders exactly one full-screen, scrollable presentation without a backdrop or portal duplicate. Closing navigates to `/`; direct URLs, refresh and history retain route semantics. Dialog sizing is content-driven with viewport margins and scrolls only when necessary.
+
+The approved supplied bird SVG remains immutable. Its enhancement is lifecycle-only: page-relative pointer movement updates radial gradients through requestAnimationFrame; `pageshow`, media-query changes and cleanup restart or stop animation safely. Touch and reduced-motion use the approved static fallback. Phase 9.1 is implementation-complete and uncommitted. Public deployment still requires branding clearance/replacement for the supplied artwork and the existing production verification obligations.
+
 ## Phase 8 notifications
 
 Follow, like and reply triggers maintain persistent, recipient-protected notification records. A notification-row trigger emits only the recipient UUID through PostgreSQL NOTIFY after commit. A dedicated restricted `notification_listener` session-mode pooler connection uses explicit CA and hostname validation; it reconnects with backoff and sends resynchronization hints without replay. The owner reports the migration and role installed in test and main, 13/13 isolated grouped checks passed, and the running main listener connected and subscribed; these were not independently repeated during documentation. See `supabase/NOTIFICATION_LISTENER_SETUP.md`.

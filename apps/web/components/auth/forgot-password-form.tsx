@@ -8,7 +8,7 @@ import { recoveryRequestSchema } from "@/lib/auth/recovery";
 async function submitRequest(email: string) {
   return (await fetch("/api/auth/forgot-password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) })).ok;
 }
-export function ForgotPasswordForm({ submit = submitRequest }: { submit?: (email: string) => Promise<boolean> }) {
+export function ForgotPasswordForm({ submit = submitRequest, onSuccess }: { submit?: (email: string) => Promise<boolean>; onSuccess?: () => void }) {
   const id = useId(); const busy = useRef(false);
   const [email, setEmail] = useState(""); const [error, setError] = useState("");
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -17,7 +17,7 @@ export function ForgotPasswordForm({ submit = submitRequest }: { submit?: (email
     const parsed = recoveryRequestSchema.safeParse({ email });
     if (!parsed.success) { setError("Enter a valid email address."); return; }
     setError(""); busy.current = true; setState("loading");
-    try { setState(await submit(parsed.data.email) ? "success" : "error"); } catch { setState("error"); } finally { busy.current = false; }
+    try { const succeeded = await submit(parsed.data.email); setState(succeeded ? "success" : "error"); if (succeeded) onSuccess?.(); } catch { setState("error"); } finally { busy.current = false; }
   }
   return <form action="/api/auth/forgot-password" method="post" onSubmit={handleSubmit} noValidate aria-busy={state === "loading"} className="grid gap-5">
     <div className="grid gap-2"><Label htmlFor={id}>Email address</Label><Input id={id} name="email" type="email" autoComplete="email" required value={email} disabled={state === "loading"} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} onChange={(event) => setEmail(event.target.value)} />{error && <p id={`${id}-error`} role="alert" className="text-sm text-destructive">{error}</p>}</div>

@@ -1,6 +1,12 @@
 # Project Development Progress
 
-## Current status: Phase 8 implementation complete, uncommitted
+## Current status: Phase 9.1 implementation complete, uncommitted
+
+Phase 9.1 integrates the approved Twittr landing page and complete responsive authentication experience into production routes. Anonymous `/` renders the public landing page; authenticated users retain the server-guarded home with the existing account-scoped QueryProvider and AppShell, and incomplete users still route to onboarding. Login, registration, recovery, reset-password and onboarding retain their existing APIs, PKCE/callback behavior, validation, session handling and security controls while using route-driven desktop dialogs and one dedicated full-screen mobile presentation. The responsive bird artwork retains its approved geometry and visual values; its page-level pointer illumination now resumes after history restoration, responds to pointer/reduced-motion changes, and cleans up listeners and animation frames.
+
+The integration resolves duplicate mobile forms/overlays, navigation flicker, anonymous-root automatic dialogs, repeated open-close navigation failures and desktop dialog height constraints. Manual acceptance is user-reported: visual/responsive 6/6 and functional authentication 11/11. Independently run final verification passed frontend Node 53/53, backend 95/95, browser integration 77/77 and Storybook interactions 128/128 (353 reported automated passes); workspace typecheck, workspace production builds and Storybook production build passed. ESLint has four pre-existing warnings; `git diff --check` passed. The final read-only review found no Critical, High or Medium finding.
+
+Phase 9.1 is ready for explicitly approved staging and commit, not deployment. Public-use branding clearance for the supplied bird artwork remains unresolved: retain it for local educational development, but record clearance or replacement before public deployment. Existing deployment checks—including production OAuth/SMTP, HTTPS/CORS, rate limiting, auth URL/body log redaction, migration-history reconciliation, live session/authorization scenarios and physical-device verification—remain open.
 
 Phase 7 is committed at `3be0051` and the owner reports it was pushed to main. Phase 8 backend, database integration, frontend notifications and focused UI refinements are implementation-complete and ready for explicitly approved staging and commit. The owner reports main migration and listener role installed and the running Express listener subscribed. This is not public-deployment acceptance.
 

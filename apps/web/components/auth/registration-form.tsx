@@ -17,7 +17,7 @@ async function submitToServer(values: RegistrationValues): Promise<boolean> {
   return response.ok;
 }
 
-export function RegistrationForm({ submit = submitToServer }: { submit?: SubmitRegistration }) {
+export function RegistrationForm({ submit = submitToServer, onSuccess }: { submit?: SubmitRegistration; onSuccess?: () => void }) {
   const id = useId();
   const [values, setValues] = useState<RegistrationValues>({ email: "", password: "", confirmPassword: "" });
   const [errors, setErrors] = useState<Errors>({});
@@ -41,7 +41,7 @@ export function RegistrationForm({ submit = submitToServer }: { submit?: SubmitR
     try {
       const ok = await submit(parsed.data);
       setState(ok ? "success" : "error");
-      if (ok) setValues({ email: "", password: "", confirmPassword: "" });
+      if (ok) { setValues({ email: "", password: "", confirmPassword: "" }); onSuccess?.(); }
     } catch {
       setState("error");
     }

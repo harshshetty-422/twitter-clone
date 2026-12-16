@@ -41,13 +41,16 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  portal = true,
+  overlayClassName,
   ...props
 }: ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  portal?: boolean;
+  overlayClassName?: string;
 }) {
-  return (
-    <DialogPortal>
-      <DialogOverlay />
+  const content = <>
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         data-show-close={showCloseButton ? "true" : undefined}
@@ -82,8 +85,8 @@ function DialogContent({
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
-    </DialogPortal>
-  );
+    </>;
+  return portal ? <DialogPortal>{content}</DialogPortal> : content;
 }
 
 function DialogHeader({
