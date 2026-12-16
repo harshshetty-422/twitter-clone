@@ -1,6 +1,14 @@
 # Project Development Progress
 
-## Current status: Phase 9.1 implementation complete, uncommitted
+## Current status: Production Readiness Pass 1 implemented and verified, uncommitted
+
+### Production Readiness Pass 1 — Security hardening
+
+Pass 1 implementation and automated verification are complete; manual acceptance and production readiness are incomplete. API limits are 240/minute/source, mutations 60/5 minutes/user, media 12/10 minutes/user, Socket.io handshakes 30/5 minutes/source and OAuth starts 10/10 minutes/source per Vercel instance. Stores expire entries and fail closed at 10,000 active entries without evicting active offenders. These zero-cost controls are process-local/serverless-instance-local and reset on restart.
+
+Forwarded addresses are ignored unless `RATE_LIMIT_TRUST_PROXY_HOPS` is configured after Render/Vercel verification. Turnstile protects supported email-auth flows when `AUTH_CAPTCHA_REQUIRED=true`, `NEXT_PUBLIC_AUTH_CAPTCHA_REQUIRED=true` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY` are configured; production fails closed otherwise. Sensitive logs redact passwords, tokens, cookies, codes, CAPTCHA values and secrets. Security headers cover nosniff, framing, referrer, permissions, frame-ancestors and production HSTS. Final automation: API 97/97, web Node 55/55, browser 77/77, Storybook 128/128, total 357; typecheck, builds and diff check passed. Lint has exactly four pre-existing warnings. Manual Turnstile acceptance is blocked by network connectivity.
+
+Outstanding: Supabase CAPTCHA/rate-limit setup; Vercel WAF pricing/allowance verification; distributed OAuth-abuse assessment; Render/Vercel forwarding verification; provider-log verification; production OAuth, SMTP and HTTPS; migration-history reconciliation; public artwork clearance; deployment acceptance.
 
 Phase 9.1 integrates the approved Twittr landing page and complete responsive authentication experience into production routes. Anonymous `/` renders the public landing page; authenticated users retain the server-guarded home with the existing account-scoped QueryProvider and AppShell, and incomplete users still route to onboarding. Login, registration, recovery, reset-password and onboarding retain their existing APIs, PKCE/callback behavior, validation, session handling and security controls while using route-driven desktop dialogs and one dedicated full-screen mobile presentation. The responsive bird artwork retains its approved geometry and visual values; its page-level pointer illumination now resumes after history restoration, responds to pointer/reduced-motion changes, and cleans up listeners and animation frames.
 

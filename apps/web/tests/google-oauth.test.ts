@@ -3,6 +3,16 @@ import test from "node:test";
 import { NextRequest } from "next/server";
 import { POST } from "../app/api/auth/google/route";
 import { GET } from "../app/auth/confirm/route";
+import { OAuthRateLimitStore, oauthRequestSource } from "../lib/auth/oauth-rate-limit";
+
+test("OAuth initiation limiter is bounded and trusts forwarding only on Vercel", () => {
+  const store = new OAuthRateLimitStore();
+  for (let index = 0; index < 10; index += 1) assert.equal(store.consume("one", 100).allowed, true);
+  assert.equal(store.consume("one", 100).allowed, false);
+  assert.equal(store.consume("one", 600_101).allowed, true);
+  assert.equal(oauthRequestSource("203.0.113.5", { VERCEL: "0" }), "local");
+  assert.equal(oauthRequestSource("203.0.113.5, 10.0.0.1", { VERCEL: "1" }), "203.0.113.5");
+});
 
 test("Google OAuth uses fixed destinations, PKCE cookies and verified sessions", async (t) => {
   const names = ["AUTH_SITE_URL", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"] as const;

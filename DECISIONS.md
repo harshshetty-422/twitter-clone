@@ -1,5 +1,11 @@
 # Technical Decision Log
 
+## Pass 1 — zero-cost local abuse controls
+
+**Decision:** Use bounded process-local limiters and Supabase-supported Turnstile integration without paid or new dependencies.
+
+**Reason:** This provides immediate guardrails while explicitly retaining restart, multi-instance and serverless limitations. Capacity fails closed rather than evicting active offenders. Distributed OAuth protection, WAF allowance and proxy trust remain provider/deployment decisions.
+
 ## Phase 9.1 authentication presentation
 
 **Decision:** Keep authentication behavior route-driven and retain the existing Supabase/Auth API and server-guard architecture. `/` is public only for signed-out visitors; protected home and onboarding decisions remain server-side. Auth URLs compose the existing forms in one responsive AuthShell: a Radix dialog on desktop/tablet and one full-screen presentation on mobile. Do not duplicate forms, use local dialog state as an alternate navigation source, or change authentication/security contracts for presentation work.

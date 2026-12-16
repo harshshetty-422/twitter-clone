@@ -1,5 +1,9 @@
 # Twitter Clone — Project Specification
 
+## Production Readiness Pass 1
+
+Pass 1 is implementation- and automation-complete, not production-ready. It uses bounded zero-cost local rate limits (API 240/minute/source, mutations 60/5 minutes/user, media 12/10 minutes/user, Socket.io 30/5 minutes/source, OAuth 10/10 minutes/source per Vercel instance), Turnstile-ready email-auth protection, redacted operational logs and conservative security headers. Limits expire and fail closed at 10,000 entries, but are not distributed across processes/instances. Production requires provider configuration and verification for CAPTCHA/rate limits, WAF, proxy forwarding, OAuth, SMTP, HTTPS and logs.
+
 ## 1. Project Objective
 
 Build and deploy a functional Twitter-like social media application using the approved technology stack and guided AI development.

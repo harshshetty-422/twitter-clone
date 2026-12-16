@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useCallback, useId, useState, type FormEvent } from "react";
+import { CaptchaChallenge } from "./captcha-challenge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +20,7 @@ async function submitToServer(values: RegistrationValues): Promise<boolean> {
 
 export function RegistrationForm({ submit = submitToServer, onSuccess }: { submit?: SubmitRegistration; onSuccess?: () => void }) {
   const id = useId();
-  const [values, setValues] = useState<RegistrationValues>({ email: "", password: "", confirmPassword: "" });
+  const [values, setValues] = useState<RegistrationValues>({ email: "", password: "", confirmPassword: "" }); const [captchaReset, setCaptchaReset] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
 
@@ -44,8 +45,9 @@ export function RegistrationForm({ submit = submitToServer, onSuccess }: { submi
       if (ok) { setValues({ email: "", password: "", confirmPassword: "" }); onSuccess?.(); }
     } catch {
       setState("error");
-    }
+    } finally { setCaptchaReset((current) => current + 1); setValues((current) => ({ ...current, captchaToken: undefined })); }
   }
+  const setCaptchaToken = useCallback((captchaToken: string) => setValues((current) => ({ ...current, captchaToken: captchaToken || undefined })), []);
 
   const fields: { name: Field; label: string; type: string; autoComplete: string }[] = [
     { name: "email", label: "Email address", type: "email", autoComplete: "email" },
@@ -66,6 +68,7 @@ export function RegistrationForm({ submit = submitToServer, onSuccess }: { submi
             name === "password" ? <p id={`${id}-password-hint`} className="text-sm text-muted-foreground">Use at least 8 characters, up to 72 UTF-8 bytes.</p> : null}
         </div>
       ))}
+      <CaptchaChallenge onChange={setCaptchaToken} resetKey={captchaReset} disabled={state === "loading"} />
       <Button type="submit" loading={state === "loading"} className="w-full">{state === "loading" ? "Creating account…" : "Create account"}</Button>
       {state === "success" && <p className="text-sm text-foreground" role="status">If this address is eligible, check your email for a confirmation link. Open it in this browser.</p>}
       {state === "error" && <p className="text-sm text-destructive" role="alert">Registration is temporarily unavailable. Please try again later.</p>}

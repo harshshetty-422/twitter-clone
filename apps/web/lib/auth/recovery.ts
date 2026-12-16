@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { emailSchema, passwordSchema } from "./registration";
+import { captchaTokenSchema } from "./captcha";
 
-export const recoveryRequestSchema = z.object({ email: emailSchema }).strict();
+export const recoveryRequestSchema = z.object({ email: emailSchema, captchaToken: captchaTokenSchema.optional() }).strict();
 export const resetPasswordSchema = z.object({ password: passwordSchema, confirmPassword: z.string() }).strict().refine((v) => v.password === v.confirmPassword, { path: ["confirmPassword"], message: "Passwords do not match." });
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 

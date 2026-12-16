@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { registrationSchema, trustedAuthOrigin } from "@/lib/auth/registration";
 import { createResponseClient } from "@/lib/supabase/response-client";
+import { captchaPolicy, captchaToken } from "@/lib/auth/captcha";
 
 const privateHeaders = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 const genericSuccess = { message: "If this address is eligible, check your email for a confirmation link." };
@@ -38,6 +39,10 @@ export async function POST(request: NextRequest) {
   }
   const result = registrationSchema.safeParse(input);
   if (!result.success) return NextResponse.json({ message: "Check your details and try again." }, { status: 400, headers: privateHeaders });
+  const captcha = captchaPolicy();
+  if (!captcha.valid) return NextResponse.json({ message: "Registration is temporarily unavailable." }, { status: 503, headers: privateHeaders });
+  const token = captchaToken(result.data.captchaToken);
+  if (captcha.enabled && !token) return NextResponse.json({ message: "Complete the security check and try again." }, { status: 400, headers: privateHeaders });
 
   try {
     let restoreSignupCookies: (() => void) | undefined;
@@ -45,7 +50,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await supabase.auth.signUp({
       email: result.data.email,
       password: result.data.password,
-      options: { emailRedirectTo: `${origin}/auth/confirm` },
+      options: { emailRedirectTo: `${origin}/auth/confirm`, ...(token ? { captchaToken: token } : {}) },
     });
     // Never deliver a session if confirmation was unexpectedly disabled.
     if (data.session) return NextResponse.json({ message: "Registration is temporarily unavailable." }, { status: 503, headers: privateHeaders });

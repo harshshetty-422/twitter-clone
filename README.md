@@ -2,6 +2,12 @@
 
 A full-stack Twitter-inspired social media application built using TypeScript and guided AI development.
 
+## Production Readiness Pass 1
+
+Pass 1 security implementation and automation are complete; the application is not deployed or production-accepted. Rate limits: API 240/minute/source; mutations 60/5 minutes/user; media 12/10 minutes/user; Socket.io handshakes 30/5 minutes/source; OAuth starts 10/10 minutes/source per Vercel instance. Storage expires entries and fails closed at 10,000 active entries. These are process-local and not distributed protection.
+
+Production needs `AUTH_CAPTCHA_REQUIRED=true`, `NEXT_PUBLIC_AUTH_CAPTCHA_REQUIRED=true` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; configure the Turnstile secret only in Supabase/Cloudflare. Set `RATE_LIMIT_TRUST_PROXY_HOPS` only after forwarding-header verification. Final results: API 97/97, web Node 55/55, browser 77/77, Storybook 128/128, 357 total; typecheck, lint, builds, Storybook build and diff check passed. Lint retains four pre-existing warnings. Manual Turnstile acceptance is blocked by network connectivity. Provider CAPTCHA/rate limits, Vercel WAF terms, distributed OAuth protection, production OAuth/SMTP/HTTPS/logs, migration reconciliation, public artwork clearance and deployment acceptance remain incomplete.
+
 **Public Storybook:** https://twitter-clone-storybook.vercel.app
 
 ## Phase 9.1 authentication experience

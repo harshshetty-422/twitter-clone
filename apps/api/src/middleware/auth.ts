@@ -3,6 +3,7 @@ import type { RequestHandler } from "express";
 import { getSupabaseConfig, type SupabaseConfig } from "../config/supabase.js";
 import { createRequestSupabaseClient } from "../lib/supabase.js";
 import { sendApiError } from "./errors.js";
+import { limitAuthenticatedMutation } from "./rate-limit.js";
 
 type Dependencies = {
   getConfig: () => SupabaseConfig | null;
@@ -46,6 +47,7 @@ export function createAuthMiddleware(
       request.auth = { userId: data.user.id, emailVerified: Boolean(data.user.email && data.user.email_confirmed_at), supabase };
       // This establishes identity only; routes must still check onboarding and
       // resource authorization, with database RLS as an additional boundary.
+      if (["POST", "PATCH", "PUT", "DELETE"].includes(request.method)) { limitAuthenticatedMutation(request, response, next); return; }
       next();
     } catch {
       sendApiError(response, "SERVICE_UNAVAILABLE");

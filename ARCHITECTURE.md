@@ -1,5 +1,9 @@
 # System Architecture
 
+## Pass 1 security boundaries
+
+Express applies bounded local limits for API, authenticated mutations, media and Socket.io handshakes; OAuth initiation has a separate Vercel-instance-local guard. Active entries are never evicted at capacity. Forwarded headers are only used after explicit proxy verification. CAPTCHA tokens from email-auth forms are passed to Supabase Auth; mismatched or absent production Turnstile configuration fails closed. Sensitive runtime metadata/URLs are redacted before operational logging. Headers avoid a restrictive resource CSP to preserve Supabase, Turnstile, Cloudinary and Socket.io compatibility. Limits are zero-cost guardrails, not distributed enforcement.
+
 ## Phase 9.1 authentication experience
 
 The root page now makes the authentication boundary explicit at request time. A signed-out request renders the public Twittr landing page without opening a dialog; an incomplete verified account redirects to onboarding; an authorized account receives the existing account-scoped QueryProvider and AppShell around Home. Other `(app)` routes retain their existing protected layout and server guards. No authentication API, backend token verification, Supabase session behavior, or identity-scoped cache convention changed.

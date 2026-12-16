@@ -4,13 +4,20 @@ import { z } from "zod";
 import { getFrontendOrigin } from "../config/cors.js";
 import { getSupabaseConfig } from "../config/supabase.js";
 import { createRequestSupabaseClient } from "./supabase.js";
+import { RateLimitStore, rateLimitConfig, sourceAddress } from "../middleware/rate-limit.js";
 
 export function createNotificationSockets(server: HttpServer, dependencies = { getConfig: getSupabaseConfig, createClient: createRequestSupabaseClient }) {
   const allowed = (origin: string | undefined) => Boolean(origin && getFrontendOrigin() && origin === getFrontendOrigin());
   const io = new Server(server, { cors: { origin: (origin, callback) => callback(null, allowed(origin)) }, allowRequest: (req, callback) => callback(null, allowed(req.headers.origin)) });
   const pending = new Set<string>(); let flush: ReturnType<typeof setTimeout> | undefined;
+  const connectionAttempts = new RateLimitStore();
   io.use(async (socket, next) => {
     try {
+      const limitConfig = rateLimitConfig();
+      if (!limitConfig.sourceValid) return next(new Error("Unauthorized"));
+      const forwarded = socket.handshake.headers["x-forwarded-for"];
+      const attempt = connectionAttempts.consume(sourceAddress(socket.handshake.address, typeof forwarded === "string" ? forwarded : undefined, limitConfig.trustedProxyHops), { ...limitConfig.socket, maxEntries: limitConfig.maxEntries });
+      if (!attempt.allowed) return next(new Error("Unauthorized"));
       const token: unknown = socket.handshake.auth?.token;
       if (typeof token !== "string" || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) return next(new Error("Unauthorized"));
       const config = dependencies.getConfig(); if (!config) return next(new Error("Unauthorized"));

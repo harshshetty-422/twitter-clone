@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { loginSchema } from "@/lib/auth/login";
 import { trustedAuthOrigin } from "@/lib/auth/registration";
 import { createResponseClient } from "@/lib/supabase/response-client";
+import { captchaPolicy, captchaToken } from "@/lib/auth/captcha";
 
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 const failure = (status: number) => NextResponse.json({ message: "Unable to sign in. Check your details or try again." }, { status, headers });
@@ -30,9 +31,14 @@ export async function POST(request: NextRequest) {
   } catch { return failure(400); }
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) return failure(400);
+  const captcha = captchaPolicy();
+  if (!captcha.valid) return failure(503);
+  const token = captchaToken(parsed.data.captchaToken);
+  if (captcha.enabled && !token) return failure(400);
   try {
     const { supabase, applyTo } = createResponseClient(request);
-    const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+    const credentials = { ...parsed.data }; delete credentials.captchaToken;
+    const { data, error } = await supabase.auth.signInWithPassword({ ...credentials, ...(token ? { options: { captchaToken: token } } : {}) });
     if (error) return failure(!error.status || error.status >= 500 ? 503 : 401);
     // Discard pending session cookies if the provider returns an unverified user.
     if (!data.session || !data.user?.email_confirmed_at) return failure(401);

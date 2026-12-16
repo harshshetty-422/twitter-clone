@@ -8,6 +8,7 @@ import { sendApiError } from "../middleware/errors.js";
 import { getMediaConnection } from "../lib/media-connection.js";
 import { createMediaPublicId, uploadMediaImage } from "../lib/cloudinary.js";
 import { sendProfile } from "./profiles.js";
+import { limitMediaUpload } from "../middleware/rate-limit.js";
 
 const keyValidator: RequestHandler = (req, res, next) => {
   const count = req.rawHeaders.filter((value, index) => index % 2 === 0 && value.toLowerCase() === "idempotency-key").length;
@@ -18,7 +19,7 @@ const keyValidator: RequestHandler = (req, res, next) => {
 export function createAvatarRouter(auth: RequestHandler = requireAuth, onboarding: RequestHandler = requireOnboarding, dependencies = { database: () => getMediaConnection().database, publicId: createMediaPublicId, upload: uploadMediaImage }) {
   const router = Router();
   router.use((_req, res, next) => { res.set("Cache-Control", "private, no-store"); next(); });
-  router.post("/me/avatar", auth, onboarding, keyValidator, prepareMediaUpload("avatar"), (req, res) => {
+  router.post("/me/avatar", auth, onboarding, limitMediaUpload, keyValidator, prepareMediaUpload("avatar"), (req, res) => {
     const { userId, supabase } = req.auth!; const key = req.get("idempotency-key")!; const image = req.mediaUpload!;
     void req.mediaOperation!.run(async () => {
       const db = dependencies.database();

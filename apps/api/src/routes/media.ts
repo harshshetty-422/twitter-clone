@@ -7,11 +7,12 @@ import { prepareMediaUpload } from "../middleware/media-upload.js";
 import { sendApiError } from "../middleware/errors.js";
 import { getMediaConnection } from "../lib/media-connection.js";
 import { createMediaPublicId, uploadMediaImage } from "../lib/cloudinary.js";
+import { limitMediaUpload } from "../middleware/rate-limit.js";
 
 export function createMediaRouter(auth: RequestHandler = requireAuth, onboarding: RequestHandler = requireOnboarding, dependencies = { database: () => getMediaConnection().database, publicId: createMediaPublicId, upload: uploadMediaImage }) {
   const router = Router();
   router.use((_req, res, next) => { res.set("Cache-Control", "private, no-store"); next(); });
-  router.post("/post-images", auth, onboarding, (req, res, next) => {
+  router.post("/post-images", auth, onboarding, limitMediaUpload, (req, res, next) => {
     const count = req.rawHeaders.filter((name, index) => index % 2 === 0 && name.toLowerCase() === "idempotency-key").length;
     if (count !== 1 || !z.string().uuid().safeParse(req.get("idempotency-key")).success || Object.keys(req.query).length) { sendApiError(res, "VALIDATION_ERROR"); return; }
     next();

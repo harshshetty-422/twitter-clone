@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { captchaTokenSchema } from "./captcha";
 
 export const emailSchema = z.string().trim().email("Enter a valid email address.").max(254);
 export const passwordSchema = z.string()
@@ -10,6 +11,7 @@ export const registrationSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
   confirmPassword: z.string(),
+  captchaToken: captchaTokenSchema.optional(),
 }).strict().refine((value) => value.password === value.confirmPassword, {
   path: ["confirmPassword"], message: "Passwords do not match.",
 });
