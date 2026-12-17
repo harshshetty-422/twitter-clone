@@ -1,5 +1,11 @@
 # Twitter Clone — Project Specification
 
+## Pass 2 readiness update
+
+The user reports all nine migrations structurally verified and main migration history reconciled; restricted-role audits recorded 12 PASS, 8 reviewed and zero FAIL, with both roles NOINHERIT. CAPTCHA client environment bundling is fixed; the enabled production build and mocked-provider browser checks passed. Isolated authentication and CAPTCHA acceptance results and remaining callback, SMTP and production-provider limitations are recorded in PROGRESS.md. Production credentials, OAuth, SMTP and deployment acceptance remain pending.
+
+Earlier phase status statements in this document are historical and are superseded by the current progress update.
+
 ## Production Readiness Pass 1
 
 Pass 1 is implementation- and automation-complete, not production-ready. It uses bounded zero-cost local rate limits (API 240/minute/source, mutations 60/5 minutes/user, media 12/10 minutes/user, Socket.io 30/5 minutes/source, OAuth 10/10 minutes/source per Vercel instance), Turnstile-ready email-auth protection, redacted operational logs and conservative security headers. Limits expire and fail closed at 10,000 entries, but are not distributed across processes/instances. Production requires provider configuration and verification for CAPTCHA/rate limits, WAF, proxy forwarding, OAuth, SMTP, HTTPS and logs.

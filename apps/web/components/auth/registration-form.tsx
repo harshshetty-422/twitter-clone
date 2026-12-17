@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useId, useState, type FormEvent } from "react";
-import { CaptchaChallenge } from "./captcha-challenge";
+import { CaptchaChallenge, captchaRequired } from "./captcha-challenge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,6 +37,7 @@ export function RegistrationForm({ submit = submitToServer, onSuccess }: { submi
       setState("idle");
       return;
     }
+    if (captchaRequired && !values.captchaToken) { setErrors({ captchaToken: "Complete the security check before creating an account." }); return; }
     setErrors({});
     setState("loading");
     try {
@@ -69,6 +70,7 @@ export function RegistrationForm({ submit = submitToServer, onSuccess }: { submi
         </div>
       ))}
       <CaptchaChallenge onChange={setCaptchaToken} resetKey={captchaReset} disabled={state === "loading"} />
+      {errors.captchaToken && <p role="alert" className="text-sm text-destructive">{errors.captchaToken}</p>}
       <Button type="submit" loading={state === "loading"} className="w-full">{state === "loading" ? "Creating account…" : "Create account"}</Button>
       {state === "success" && <p className="text-sm text-foreground" role="status">If this address is eligible, check your email for a confirmation link. Open it in this browser.</p>}
       {state === "error" && <p className="text-sm text-destructive" role="alert">Registration is temporarily unavailable. Please try again later.</p>}

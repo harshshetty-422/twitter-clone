@@ -1,5 +1,11 @@
 # System Architecture
 
+## Pass 2 verification update
+
+The user reports the nine manually applied migrations match the main database and their history has been reconciled. Restricted backend role audits recorded 12 PASS, 8 reviewed and no FAIL, and both roles use NOINHERIT. CAPTCHA client code uses direct Next.js public environment references; required challenges gate email-auth requests while server-side enforcement remains authoritative. An enabled production build and mocked-provider browser verification passed. Isolated live results are user-reported in PROGRESS.md; production provider configuration and deployment acceptance remain pending.
+
+Earlier phase-specific verification and pending-item statements below are historical snapshots superseded by this update where they conflict.
+
 ## Pass 1 security boundaries
 
 Express applies bounded local limits for API, authenticated mutations, media and Socket.io handshakes; OAuth initiation has a separate Vercel-instance-local guard. Active entries are never evicted at capacity. Forwarded headers are only used after explicit proxy verification. CAPTCHA tokens from email-auth forms are passed to Supabase Auth; mismatched or absent production Turnstile configuration fails closed. Sensitive runtime metadata/URLs are redacted before operational logging. Headers avoid a restrictive resource CSP to preserve Supabase, Turnstile, Cloudinary and Socket.io compatibility. Limits are zero-cost guardrails, not distributed enforcement.
@@ -24,7 +30,7 @@ Authenticated caller-scoped REST supplies `GET /api/notifications?filter=all|unr
 
 Authenticated, verified and onboarded users upload avatars and post images through Express. Multipart limits, bounded concurrency and backend decoding validate JPEG, PNG and WebP before environment-scoped Cloudinary upload. Client-side preparation downscales eligible still images, while backend limits and validation remain authoritative. Avatar replacement and removal, post image previews and alt text, image-only posts, and the static-banner profile editor are implemented.
 
-A restricted `media_backend` login uses the free Supabase shared session pooler with explicit CA and hostname verification and at most two connections. Caller-scoped transactions enforce ownership, attachment and idempotency; separate upload and post operation keys support retries. The user reports test and main migrations, restricted-role permissions, client-to-pooler TLS and pooler-to-database TLS 1.3 were verified. The post-image migration and isolated concurrency checks also passed as user-reported; migration history still requires reconciliation before automated deployment.
+A restricted `media_backend` login uses the free Supabase shared session pooler with explicit CA and hostname verification and at most two connections. Caller-scoped transactions enforce ownership, attachment and idempotency; separate upload and post operation keys support retries. The user reports test and main migrations, restricted-role permissions, client-to-pooler TLS and pooler-to-database TLS 1.3 were verified. The post-image migration and isolated concurrency checks also passed as user-reported; main migration history reconciliation is now user-reported complete.
 
 The Express cleanup worker starts when Cloudinary and restricted database configuration are present, recovers stale uploads and abandoned ready assets, and processes at most 20 jobs per non-overlapping pass. It runs on startup and waits 15 minutes after each completed pass; database leases and durable retries protect attachments and recover work after restarts. The user reports 16/16 Cloudinary asset-state checks and persisted-job recovery after API restart passed. Render sleep delays cleanup, and uncertain upload tombstones require repeated reconciliation.
 

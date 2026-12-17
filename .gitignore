@@ -28,3 +28,6 @@ PROJECT_BRIEF.pdf
 # OS files
 .DS_Store
 Thumbs.db
+
+# Supabase CLI temporary files
+/supabase/.temp/

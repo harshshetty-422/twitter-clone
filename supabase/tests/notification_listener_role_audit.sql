@@ -1,91 +1,123 @@
--- Run after provisioning. Effective checks include PUBLIC and role inheritance.
--- This is read-only. Inspect all returned rows and role memberships as well.
-select r.rolname, r.rolsuper, r.rolcreatedb, r.rolcreaterole, r.rolbypassrls, r.rolinherit,
-       has_database_privilege(r.oid, current_database(), 'CONNECT') as can_connect
-from pg_catalog.pg_roles r where r.rolname = 'notification_listener';
-select p.privilege, has_database_privilege('notification_listener', current_database(), p.privilege) as allowed
-from (values ('CONNECT'),('CREATE'),('TEMPORARY')) p(privilege);
-select n.nspname, p.privilege from pg_catalog.pg_namespace n
-cross join (values ('USAGE'),('CREATE')) p(privilege)
-where n.nspname in ('public','private') and has_schema_privilege('notification_listener', n.oid, p.privilege);
-select n.nspname, c.relname, p.privilege,
-       has_table_privilege('notification_listener', c.oid, p.privilege) as allowed
-from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace
-cross join (values ('SELECT'),('INSERT'),('UPDATE'),('DELETE'),('TRUNCATE'),('REFERENCES'),('TRIGGER')) p(privilege)
-where n.nspname in ('public','private') and c.relkind in ('r','p','v','m','f')
-  and has_table_privilege('notification_listener', c.oid, p.privilege);
-select n.nspname, p.proname, pg_catalog.pg_get_function_identity_arguments(p.oid) as arguments
-from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace
-where n.nspname in ('public','private') and has_function_privilege('notification_listener', p.oid, 'EXECUTE');
-select pg_catalog.pg_get_userbyid(roleid) as granted_role, pg_catalog.pg_get_userbyid(member) as member
-from pg_catalog.pg_auth_members where member = (select oid from pg_catalog.pg_roles where rolname='notification_listener');
-
--- Additional attributes. The role must be a login without elevated flags;
--- review membership and effective privileges, not just direct grants.
-select rolname, rolcanlogin, rolreplication
-from pg_catalog.pg_roles where rolname = 'notification_listener';
-
--- All remaining checks use PostgreSQL's effective privilege functions, which
--- include PUBLIC and privileges available through inherited role membership.
--- "application" identifies this project's public/private schemas. Every other
--- non-system schema is labeled for managed/baseline review, not automatically
--- approved: compare each result against the project's actual Supabase baseline.
--- Rows list privileges that are effective, even if schema USAGE is absent.
-
-select case when n.nspname in ('public','private') then 'application'
-            else 'managed_or_other_review_baseline' end as privilege_scope,
-       n.nspname as schema_name, v.privilege
-from pg_catalog.pg_namespace n
-cross join (values ('USAGE'), ('CREATE')) v(privilege)
-where n.nspname <> 'information_schema' and n.nspname !~ '^pg_'
-  and has_schema_privilege('notification_listener', n.oid, v.privilege)
-order by privilege_scope, schema_name, v.privilege;
-
-select case when n.nspname in ('public','private') then 'application'
-            else 'managed_or_other_review_baseline' end as privilege_scope,
-       n.nspname as schema_name, c.relname as object_name, c.relkind,
-       v.privilege
-from pg_catalog.pg_class c
-join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE'),
-                   ('TRUNCATE'), ('REFERENCES'), ('TRIGGER')) v(privilege)
-where n.nspname <> 'information_schema' and n.nspname !~ '^pg_'
-  and c.relkind in ('r','p','v','m','f')
-  and has_table_privilege('notification_listener', c.oid, v.privilege)
-order by privilege_scope, schema_name, object_name, v.privilege;
-
-select case when n.nspname in ('public','private') then 'application'
-            else 'managed_or_other_review_baseline' end as privilege_scope,
-       n.nspname as schema_name, c.relname as object_name,
-       a.attname as column_name, v.privilege
-from pg_catalog.pg_attribute a
-join pg_catalog.pg_class c on c.oid = a.attrelid
-join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('REFERENCES')) v(privilege)
-where n.nspname <> 'information_schema' and n.nspname !~ '^pg_'
-  and c.relkind in ('r','p','v','m','f')
-  and a.attnum > 0 and not a.attisdropped
-  and has_column_privilege('notification_listener', c.oid, a.attnum, v.privilege)
-order by privilege_scope, schema_name, object_name, column_name, v.privilege;
-
-select case when n.nspname in ('public','private') then 'application'
-            else 'managed_or_other_review_baseline' end as privilege_scope,
-       n.nspname as schema_name, c.relname as sequence_name, v.privilege
-from pg_catalog.pg_class c
-join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-cross join (values ('USAGE'), ('SELECT'), ('UPDATE')) v(privilege)
-where n.nspname <> 'information_schema' and n.nspname !~ '^pg_'
-  and c.relkind = 'S'
-  and has_sequence_privilege('notification_listener', c.oid, v.privilege)
-order by privilege_scope, schema_name, sequence_name, v.privilege;
-
-select case when n.nspname in ('public','private') then 'application'
-            else 'managed_or_other_review_baseline' end as privilege_scope,
-       n.nspname as schema_name, p.proname as function_name,
-       pg_catalog.pg_get_function_identity_arguments(p.oid) as arguments,
-       'EXECUTE' as privilege
-from pg_catalog.pg_proc p
-join pg_catalog.pg_namespace n on n.oid = p.pronamespace
-where n.nspname <> 'information_schema' and n.nspname !~ '^pg_'
-  and has_function_privilege('notification_listener', p.oid, 'EXECUTE')
-order by privilege_scope, schema_name, function_name, arguments;
+-- Read-only effective-privilege audit for the separately provisioned notification_listener login.
+-- Run as an authorized auditor. It returns only catalog metadata and privilege summaries.
+-- LISTEN/NOTIFY has no per-channel grant: this verifies the login boundary, not channel isolation.
+with recursive
+target as (
+  select oid, rolname, rolcanlogin, rolsuper, rolinherit, rolcreaterole, rolcreatedb,
+         rolreplication, rolbypassrls
+  from pg_catalog.pg_roles where rolname = 'notification_listener'
+),
+membership as (
+  select m.member, m.roleid, m.admin_option,
+         coalesce((pg_catalog.to_jsonb(m)->>'inherit_option')::boolean, true) as inherit_option,
+         coalesce((pg_catalog.to_jsonb(m)->>'set_option')::boolean, true) as set_option,
+         pg_catalog.to_jsonb(m) ? 'inherit_option' as options_supported
+  from pg_catalog.pg_auth_members m
+),
+reachable(role_oid, path, inherit_path, set_role_path, admin_path, options_supported) as (
+  select m.roleid,array[t.oid,m.roleid]::oid[],m.inherit_option,m.set_option,m.admin_option,m.options_supported
+  from target t join membership m on m.member=t.oid
+  union all
+  select m.roleid,r.path||m.roleid,r.inherit_path and m.inherit_option,r.set_role_path and m.set_option,
+         r.admin_path or m.admin_option,r.options_supported and m.options_supported
+  from reachable r join membership m on m.member=r.role_oid where not m.roleid=any(r.path)
+),
+relevant_grantees as (select oid as grantee from target union select role_oid from reachable union select 0::oid),
+app_functions as (
+  select p.oid,n.nspname,p.oid::pg_catalog.regprocedure::text as signature,
+         p.prorettype = 'pg_catalog.event_trigger'::pg_catalog.regtype as is_event_trigger
+  from pg_catalog.pg_proc p join pg_catalog.pg_namespace n on n.oid=p.pronamespace
+  where n.nspname in ('public','private')
+),
+effective_app_execute as (
+  select f.*,pg_catalog.has_schema_privilege(t.oid,f.nspname,'USAGE') as schema_usage
+  from target t cross join app_functions f where pg_catalog.has_function_privilege(t.oid,f.oid,'EXECUTE')
+),
+app_table_privileges as (
+  select n.nspname,c.relname,c.relkind,v.privilege
+  from target t join pg_catalog.pg_class c on c.relkind in ('r','p','v','m','f')
+  join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+  cross join (values ('SELECT'),('INSERT'),('UPDATE'),('DELETE'),('TRUNCATE'),('REFERENCES'),('TRIGGER')) v(privilege)
+  where n.nspname in ('public','private') and pg_catalog.has_table_privilege(t.oid,c.oid,v.privilege)
+),
+app_column_privileges as (
+  select n.nspname,c.relname,a.attname,v.privilege
+  from target t join pg_catalog.pg_attribute a on a.attnum>0 and not a.attisdropped
+  join pg_catalog.pg_class c on c.oid=a.attrelid and c.relkind in ('r','p','v','m','f')
+  join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+  cross join (values ('SELECT'),('INSERT'),('UPDATE'),('REFERENCES')) v(privilege)
+  where n.nspname in ('public','private') and pg_catalog.has_column_privilege(t.oid,c.oid,a.attnum,v.privilege)
+),
+app_sequence_privileges as (
+  select n.nspname,c.relname,v.privilege
+  from target t join pg_catalog.pg_class c on c.relkind='S' join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+  cross join (values ('USAGE'),('SELECT'),('UPDATE')) v(privilege)
+  where n.nspname in ('public','private') and pg_catalog.has_sequence_privilege(t.oid,c.oid,v.privilege)
+),
+provider_privileges as (
+  select n.nspname,'schema'::text as object_kind,count(*) as privilege_count
+  from target t join pg_catalog.pg_namespace n on n.nspname not in ('public','private','information_schema')
+  cross join (values ('USAGE'),('CREATE')) v(privilege)
+  where n.nspname !~ '^pg_' and pg_catalog.has_schema_privilege(t.oid,n.oid,v.privilege) group by n.nspname
+  union all
+  select n.nspname,'table'::text,count(*) from target t join pg_catalog.pg_class c on c.relkind in ('r','p','v','m','f')
+  join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+  cross join (values ('SELECT'),('INSERT'),('UPDATE'),('DELETE'),('TRUNCATE'),('REFERENCES'),('TRIGGER')) v(privilege)
+  where n.nspname not in ('public','private','information_schema') and n.nspname !~ '^pg_' and pg_catalog.has_table_privilege(t.oid,c.oid,v.privilege) group by n.nspname
+  union all
+  select n.nspname,'column'::text,count(*) from target t join pg_catalog.pg_attribute a on a.attnum>0 and not a.attisdropped
+  join pg_catalog.pg_class c on c.oid=a.attrelid and c.relkind in ('r','p','v','m','f') join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+  cross join (values ('SELECT'),('INSERT'),('UPDATE'),('REFERENCES')) v(privilege)
+  where n.nspname not in ('public','private','information_schema') and n.nspname !~ '^pg_' and pg_catalog.has_column_privilege(t.oid,c.oid,a.attnum,v.privilege) group by n.nspname
+  union all
+  select n.nspname,'sequence'::text,count(*) from target t join pg_catalog.pg_class c on c.relkind='S' join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+  cross join (values ('USAGE'),('SELECT'),('UPDATE')) v(privilege)
+  where n.nspname not in ('public','private','information_schema') and n.nspname !~ '^pg_' and pg_catalog.has_sequence_privilege(t.oid,c.oid,v.privilege) group by n.nspname
+  union all
+  select n.nspname,case when pg_catalog.has_schema_privilege(t.oid,n.oid,'USAGE') then 'function_execute_callable' else 'function_execute_without_schema_usage' end,count(*) from target t join pg_catalog.pg_proc p on true join pg_catalog.pg_namespace n on n.oid=p.pronamespace
+  where n.nspname not in ('public','private','information_schema') and n.nspname !~ '^pg_' and pg_catalog.has_function_privilege(t.oid,p.oid,'EXECUTE') group by n.nspname,pg_catalog.has_schema_privilege(t.oid,n.oid,'USAGE')
+),
+relevant_default_acls as (
+  select n.nspname,pg_catalog.pg_get_userbyid(d.defaclrole) as owner,d.defaclobjtype,
+         coalesce(pg_catalog.pg_get_userbyid(x.grantee),'PUBLIC') as grantee,x.privilege_type,x.is_grantable
+  from pg_catalog.pg_default_acl d left join pg_catalog.pg_namespace n on n.oid=d.defaclnamespace
+  cross join lateral pg_catalog.aclexplode(d.defaclacl) x
+  where x.grantee in (select grantee from relevant_grantees)
+),
+results as (
+  select 10 as sort_order,case when not exists(select 1 from target) then 'FAIL'
+    when exists(select 1 from target where not rolcanlogin or rolsuper or rolinherit or rolcreaterole or rolcreatedb or rolreplication or rolbypassrls) then 'FAIL' else 'PASS' end as status,
+    'role_identity_and_attributes'::text as check_name,
+    coalesce((select pg_catalog.jsonb_build_object('role',rolname,'login',rolcanlogin,'superuser',rolsuper,'inherit',rolinherit,'create_role',rolcreaterole,'create_database',rolcreatedb,'replication',rolreplication,'bypass_rls',rolbypassrls) from target),'{"action":"Provision notification_listener before continuing; no privilege results were evaluated."}'::jsonb) as details
+  union all
+  select 20,case when exists(select 1 from reachable) then 'FAIL' else 'PASS' end,'direct_and_transitive_memberships',
+    pg_catalog.jsonb_build_object('reachable_roles',coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('role',r.rolname,'path_oids',q.path,'inherit_path',q.inherit_path,'set_role_path',q.set_role_path,'administrative_path',q.admin_path,'membership_options_reported',q.options_supported) order by r.rolname) from reachable q join pg_catalog.pg_roles r on r.oid=q.role_oid),'[]'::jsonb),'action','No membership is approved. Any inherited, SET ROLE, or administrative path is a failure.') from target
+  union all
+  select 30,case when not pg_catalog.has_database_privilege(t.oid,current_database(),'CONNECT') then 'FAIL'
+    when pg_catalog.has_database_privilege(t.oid,current_database(),'CREATE') then 'FAIL'
+    when pg_catalog.has_database_privilege(t.oid,current_database(),'TEMPORARY') then 'REVIEW' else 'PASS' end,'effective_database_privileges',
+    pg_catalog.jsonb_build_object('connect',pg_catalog.has_database_privilege(t.oid,current_database(),'CONNECT'),'create',pg_catalog.has_database_privilege(t.oid,current_database(),'CREATE'),'temporary',pg_catalog.has_database_privilege(t.oid,current_database(),'TEMPORARY'),'note','TEMPORARY may be a Supabase/PostgreSQL PUBLIC default; compare it with the approved provider baseline.') from target t
+  union all
+  select 40,case when pg_catalog.has_schema_privilege(t.oid,'private','USAGE') or pg_catalog.has_schema_privilege(t.oid,'private','CREATE') or pg_catalog.has_schema_privilege(t.oid,'public','CREATE') then 'FAIL'
+    when pg_catalog.has_schema_privilege(t.oid,'public','USAGE') then 'REVIEW' else 'PASS' end,'application_schema_privileges',
+    pg_catalog.jsonb_build_object('private_usage',pg_catalog.has_schema_privilege(t.oid,'private','USAGE'),'private_create',pg_catalog.has_schema_privilege(t.oid,'private','CREATE'),'public_usage',pg_catalog.has_schema_privilege(t.oid,'public','USAGE'),'public_create',pg_catalog.has_schema_privilege(t.oid,'public','CREATE')) from target t
+  union all
+  select 50,case when exists(select 1 from app_table_privileges) then 'FAIL' else 'PASS' end,'effective_application_table_privileges',
+    pg_catalog.jsonb_build_object('privileges',coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('schema',nspname,'object',relname,'kind',relkind,'privilege',privilege) order by nspname,relname,privilege) from app_table_privileges),'[]'::jsonb),'action','No application table privileges are permitted.') from target
+  union all
+  select 60,case when exists(select 1 from app_column_privileges) then 'FAIL' else 'PASS' end,'effective_application_column_privileges',
+    pg_catalog.jsonb_build_object('privileges',coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('schema',nspname,'table',relname,'column',attname,'privilege',privilege) order by nspname,relname,attname,privilege) from app_column_privileges),'[]'::jsonb),'action','No application column privileges are permitted.') from target
+  union all
+  select 70,case when exists(select 1 from app_sequence_privileges) then 'FAIL' else 'PASS' end,'effective_application_sequence_privileges',
+    pg_catalog.jsonb_build_object('privileges',coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('schema',nspname,'sequence',relname,'privilege',privilege) order by nspname,relname,privilege) from app_sequence_privileges),'[]'::jsonb),'action','No application sequence privileges are permitted.') from target
+  union all
+  select 80,case when exists(select 1 from effective_app_execute where not is_event_trigger) then 'FAIL' when exists(select 1 from effective_app_execute where is_event_trigger) then 'REVIEW' else 'PASS' end,'application_function_execution_denied',
+    pg_catalog.jsonb_build_object('effective_execute',coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('signature',signature,'schema_usage',schema_usage,'event_trigger',is_event_trigger,'directly_callable',schema_usage and not is_event_trigger) order by signature) from effective_app_execute),'[]'::jsonb),'action','Review event-trigger provenance; it cannot be invoked as an ordinary function. Other application EXECUTE grants are not approved.') from target
+  union all
+  select 90,case when exists(select 1 from relevant_default_acls) then 'REVIEW' else 'PASS' end,'future_object_default_privileges',
+    pg_catalog.jsonb_build_object('entries',coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('owner',owner,'schema',nspname,'object_type',defaclobjtype,'grantee',grantee,'privilege',privilege_type,'grantable',is_grantable) order by owner,nspname,defaclobjtype,grantee,privilege_type) from relevant_default_acls),'[]'::jsonb),'note','Default ACLs affect future objects only. They do not replace current effective-privilege checks.') from target
+  union all
+  select 100,case when exists(select 1 from provider_privileges) then 'REVIEW' else 'PASS' end,'provider_managed_effective_privileges',
+    pg_catalog.jsonb_build_object('summary',coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('schema',nspname,'object_kind',object_kind,'effective_privilege_count',privilege_count) order by nspname,object_kind) from provider_privileges),'[]'::jsonb),'action','Review each managed-schema privilege against the Supabase baseline. Do not silently whitelist returned rows.') from target
+)
+select status,check_name,details from results order by sort_order;

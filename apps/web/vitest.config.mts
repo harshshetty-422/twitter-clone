@@ -7,6 +7,10 @@ import { fileURLToPath } from "node:url";
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  define: {
+    "process.env.NEXT_PUBLIC_AUTH_CAPTCHA_REQUIRED": JSON.stringify(process.env.NEXT_PUBLIC_AUTH_CAPTCHA_REQUIRED ?? "false"),
+    "process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY": JSON.stringify(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""),
+  },
   test: {
     projects: [
       {
@@ -32,7 +36,7 @@ export default defineConfig({
         resolve: { alias: { "@": dirname, "next/link": path.join(dirname, "tests/link-mock.tsx") } },
         test: {
           name: "profile-integration",
-          include: ["tests/auth-responsive.browser.test.tsx", "tests/profile-dialog.browser.test.tsx", "tests/posts.browser.test.tsx", "tests/post-detail.browser.test.tsx", "tests/social.browser.test.tsx", "tests/mobile-drawer.browser.test.tsx", "tests/home-feed.browser.test.tsx", "tests/notifications.browser.test.tsx", "tests/notification-socket.browser.test.tsx", "tests/notification-ui.browser.test.tsx", "tests/notification-isolation.browser.test.tsx"],
+          include: ["tests/captcha-challenge.browser.test.tsx", "tests/auth-responsive.browser.test.tsx", "tests/profile-dialog.browser.test.tsx", "tests/posts.browser.test.tsx", "tests/post-detail.browser.test.tsx", "tests/social.browser.test.tsx", "tests/mobile-drawer.browser.test.tsx", "tests/home-feed.browser.test.tsx", "tests/notifications.browser.test.tsx", "tests/notification-socket.browser.test.tsx", "tests/notification-ui.browser.test.tsx", "tests/notification-isolation.browser.test.tsx"],
           browser: { enabled: true, provider: playwright({}), headless: true, instances: [{ browser: "chromium" }] },
         },
       },

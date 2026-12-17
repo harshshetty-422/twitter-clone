@@ -2,11 +2,17 @@
 
 A full-stack Twitter-inspired social media application built using TypeScript and guided AI development.
 
+## Pass 2 readiness update
+
+The user reports all nine main-database migrations structurally verified and migration history reconciled. Restricted-role audits recorded 12 PASS, 8 reviewed findings and zero FAIL; both restricted roles use NOINHERIT. CAPTCHA client environment bundling is fixed, and an enabled production build and mocked-provider browser check passed. Isolated Supabase authentication, invalid-CAPTCHA rejection, four mobile checks and four normal-development restoration checks passed as user-reported; temporary overrides were removed. A successful uninterrupted registration confirmation callback remains unverified. The reported default SMTP limit is two emails per hour. Production Turnstile credentials, SMTP, Google OAuth and deployment acceptance remain pending; see PROGRESS.md.
+
+Consolidation verification passed API 97, frontend Node 55, browser 78 and Storybook 128 tests (358 total); the browser run skipped seven CAPTCHA configuration-specific cases. Workspace typecheck, production builds, Storybook build and diff check passed. Lint reported four existing warnings. Older phase-specific status and verification notes below are historical snapshots.
+
 ## Production Readiness Pass 1
 
 Pass 1 security implementation and automation are complete; the application is not deployed or production-accepted. Rate limits: API 240/minute/source; mutations 60/5 minutes/user; media 12/10 minutes/user; Socket.io handshakes 30/5 minutes/source; OAuth starts 10/10 minutes/source per Vercel instance. Storage expires entries and fails closed at 10,000 active entries. These are process-local and not distributed protection.
 
-Production needs `AUTH_CAPTCHA_REQUIRED=true`, `NEXT_PUBLIC_AUTH_CAPTCHA_REQUIRED=true` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; configure the Turnstile secret only in Supabase/Cloudflare. Set `RATE_LIMIT_TRUST_PROXY_HOPS` only after forwarding-header verification. Final results: API 97/97, web Node 55/55, browser 77/77, Storybook 128/128, 357 total; typecheck, lint, builds, Storybook build and diff check passed. Lint retains four pre-existing warnings. Manual Turnstile acceptance is blocked by network connectivity. Provider CAPTCHA/rate limits, Vercel WAF terms, distributed OAuth protection, production OAuth/SMTP/HTTPS/logs, migration reconciliation, public artwork clearance and deployment acceptance remain incomplete.
+Production needs `AUTH_CAPTCHA_REQUIRED=true`, `NEXT_PUBLIC_AUTH_CAPTCHA_REQUIRED=true` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; configure the Turnstile secret only in Supabase/Cloudflare. Set `RATE_LIMIT_TRUST_PROXY_HOPS` only after forwarding-header verification. Pass 1 results: API 97/97, web Node 55/55, browser 77/77, Storybook 128/128, 357 total; typecheck, lint, builds, Storybook build and diff check passed. Lint retained four pre-existing warnings. Isolated manual CAPTCHA checks are now user-reported above. Production provider CAPTCHA/rate limits, Vercel WAF terms, distributed OAuth protection, OAuth/SMTP/HTTPS/logs, public artwork clearance and deployment acceptance remain incomplete.
 
 **Public Storybook:** https://twitter-clone-storybook.vercel.app
 
@@ -30,7 +36,7 @@ Outstanding: live account-switch isolation, token-expiry recovery, application d
 
 The user reports final automated regression of 302/302: backend 89/89, Storybook 100/100, frontend browser integration 66/66 and standalone frontend 47/47. Workspace typecheck, production build, Storybook build and diff check passed; ESLint reported zero errors and four warnings. Manual avatar, post image, profile editor, resizing, duplicate submission and network recovery checks passed. These results were supplied by the user and were not rerun during this documentation task.
 
-Render sleep delays cleanup; Cloudinary's 60-second timeout measures socket inactivity, not total elapsed time; uncertain uploads require repeated reconciliation; and frontend retry keys do not survive reload. Supabase migration history requires reconciliation before automated migration deployment. Lint and Storybook bundling warnings and responsive testing scripts are deferred to Phase 9. Preserve free-tier operation and complete detailed learning after development and deployment.
+Render sleep delays cleanup; Cloudinary's 60-second timeout measures socket inactivity, not total elapsed time; uncertain uploads require repeated reconciliation; and frontend retry keys do not survive reload. Main Supabase migration-history reconciliation is now user-reported complete. Lint and Storybook bundling warnings and responsive testing scripts are deferred to Phase 9. Preserve free-tier operation and complete detailed learning after development and deployment.
 
 The npm-workspaces monorepo is initialized. The Next.js App Router frontend, Express TypeScript API, shared package and Supabase migration directory are scaffolded.
 

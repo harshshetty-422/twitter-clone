@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useId, useRef, useState, type FormEvent } from "react";
-import { CaptchaChallenge } from "./captcha-challenge";
+import { CaptchaChallenge, captchaRequired } from "./captcha-challenge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,7 @@ export function ForgotPasswordForm({ submit = submitRequest, onSuccess }: { subm
     event.preventDefault(); if (busy.current) return;
     const parsed = recoveryRequestSchema.safeParse({ email });
     if (!parsed.success) { setError("Enter a valid email address."); return; }
+    if (captchaRequired && !captchaToken) { setError("Complete the security check before continuing."); return; }
     setError(""); busy.current = true; setState("loading");
     try { const succeeded = await submit(parsed.data.email, captchaToken); setState(succeeded ? "success" : "error"); if (succeeded) onSuccess?.(); } catch { setState("error"); } finally { busy.current = false; setCaptchaReset((current) => current + 1); setCaptchaToken(undefined); }
   }
