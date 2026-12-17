@@ -4,6 +4,10 @@
 
 The user reports the nine manually applied migrations match the main database and their history has been reconciled. Restricted backend role audits recorded 12 PASS, 8 reviewed and no FAIL, and both roles use NOINHERIT. CAPTCHA client code uses direct Next.js public environment references; required challenges gate email-auth requests while server-side enforcement remains authoritative. An enabled production build and mocked-provider browser verification passed. Isolated live results are user-reported in PROGRESS.md; production provider configuration and deployment acceptance remain pending.
 
+The proposed Cloudinary deployment retains the existing single product environment and `development` namespace: cleanup currently validates IDs against the configured namespace while the shared database queue is not namespace-filtered. Local and production infrastructure are therefore shared, not isolated. Provider suitability, quota monitoring and the deployed media lifecycle remain unverified. User-reported isolated Gmail SMTP confirmation and recovery checks resolved the prior confirmation callback gap; main SMTP activation and production OAuth/Turnstile configuration remain pending.
+
+Approved Pass 7 plans zero-additional-infrastructure-cost sustainability over 5–6 years, subject to provider policies: secure database/media backups, tested restoration, quota and dependency monitoring, credential recovery and provider migration. No continuous-availability or permanent-free-tier guarantee is made.
+
 Earlier phase-specific verification and pending-item statements below are historical snapshots superseded by this update where they conflict.
 
 ## Pass 1 security boundaries

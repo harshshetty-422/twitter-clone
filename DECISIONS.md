@@ -1,5 +1,13 @@
 # Technical Decision Log
 
+## Pass 7 — sustainability and disaster recovery requirement
+
+The user approved a future 5–6 year maintainability target with zero additional infrastructure expenditure, subject to provider policies. Plan secure database and media backups, restoration tests, quota monitoring, dependency maintenance, credential recovery and provider migration procedures. This is a planning requirement, not a claim that recovery is implemented or that uninterrupted availability or free tiers are guaranteed.
+
+## Pass 2 — shared Cloudinary namespace proposal
+
+For deployment, retain the existing free Cloudinary product environment and propose `CLOUDINARY_ENVIRONMENT=development` while the main database contains development-prefixed assets. The cleanup worker enforces the configured prefix and the shared queue is not namespace-filtered; mixed namespace workers cannot safely be assumed to process each other's jobs. The user reports the main namespace audit passed. This shares infrastructure with development and remains subject to provider suitability and deployed media lifecycle verification.
+
 ## Pass 1 — zero-cost local abuse controls
 
 **Decision:** Use bounded process-local limiters and Supabase-supported Turnstile integration without paid or new dependencies.

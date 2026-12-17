@@ -2,7 +2,11 @@
 
 ## Pass 2 readiness update
 
-The user reports all nine migrations structurally verified and main migration history reconciled; restricted-role audits recorded 12 PASS, 8 reviewed and zero FAIL, with both roles NOINHERIT. CAPTCHA client environment bundling is fixed; the enabled production build and mocked-provider browser checks passed. Isolated authentication and CAPTCHA acceptance results and remaining callback, SMTP and production-provider limitations are recorded in PROGRESS.md. Production credentials, OAuth, SMTP and deployment acceptance remain pending.
+The user reports all nine migrations structurally verified and main migration history reconciled; restricted-role audits recorded 12 PASS, 8 reviewed and zero FAIL, with both roles NOINHERIT. CAPTCHA client environment bundling is fixed; the enabled production build and mocked-provider browser checks passed. Isolated Gmail SMTP confirmation and recovery verification resolved the prior confirmation callback gap. Turnstile, Google OAuth and Cloudinary provider readiness and pending production checks are recorded in PROGRESS.md. Production credentials, OAuth publication, main SMTP activation and deployment acceptance remain pending.
+
+## Pass 7 — Long-term sustainability and disaster recovery
+
+Target 5–6 years of maintainable operation with zero additional infrastructure expenditure, subject to provider policies. Plan secure database and media backups, restoration testing, quota monitoring, dependency maintenance, credential recovery and provider migration procedures. Do not promise uninterrupted availability or permanent free-tier access. This requirement is approved but not yet implemented or verified.
 
 Earlier phase status statements in this document are historical and are superseded by the current progress update.
 
